@@ -61,6 +61,7 @@ function buildPerimeter(width, height) {
 
 export function JourneyCore() {
   const pathRef = useRef(null);
+  const glowRef = useRef(null);
   const dotRef = useRef(null);
   const haloRef = useRef(null);
 
@@ -72,6 +73,7 @@ export function JourneyCore() {
     let lastProgress = -1;
     let lastColor = "";
     const path = pathRef.current;
+    const glow = glowRef.current;
     const dot = dotRef.current;
     const halo = haloRef.current;
     const svg = path?.ownerSVGElement;
@@ -81,10 +83,15 @@ export function JourneyCore() {
       const height = window.innerHeight;
       if (!svg || !path) return;
       svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
-      path.setAttribute("d", buildPerimeter(width, height));
+      const route = buildPerimeter(width, height);
+      path.setAttribute("d", route);
+      glow?.setAttribute("d", route);
       pathLength = path.getTotalLength();
-      path.style.strokeDasharray = `${pathLength} ${pathLength}`;
-      path.style.strokeDashoffset = pathLength;
+      [path, glow].forEach(line => {
+        if (!line) return;
+        line.style.strokeDasharray = `${pathLength} ${pathLength}`;
+        line.style.strokeDashoffset = pathLength;
+      });
       lastWidth = width;
       lastHeight = height;
       lastProgress = -1;
@@ -108,6 +115,7 @@ export function JourneyCore() {
       if (Math.abs(progress - lastProgress) > 0.00001) {
         const distance = pathLength * progress;
         path.style.strokeDashoffset = String(pathLength - distance);
+        if (glow) glow.style.strokeDashoffset = String(pathLength - distance);
         const point = path.getPointAtLength(Math.max(0, Math.min(pathLength, distance)));
         dot?.setAttribute("cx", point.x);
         dot?.setAttribute("cy", point.y);
@@ -119,6 +127,7 @@ export function JourneyCore() {
         const nextColor = lightBackground ? "#263b78" : "#73f4e5";
         if (nextColor !== lastColor) {
           path.style.stroke = nextColor;
+          if (glow) glow.style.stroke = nextColor;
           if (dot) {
             dot.style.stroke = nextColor;
             dot.style.fill = lightBackground ? "#263b78" : "#f5fffc";
@@ -148,7 +157,7 @@ export function JourneyCore() {
           <feGaussianBlur stdDeviation="2.8"/>
         </filter>
       </defs>
-      <path ref={pathRef} className="journey-glow" d="" fill="none" filter="url(#journeyGlow)"/>
+      <path ref={glowRef} className="journey-glow" d="" fill="none" filter="url(#journeyGlow)"/>
       <path className="journey-trace" d="" fill="none" ref={pathRef} />
       <circle ref={haloRef} className="journey-point-halo" cx="0" cy="0" r="9"/>
       <circle ref={dotRef} className="journey-point" cx="0" cy="0" r="3.2"/>
