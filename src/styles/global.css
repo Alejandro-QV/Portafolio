@@ -124,3 +124,69 @@ a{color:inherit;text-decoration:none}
 }
 @media(max-width:430px){.navigation-links a:nth-child(2){display:none}.hero-content h1{font-size:3.8rem}.intro-meta span:last-child,.manifesto-kicker span:last-child,.manifesto-bottom span:last-child,.contact-top span:last-child{display:none}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+
+/* HORIZONTAL EXPERIENCE */
+@media (min-width:801px) and (prefers-reduced-motion:no-preference){
+  html,body{overscroll-behavior-x:none}
+  .navigation{position:fixed}
+  .horizontal-viewport{position:relative;width:100%;height:100svh;overflow:hidden}
+  .horizontal-track{display:flex;flex-flow:row nowrap;align-items:stretch;width:max-content;height:100svh;will-change:transform}
+  .horizontal-panel{position:relative;flex:0 0 100vw;width:100vw;height:100svh;min-height:100svh;overflow:hidden}
+  .hero-panel{padding:0}
+  .hero-panel>.hero-scene{width:100%;height:100%;min-height:100%;padding:13vh 10vw}
+  .intro-band{display:flex;flex-direction:column;justify-content:center;padding:10vh 9vw 12vh}
+  .intro-layout{grid-template-columns:1.25fr .75fr;gap:6vw;padding-top:8vh}
+  .intro-layout h2{font-size:clamp(3.4rem,6.3vw,7rem)}
+  .intro-aside{font-size:.82rem}
+  .manifesto{justify-content:space-between;padding:9vh 9vw 7vh}
+  .manifesto-word{font-size:clamp(6rem,12vw,12rem)}
+  .work-section{flex-basis:190vw;width:190vw;padding:7vh 5vw 5vh;display:flex;flex-direction:column;justify-content:center}
+  .work-section .section-heading{margin:0 0 3vh;max-width:none;align-items:end}
+  .work-section .section-heading h2{font-size:clamp(3.4rem,6vw,6.8rem);margin-top:1.5vh}
+  .work-section .section-heading>p{max-width:330px;font-size:.78rem}
+  .work-section .project-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:1.6vw;max-width:none;margin:0}
+  .work-section .project-card{min-width:0}
+  .work-section .project-card-top{font-size:.46rem}
+  .work-section .project-art{height:24vh;margin:10px 0 13px}
+  .work-section .project-card-copy{padding-right:2%}
+  .work-section .project-category{font-size:.43rem;letter-spacing:.08em}
+  .work-section .project-card h3{font-size:clamp(1.35rem,2vw,2.4rem);margin:8px 0 5px}
+  .work-section .project-card h4{font-size:.72rem;line-height:1.3}
+  .work-section .project-card p{font-size:.67rem;line-height:1.55;margin:8px 0}
+  .work-section .project-tags{gap:4px;margin-top:9px}
+  .work-section .project-tags span{font-size:.39rem;padding:5px 6px}
+  .work-section .work-footnote{margin:2.5vh 0 0;padding-top:10px;font-size:.45rem}
+  .capabilities-section{flex-basis:135vw;width:135vw;padding:7vh 7vw 5vh;display:flex;flex-direction:column;justify-content:center}
+  .capabilities-heading{margin-bottom:2vh}
+  .capabilities-heading h2{font-size:clamp(3.5rem,6vw,6.5rem);margin-top:1.5vh}
+  .capability-row{grid-template-columns:55px minmax(0,1fr) 180px;gap:24px;min-height:0;padding:2.2vh 0}
+  .capability-copy h3{font-size:clamp(1.8rem,3vw,3.2rem);margin:8px 0}
+  .capability-copy p{font-size:.74rem;line-height:1.55;margin:8px 0}
+  .capability-copy small{margin-top:10px;font-size:.45rem}
+  .capability-signal{height:105px}
+  .profile-section{padding:12vh 10vw}
+  .profile-content h2{font-size:clamp(4.2rem,8vw,8rem)}
+  .contact-section{padding:8vh 8vw 5vh}
+  .contact-section h2{font-size:clamp(5rem,11vw,11rem)}
+  .panel-index{position:absolute;right:4vw;bottom:24px;color:rgba(220,230,230,.45);font: .48rem "DM Mono",monospace;letter-spacing:.15em}
+  .intro-band .panel-index,.capabilities-section .panel-index{color:rgba(20,25,18,.42)}
+  .contact-section .panel-index{color:rgba(16,20,13,.45)}
+  .scroll-cue span{transform:rotate(-90deg)}
+}
+@media (max-width:800px), (prefers-reduced-motion:reduce){
+  .horizontal-viewport{height:auto;overflow:visible}
+  .horizontal-track{display:block;width:100%;height:auto;transform:none!important}
+  .horizontal-panel{width:100%;height:auto;min-height:0;overflow:hidden}
+  .hero-panel{min-height:94svh}
+  .hero-panel>.hero-scene{min-height:94svh}
+  .work-section,.capabilities-section{width:100%}
+  .panel-index{display:none}
+}
+@media (min-width:801px) and (max-height:720px) and (prefers-reduced-motion:no-preference){
+  .work-section .project-art{height:19vh}
+  .work-section .project-card p{font-size:.61rem}
+  .capability-row{padding:1.3vh 0}
+  .capability-signal{height:78px}
+  .manifesto-word{font-size:10vw}
+}
