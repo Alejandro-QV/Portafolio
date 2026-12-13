@@ -76,12 +76,24 @@ function ProjectModal({ project, onClose }) {
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     window.__lenis?.stop();
-    const closeOnEscape = (event) => { if (event.key === "Escape") onClose(); };
-    window.addEventListener("keydown", closeOnEscape);
+    const previousFocus = document.activeElement;
+    document.querySelector(".project-modal-close")?.focus();
+    const keepFocusInside = (event) => {
+      if (event.key === "Escape") { onClose(); return; }
+      if (event.key !== "Tab") return;
+      const modal = document.querySelector(".project-modal");
+      const focusable = modal ? [...modal.querySelectorAll('a[href],button:not([disabled]),[tabindex]:not([tabindex="-1"])')] : [];
+      if (!focusable.length) return;
+      const first = focusable[0], last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+    };
+    window.addEventListener("keydown", keepFocusInside);
     return () => {
       document.body.style.overflow = previousOverflow;
       window.__lenis?.start();
-      window.removeEventListener("keydown", closeOnEscape);
+      window.removeEventListener("keydown", keepFocusInside);
+      previousFocus?.focus?.();
     };
   }, [project, onClose]);
 
@@ -658,6 +670,11 @@ export default function App() {
               <p>Soy estudiante de Ingeniería de Sistemas en UPN y Planner TMS. Me muevo entre operaciones, automatización, desarrollo y creatividad digital.</p>
               <p>Me interesa entender problemas complejos y convertirlos en experiencias, sistemas y soluciones que tengan sentido.</p>
               <div className="about-tags"><span>OPERATIONS</span><span>AUTOMATION</span><span>DEVELOPMENT</span><span>DIGITAL CREATIVITY</span></div>
+              <div className="journey-block" aria-label="Formación y experiencia">
+                <span className="journey-label">FORMACIÓN & EXPERIENCIA</span>
+                <article className="journey-item"><i aria-hidden="true"/><div><strong>Ingeniería de Sistemas</strong><span>Universidad Privada del Norte · En formación</span></div></article>
+                <article className="journey-item"><i aria-hidden="true"/><div><strong>Operaciones y tecnología</strong><span>Planner TMS · Procesos, coordinación y mejora operativa</span></div></article>
+              </div>
               <a href="#work" className="text-link">CONOCE LO QUE CONSTRUYO <span>↘</span></a>
             </div>
           </div>
@@ -685,6 +702,14 @@ export default function App() {
               <CapabilityGraphic index={index}/>
             </div>
           </article>)}
+          <div className="skills-overview">
+            <div><span className="skills-kicker">TOOLKIT / 001</span><h3>Tecnologías que<br/><em>convierto en soluciones.</em></h3><p>Herramientas aplicadas en proyectos, automatizaciones y experiencias digitales.</p></div>
+            <div className="skills-groups">
+              <div><span>DESARROLLO</span><p><b>Python</b><b>JavaScript</b><b>React</b><b>Three.js</b><b>HTML</b><b>CSS</b><b>C# · en formación</b></p></div>
+              <div><span>DATOS & OPERACIONES</span><p><b>SQL</b><b>Power BI</b><b>Excel</b><b>SAP S/4HANA</b><b>UNIGIS TMS</b></p></div>
+              <div><span>FLUJO DE TRABAJO</span><p><b>Git</b><b>GitHub</b><b>Automatización</b><b>UI / UX</b></p></div>
+            </div>
+          </div>
           <span className="panel-index">03 — 04</span>
         </section>
 
@@ -695,8 +720,8 @@ export default function App() {
           <h2 className="reveal">Have an idea?<br/><em>Let's build it.</em></h2>
           <p className="contact-lead reveal">Cuéntame qué estás imaginando y lo convertimos en algo que funcione.</p>
           <div className="contact-bottom">
-            <a className="contact-main-link" href="https://github.com/Alejandro-QV" target="_blank" rel="noreferrer">EXPLORE MY GITHUB <span>↗</span></a>
-            <div><a href="https://github.com/Alejandro-QV/Portafolio" target="_blank" rel="noreferrer">PORTFOLIO REPOSITORY ↗</a><span>DESIGNED & BUILT BY ALEJANDRO QV · 2026</span></div>
+            <a className="contact-main-link" href="https://github.com/Alejandro-QV" target="_blank" rel="noopener noreferrer" aria-label="Abrir perfil de GitHub de Alejandro">EXPLORE MY GITHUB <span>↗</span></a>
+            <div><a href="https://github.com/Alejandro-QV/Portafolio" target="_blank" rel="noopener noreferrer">PORTFOLIO REPOSITORY ↗</a><span>DESIGNED & BUILT BY ALEJANDRO QV · 2026</span></div>
           </div>
           <span className="panel-index">04 — 04</span>
         </footer>

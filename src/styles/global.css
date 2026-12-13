@@ -1094,3 +1094,44 @@ html.lenis{scroll-behavior:auto}
 
 /* Mantener el cursor Lusion por encima de las ventanas de proyecto. */
 .lx-cursor{z-index:10020}
+
+
+/* ===== Portfolio polish: trayectoria, toolkit, mobile y accesibilidad ===== */
+.journey-block{margin:28px 0 8px;padding-top:18px;border-top:1px solid rgba(16,20,15,.16)}
+.journey-label,.skills-kicker{display:block;margin-bottom:15px;color:#77885f;font:500 .52rem "DM Mono",monospace;letter-spacing:.15em}
+.journey-item{position:relative;display:flex;gap:13px;padding:0 0 17px 2px}
+.journey-item:last-child{padding-bottom:0}
+.journey-item>i{position:relative;flex:0 0 8px;width:8px;height:8px;margin-top:6px;border-radius:50%;background:#829b65;box-shadow:0 0 0 4px rgba(130,155,101,.13)}
+.journey-item:not(:last-child)::after{content:"";position:absolute;left:5px;top:16px;bottom:0;width:1px;background:rgba(90,115,67,.3)}
+.journey-item div{display:grid;gap:4px}
+.journey-item strong{color:#252c22;font-size:.78rem;font-weight:700}
+.journey-item span{color:#687064;font-size:.72rem;line-height:1.55}
+.skills-overview{display:grid;grid-template-columns:minmax(220px,.8fr) minmax(0,1.2fr);gap:6vw;margin-top:8vh;padding:34px 0 10px;border-top:1px solid rgba(15,20,12,.22)}
+.skills-overview h3{margin:12px 0;font:600 clamp(2rem,4vw,3.7rem)/.95 "Space Grotesk",sans-serif;letter-spacing:-.075em}
+.skills-overview h3 em{color:#829b65;font-style:normal}
+.skills-overview>div:first-child>p{max-width:34ch;color:#62685e;font-size:.82rem;line-height:1.7}
+.skills-groups{display:grid;gap:18px}
+.skills-groups>div{padding-bottom:15px;border-bottom:1px solid rgba(15,20,12,.16)}
+.skills-groups>div>span{font:500 .52rem "DM Mono",monospace;letter-spacing:.14em;color:#71854f}
+.skills-groups p{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}
+.skills-groups b{padding:8px 10px;border:1px solid rgba(60,80,50,.22);border-radius:999px;color:#394334;background:rgba(255,255,255,.22);font:500 .62rem "DM Mono",monospace}
+.project-modal{overscroll-behavior:contain}
+.project-modal-close{touch-action:manipulation}
+@media(max-width:800px){
+  .navigation{padding:20px 5vw;gap:14px}
+  .navigation-links{gap:clamp(9px,2.7vw,20px);font-size:clamp(.58rem,1.8vw,.7rem)}
+  .skills-overview{grid-template-columns:1fr;gap:24px;margin-top:6vh}
+  .journey-block{margin-top:22px}
+}
+@media(max-width:520px){
+  .navigation{align-items:flex-start;padding:17px 5vw}
+  .brand{font-size:.95rem}
+  .navigation-links{max-width:78%;justify-content:flex-end;flex-wrap:wrap;row-gap:5px;column-gap:13px;font-size:.58rem}
+  .intro-meta,.work-footnote,.contact-top{font-size:.48rem;letter-spacing:.09em}
+  .skills-overview{padding-top:25px}
+  .skills-groups b{font-size:.56rem;padding:7px 8px}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}

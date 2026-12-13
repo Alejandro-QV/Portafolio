@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://alejandro-qv.github.io/Portafolio/sitemap.xml
