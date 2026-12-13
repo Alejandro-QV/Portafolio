@@ -236,3 +236,14 @@ a{color:inherit;text-decoration:none}
 .journey-core canvas{display:block;width:100%;height:100%}
 @media(max-width:800px){.journey-core{height:22vh;opacity:.2}}
 @media(prefers-reduced-motion:reduce){.journey-core{display:none}}
+
+/* SCROLL-GUIDED JOURNEY TRACE */
+.journey-core{position:fixed;z-index:4;left:0;right:0;bottom:0;height:42px;padding:0 0 4px;pointer-events:none;opacity:.92;overflow:hidden;mix-blend-mode:normal}
+.journey-core svg{display:block;width:100%;height:100%;overflow:visible}
+.journey-rail{fill:none;stroke:rgba(120,145,155,.25);stroke-width:1.2;vector-effect:non-scaling-stroke}
+.journey-glow{fill:none;stroke:url(#journeyGradient);stroke-width:8;stroke-linecap:round;opacity:.65;vector-effect:non-scaling-stroke}
+.journey-trace{fill:none;stroke:url(#journeyGradient);stroke-width:1.8;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.journey-point-halo{fill:#72f4e5;opacity:.25;filter:blur(5px)}
+.journey-point{fill:#f3fffb;stroke:#72f4e5;stroke-width:2;vector-effect:non-scaling-stroke}
+@media(max-width:800px){.journey-core{height:30px;opacity:.78}}
+@media(prefers-reduced-motion:reduce){.journey-core{display:none}}
