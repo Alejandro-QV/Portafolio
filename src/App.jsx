@@ -202,17 +202,6 @@ export default function App() {
           });
         });
 
-        gsap.to(".manifesto-word", {
-          backgroundPositionX: "100%", ease: "none",
-          scrollTrigger: {
-            trigger: ".manifesto",
-            containerAnimation: horizontalTween,
-            start: "left right",
-            end: "right left",
-            scrub: 1
-          }
-        });
-
         gsap.utils.toArray(".horizontal-panel").forEach((panel, index, panels) => {
           if (index === 0) return;
 
@@ -530,57 +519,35 @@ export default function App() {
           <span className="panel-index">01 — 06</span>
         </section>
 
-        <section className="horizontal-panel manifesto">
-          <VisualPanel type="manifesto" className="manifesto-visual"/>
-          <div className="manifesto-kicker"><span>02 / MY APPROACH</span><span>THINK · BUILD · REPEAT</span></div>
-          <p className="manifesto-word">Curiosity<br/>into <span>creation.</span></p>
-          <div className="manifesto-bottom"><span>IDEAS WITH PURPOSE.</span><span>BUILT THROUGH EXPERIMENTATION.</span></div>
-          <span className="panel-index">02 — 06</span>
-        </section>
-
         <section className="horizontal-panel work-section" id="work">
           <div className="section-heading reveal">
-            <div><span className="section-kicker">03 / SELECTED WORK</span><h2>Ideas en<br/><em>movimiento.</em></h2></div>
+            <div><span className="section-kicker">02 / SELECTED WORK</span><h2>Ideas en<br/><em>movimiento.</em></h2></div>
             <p>Una selección de proyectos donde la ingeniería, el diseño y la curiosidad se convierten en algo tangible.</p>
           </div>
           <div className="project-grid">{projects.map(project=><ProjectCard key={project.number} project={project}/>)}</div>
           <div className="work-footnote"><span>FOUR EXPERIMENTS. ONE CURIOSITY.</span><span>KEEP MOVING →</span></div>
-          <span className="panel-index">03 — 06</span>
+          <span className="panel-index">02 — 04</span>
         </section>
 
         <section className="horizontal-panel capabilities-section" id="capabilities">
-          <div className="capabilities-heading reveal"><span className="section-kicker">04 / WHAT I DO</span><h2>Different tools.<br/><em>One mindset.</em></h2><VisualPanel type="capabilities" className="capabilities-visual"/></div>
+          <div className="capabilities-heading reveal"><span className="section-kicker">03 / WHAT I DO</span><h2>Different tools.<br/><em>One mindset.</em></h2><VisualPanel type="capabilities" className="capabilities-visual"/></div>
           {capabilities.map((item,index)=><article className="capability-row" key={item.id}>
             <div className="capability-number">{item.id}</div>
             <div className="capability-copy"><span>{item.title}</span><h3>{item.headline}</h3><p>{item.copy}</p><small>{item.stack}</small></div>
             <div className={`capability-signal signal-${index+1}`} aria-hidden="true"><i/><i/><i/><i/><b/></div>
           </article>)}
-          <span className="panel-index">04 — 06</span>
-        </section>
-
-        <section className="horizontal-panel profile-section">
-          <div className="profile-orbit" aria-hidden="true"><i/><i/><i/><b/></div>
-          <VisualPanel type="profile" className="profile-visual"/>
-          <div className="profile-content reveal">
-            <span className="section-kicker">05 / THE HUMAN BEHIND THE SCREEN</span>
-            <h2>Engineering<br/>with a <em>creative</em><br/>mindset.</h2>
-            <p>Estudiante de Ingeniería de Sistemas · UPN</p>
-            <p>Planner TMS · Supply Chain · Control Tower</p>
-            <div className="profile-skills"><span>PROBLEM SOLVING</span><span>CREATIVE DEVELOPMENT</span><span>CONTINUOUS LEARNING</span></div>
-          </div>
-          <span className="profile-coordinate">12°02' S / 77°02' W</span>
-          <span className="panel-index">05 — 06</span>
+          <span className="panel-index">03 — 04</span>
         </section>
 
         <footer className="horizontal-panel contact-section" id="contact">
           <VisualPanel type="contact" className="contact-visual"/>
-          <div className="contact-top"><span>06 / OPEN FOR WHAT'S NEXT</span><span>LET'S MAKE SOMETHING MATTER.</span></div>
+          <div className="contact-top"><span>04 / OPEN FOR WHAT'S NEXT</span><span>LET'S MAKE SOMETHING MATTER.</span></div>
           <h2 className="reveal">Have an idea?<br/><em>Let's build it.</em></h2>
           <div className="contact-bottom">
             <a className="contact-main-link" href="https://github.com/Alejandro-QV" target="_blank" rel="noreferrer">EXPLORE MY GITHUB <span>↗</span></a>
             <div><a href="https://github.com/Alejandro-QV/Portafolio" target="_blank" rel="noreferrer">PORTFOLIO REPOSITORY ↗</a><span>DESIGNED & BUILT BY ALEJANDRO QV · 2026</span></div>
           </div>
-          <span className="panel-index">06 — 06</span>
+          <span className="panel-index">04 — 04</span>
         </footer>
       </div>
     </div>
