@@ -232,6 +232,29 @@ a{color:inherit;text-decoration:none}
 
 
 
+/* HERO IDENTITY / NAME FIRST */
+.hero-content{max-width:min(900px,72vw)}
+.hero-content .hero-name{
+  display:flex;flex-direction:column;align-items:flex-start;gap:.075em;
+  margin:24px 0 20px;font:600 clamp(3.2rem,6.65vw,7.2rem)/.86 "Space Grotesk",sans-serif;
+  letter-spacing:-.09em;text-shadow:0 10px 60px rgba(0,0,0,.34);white-space:nowrap;
+}
+.hero-content .hero-name span{display:block;color:#f3f7f8}
+.hero-content .hero-name em{font-style:normal;color:#a7d6ff}
+.hero-content .hero-statement{
+  margin:0 0 14px;color:#72f4e5;font:500 clamp(1.05rem,1.7vw,1.55rem)/1.2 "Space Grotesk",sans-serif;
+  letter-spacing:-.045em
+}
+.hero-content>p{max-width:540px}
+@media(max-width:800px){
+  .hero-content{max-width:100%;width:100%}
+  .hero-content .hero-name{font-size:clamp(2.15rem,9.4vw,4.5rem);letter-spacing:-.09em;white-space:normal}
+  .hero-content .hero-statement{font-size:1.15rem}
+}
+@media(max-width:430px){
+  .hero-content .hero-name{font-size:clamp(2rem,9.1vw,2.6rem)}
+}
+
 /* FONDO ANIMADO: HERO, VISIBLE Y DETRAS DEL CONTENIDO */
 .hero-scene{position:relative;isolation:isolate;background:#030812}
 .hero-scene>.scene-canvas{z-index:-1}
