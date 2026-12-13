@@ -95,46 +95,179 @@ export default function App() {
 
         gsap.utils.toArray(".horizontal-panel").forEach((panel, index, panels) => {
           if (index === 0) return;
-          gsap.fromTo(panel, {
-            rotationY: 15,
-            rotationZ: 1.2,
-            scale: 0.91,
-            x: 70,
-            transformOrigin: "left center",
-            z: -180,
-            filter: "brightness(.62) blur(3px)"
-          }, {
-            rotationY: 0,
-            rotationZ: 0,
-            scale: 1,
-            x: 0,
-            z: 0,
-            filter: "brightness(1) blur(0px)",
-            ease: "none",
-            scrollTrigger: {
-              trigger: panel,
-              containerAnimation: horizontalTween,
-              start: "left 98%",
-              end: "left 35%",
-              scrub: 1
-            }
-          });
 
-          if (index < panels.length - 1) {
-            gsap.to(panel, {
-              rotationY: -13,
-              rotationZ: -1,
-              scale: 0.92,
-              x: -55,
-              transformOrigin: "right center",
-              z: -160,
-              filter: "brightness(.55) blur(4px)",
+          const effect = ["shatter", "glitch", "portal"][(index - 1) % 3];
+          panel.dataset.transition = effect;
+
+          if (effect === "shatter") {
+            const layer = document.createElement("div");
+            layer.className = "transition-shards";
+            layer.setAttribute("aria-hidden", "true");
+            const columns = 12;
+            const rows = 7;
+            const shards = [];
+
+            for (let y = 0; y < rows; y++) {
+              for (let x = 0; x < columns; x++) {
+                const shard = document.createElement("i");
+                shard.style.setProperty("--shard-x", `${x * 100 / columns}%`);
+                shard.style.setProperty("--shard-y", `${y * 100 / rows}%`);
+                shard.style.setProperty("--shard-w", `${100 / columns + .25}%`);
+                shard.style.setProperty("--shard-h", `${100 / rows + .25}%`);
+                shard.style.setProperty("--shard-tone", (x + y) % 4 === 0 ? "rgba(114,244,229,.22)" : (x + y) % 3 === 0 ? "rgba(157,131,255,.17)" : "rgba(210,235,255,.10)");
+                layer.appendChild(shard);
+                shards.push(shard);
+              }
+            }
+
+            panel.appendChild(layer);
+            const scatter = shards.map((_, i) => ({
+              x: ((i * 37) % 2 ? 1 : -1) * (70 + (i * 29) % 220),
+              y: ((i * 19) % 2 ? 1 : -1) * (50 + (i * 17) % 170),
+              rotation: ((i * 13) % 2 ? 1 : -1) * (25 + (i * 11) % 100)
+            }));
+
+            gsap.fromTo(shards, {
+              x: (i) => scatter[i].x,
+              y: (i) => scatter[i].y,
+              rotation: (i) => scatter[i].rotation,
+              scale: .22,
+              opacity: .82
+            }, {
+              x: 0, y: 0, rotation: 0, scale: 1, opacity: 0,
+              stagger: { each: .002, from: "random" },
+              ease: "power2.out",
+              scrollTrigger: {
+                trigger: panel,
+                containerAnimation: horizontalTween,
+                start: "left 98%",
+                end: "left 48%",
+                scrub: 1
+              }
+            });
+
+            gsap.fromTo(shards, {
+              x: 0, y: 0, rotation: 0, scale: 1, opacity: 0
+            }, {
+              x: (i) => scatter[i].x * .82,
+              y: (i) => scatter[i].y * .82,
+              rotation: (i) => scatter[i].rotation,
+              scale: .18,
+              opacity: .9,
+              stagger: { each: .0015, from: "center" },
+              ease: "power2.in",
+              scrollTrigger: {
+                trigger: panel,
+                containerAnimation: horizontalTween,
+                start: "right 72%",
+                end: "right 5%",
+                scrub: 1
+              }
+            });
+          }
+
+          if (effect === "glitch") {
+            const layer = document.createElement("div");
+            layer.className = "transition-glitch";
+            layer.setAttribute("aria-hidden", "true");
+            const bands = [];
+
+            for (let i = 0; i < 9; i++) {
+              const band = document.createElement("i");
+              band.style.top = `${i * 11.2}%`;
+              band.style.height = `${5 + (i % 3) * 2}%`;
+              band.style.setProperty("--band-shift", `${(i % 2 ? 1 : -1) * (45 + i * 17)}px`);
+              bands.push(band);
+              layer.appendChild(band);
+            }
+
+            panel.appendChild(layer);
+            gsap.fromTo(bands, {
+              x: (i) => (i % 2 ? 1 : -1) * (180 + i * 22),
+              opacity: .9
+            }, {
+              x: 0, opacity: 0,
+              stagger: .035,
+              ease: "power2.out",
+              scrollTrigger: {
+                trigger: panel,
+                containerAnimation: horizontalTween,
+                start: "left 100%",
+                end: "left 43%",
+                scrub: 1
+              }
+            });
+            gsap.fromTo(panel, {
+              filter: "brightness(1.7) saturate(1.8)",
+              skewX: 2,
+              x: 24
+            }, {
+              filter: "brightness(1) saturate(1)",
+              skewX: 0,
+              x: 0,
               ease: "none",
               scrollTrigger: {
                 trigger: panel,
                 containerAnimation: horizontalTween,
-                start: "left 8%",
-                end: "right 2%",
+                start: "left 100%",
+                end: "left 48%",
+                scrub: 1
+              }
+            });
+          }
+
+          if (effect === "portal") {
+            gsap.fromTo(panel, {
+              clipPath: "circle(0% at 52% 50%)",
+              filter: "blur(12px) brightness(.65)",
+              scale: .94
+            }, {
+              clipPath: "circle(150% at 52% 50%)",
+              filter: "blur(0px) brightness(1)",
+              scale: 1,
+              ease: "none",
+              scrollTrigger: {
+                trigger: panel,
+                containerAnimation: horizontalTween,
+                start: "left 100%",
+                end: "left 38%",
+                scrub: 1
+              }
+            });
+            gsap.to(panel, {
+              clipPath: "circle(0% at 48% 50%)",
+              filter: "blur(10px) brightness(.55)",
+              scale: .96,
+              ease: "none",
+              scrollTrigger: {
+                trigger: panel,
+                containerAnimation: horizontalTween,
+                start: "right 62%",
+                end: "right 0%",
+                scrub: 1
+              }
+            });
+          }
+
+          if (index < panels.length - 1 && effect !== "portal") {
+            gsap.fromTo(panel, {
+              rotationY: -5,
+              rotationZ: -.45,
+              scale: .98,
+              transformOrigin: "right center",
+              z: -55
+            }, {
+              rotationY: -10,
+              rotationZ: -1,
+              scale: .94,
+              z: -130,
+              filter: "brightness(.68) blur(2px)",
+              ease: "none",
+              scrollTrigger: {
+                trigger: panel,
+                containerAnimation: horizontalTween,
+                start: "right 65%",
+                end: "right 0%",
                 scrub: 1
               }
             });
@@ -142,17 +275,18 @@ export default function App() {
         });
 
         gsap.utils.toArray(".horizontal-panel").forEach((panel) => {
+          if (panel.dataset.transition === "portal") return;
           const edge = document.createElement("div");
           edge.className = "panel-fold-light";
           edge.setAttribute("aria-hidden", "true");
           panel.appendChild(edge);
-          gsap.fromTo(edge, { opacity: 0, scaleX: .15 }, {
-            opacity: .8, scaleX: 1, ease: "none",
+          gsap.fromTo(edge, { opacity: 0, scaleX: .1 }, {
+            opacity: .72, scaleX: 1, ease: "none",
             scrollTrigger: {
               trigger: panel,
               containerAnimation: horizontalTween,
-              start: "left 90%",
-              end: "left 42%",
+              start: "left 92%",
+              end: "left 48%",
               scrub: 1
             }
           });
