@@ -74,7 +74,7 @@ export function JourneyCore() {
     const dimensions = () => ({ width: window.innerWidth, height: window.innerHeight });
     const blockedCells = (width, height) => {
       const blocked = new Set();
-      const selectors = "h1,h2,h3,h4,p,a,button,img,video,canvas,article,.project-art,.profile-orbit,.capability-signal,.section-kicker,.intro-meta,.panel-index,.contact-top,.contact-bottom,.manifesto-kicker,.manifesto-bottom,.art-index,.project-tags,.capability-number,.capability-copy,.profile-coordinate";
+      const selectors = "h1,h2,h3,h4,p,a,button,img,video,article,.hero-content,.hero-copy,.hero-title,.hero-subtitle,.navigation,.site-nav,.project-art,.profile-orbit,.capability-signal,.section-kicker,.intro-meta,.panel-index,.contact-top,.contact-bottom,.manifesto-kicker,.manifesto-bottom,.art-index,.project-tags,.capability-number,.capability-copy,.profile-coordinate";
       document.querySelectorAll(selectors).forEach(element => {
         if (element.closest(".journey-core")) return;
         const rect = element.getBoundingClientRect();
@@ -128,8 +128,8 @@ export function JourneyCore() {
         if (!element) return;
         element.style.color = currentColor;
       });
-      if (polyline) polyline.setAttribute("stroke", currentColor);
-      if (glow) glow.setAttribute("stroke", currentColor);
+      if (polyline) polyline.style.stroke = currentColor;
+      if (glow) glow.style.stroke = currentColor;
       if (dot) {
         dot.setAttribute("fill", light ? "#24366b" : "#f3fffb");
         dot.setAttribute("stroke", currentColor);
