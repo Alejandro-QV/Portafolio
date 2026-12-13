@@ -74,6 +74,12 @@ function ProjectModal({ project, onClose }) {
   useEffect(() => {
     if (!project) return;
     const previousOverflow = document.body.style.overflow;
+    const modal = document.querySelector(".project-modal");
+    const modalMotion = gsap.timeline();
+    if (modal && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      modalMotion.fromTo(modal, { y: 54, scale: .965, opacity: 0, rotateX: 2, transformPerspective: 1200 }, { y: 0, scale: 1, opacity: 1, rotateX: 0, duration: .72, ease: "power4.out" })
+        .fromTo(modal.querySelectorAll(".project-modal-kicker,.project-category,#project-modal-title,.project-modal-content h3,.project-modal-description,.project-modal-focus,.project-modal-components,.project-modal-content .project-tags"), { y: 18, opacity: 0 }, { y: 0, opacity: 1, duration: .48, stagger: .045, ease: "power3.out" }, .16);
+    }
     document.body.style.overflow = "hidden";
     window.__lenis?.stop();
     const previousFocus = document.activeElement;
@@ -90,6 +96,7 @@ function ProjectModal({ project, onClose }) {
     };
     window.addEventListener("keydown", keepFocusInside);
     return () => {
+      modalMotion.kill();
       document.body.style.overflow = previousOverflow;
       window.__lenis?.start();
       window.removeEventListener("keydown", keepFocusInside);
@@ -137,7 +144,6 @@ export default function App() {
     threeD:"3D / Juegos", web:"Web", data:"Datos", toolkit:"Tecnologías que",
     toolkitAccent:"convierto en soluciones.", journal:"Notas de aprendizaje",
     journalIntro:"Ideas breves nacidas del trabajo con automatización, desarrollo y datos.",
-    cv:"Preparar CV / Imprimir"
   } : {
     about:"About", projects:"Projects", capabilities:"Expertise", contact:"Contact",
     intro:"I do not see technology as a tool.", accent:"I see it as a language.",
@@ -145,10 +151,7 @@ export default function App() {
     threeD:"3D / Games", web:"Web", data:"Data", toolkit:"Technologies I",
     toolkitAccent:"turn into solutions.", journal:"Learning notes",
     journalIntro:"Short ideas shaped by working with automation, development and data.",
-    cv:"Prepare CV / Print"
   };
-  const printResume = () => window.print();
-
   useEffect(() => {
     document.body.style.overflow = "hidden";
     const duration = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 250 : 850;
@@ -255,6 +258,15 @@ export default function App() {
       shell?.classList.remove("intro-sequence-active");
     };
   }, [loadingDone]);
+
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const cards = gsap.utils.toArray(".project-grid .project-card");
+    if (!cards.length) return;
+    gsap.fromTo(cards, { y: 34, opacity: 0, rotateX: 3, transformPerspective: 900 }, {
+      y: 0, opacity: 1, rotateX: 0, duration: .72, stagger: .085, ease: "power3.out", clearProps: "transform"
+    });
+  }, [projectFilter]);
 
   useEffect(() => {
     document.documentElement.classList.add("app-ready");
@@ -761,7 +773,6 @@ export default function App() {
           <h2 className="reveal">Have an idea?<br/><em>Let's build it.</em></h2>
           <p className="contact-lead reveal">Cuéntame qué estás imaginando y lo convertimos en algo que funcione.</p>
           <div className="contact-bottom">
-            <button className="cv-print-button" type="button" onClick={printResume}>{labels.cv} ↗</button>
             <a className="contact-main-link" href="https://github.com/Alejandro-QV" target="_blank" rel="noopener noreferrer" aria-label="Abrir perfil de GitHub de Alejandro">EXPLORE MY GITHUB <span>↗</span></a>
             <div><a href="https://github.com/Alejandro-QV/Portafolio" target="_blank" rel="noopener noreferrer">PORTFOLIO REPOSITORY ↗</a><span>DESIGNED & BUILT BY ALEJANDRO QV · 2026</span></div>
           </div>
@@ -770,13 +781,6 @@ export default function App() {
       </div>
     </div>
   </main>
-    <section className="cv-print" aria-label="Curriculum vitae">
-      <h1>Gabriel Alejandro Quispe Vasquez</h1><p>Estudiante de Ingeniería de Sistemas · Planner TMS</p>
-      <h2>Formación</h2><p>Ingeniería de Sistemas · Universidad Privada del Norte · En formación</p>
-      <h2>Experiencia y enfoque</h2><p>Planner TMS · Procesos, coordinación y mejora operativa</p>
-      <h2>Herramientas y tecnologías</h2><p>Python · JavaScript · React · Three.js · HTML · CSS · C# · SQL · Power BI · Excel · SAP S/4HANA · UNIGIS TMS · Git · GitHub</p>
-      <p>GitHub: github.com/Alejandro-QV</p>
-    </section>
     <ProjectModal project={activeProject} onClose={() => setActiveProject(null)}/>
   </>;
 }

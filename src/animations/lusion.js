@@ -91,7 +91,7 @@ export function initLusion(horizontalTween) {
   }
 
   // 5. Botones magnéticos.
-  [[".navigation-links a", 0.35], [".brand", 0.4], [".contact-main-link", 0.3, "span"], [".text-link", 0.4, "span"]].forEach(([selector, strength, inner]) => {
+  [[".navigation-links a", 0.35], [".brand", 0.4], [".contact-main-link", 0.3, "span"], [".text-link", 0.4, "span"], [".project-filters button", 0.16], [".language-toggle", 0.2]].forEach(([selector, strength, inner]) => {
     gsap.utils.toArray(selector).forEach((host) => {
       const el = inner ? host.querySelector(inner) : host;
       if (!el) return;
