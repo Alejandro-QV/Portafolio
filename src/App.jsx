@@ -7,7 +7,6 @@ import { Navigation } from "./components/Navigation.jsx";
 import { ScrollProgress } from "./components/ScrollProgress.jsx";
 import { VisualPanel, ProjectVisual } from "./components/VisualSystems.jsx";
 import { CapabilityGraphic } from "./components/CapabilityGraphics.jsx";
-import { Terminal } from "./components/Terminal.jsx";
 import { createSmoothScroll, initLusion } from "./animations/lusion.js";
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
@@ -112,7 +111,6 @@ export default function App() {
   const [loadingExit, setLoadingExit] = useState(false);
   const [loadingDone, setLoadingDone] = useState(false);
   const [activeProject, setActiveProject] = useState(null);
-  const [terminalOpen, setTerminalOpen] = useState(false);
 
   useEffect(() => {
     document.body.style.overflow = "hidden";
@@ -643,7 +641,6 @@ export default function App() {
     <main className="site-shell" id="top">
     <ScrollProgress/>
     <Navigation/>
-    <button className="terminal-launch" type="button" onClick={() => setTerminalOpen(true)} aria-haspopup="dialog" aria-label="Abrir terminal interactiva">TERMINAL <span>⌘</span></button>
     <div className="horizontal-viewport">
       <div className="horizontal-track">
         <section className="horizontal-panel hero-panel" aria-label="Inicio">
@@ -707,6 +704,5 @@ export default function App() {
     </div>
   </main>
     <ProjectModal project={activeProject} onClose={() => setActiveProject(null)}/>
-    <Terminal open={terminalOpen} onClose={() => setTerminalOpen(false)}/>
   </>;
 }
