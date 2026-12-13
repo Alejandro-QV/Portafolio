@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { HeroScene } from "./scenes/HeroScene.jsx";
@@ -46,6 +46,88 @@ function ProjectCard({ project }) {
 }
 
 export default function App() {
+  const [loadingProgress, setLoadingProgress] = useState(0);
+  const [loadingExit, setLoadingExit] = useState(false);
+  const [loadingDone, setLoadingDone] = useState(false);
+
+  useEffect(() => {
+    document.body.style.overflow = "hidden";
+    const started = performance.now();
+    const duration = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 900 : 3400;
+    let frame;
+    let exitTimer;
+    let finishTimer;
+
+    const tick = (now) => {
+      const raw = Math.min(1, (now - started) / duration);
+      const eased = 1 - Math.pow(1 - raw, 2.2);
+      setLoadingProgress(Math.min(100, Math.round(eased * 100)));
+
+      if (raw < 1) {
+        frame = requestAnimationFrame(tick);
+      } else {
+        setLoadingProgress(100);
+        exitTimer = window.setTimeout(() => setLoadingExit(true), 520);
+        finishTimer = window.setTimeout(() => setLoadingDone(true), 1450);
+      }
+    };
+
+    frame = requestAnimationFrame(tick);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.clearTimeout(exitTimer);
+      window.clearTimeout(finishTimer);
+      document.body.style.overflow = "";
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!loadingDone) return;
+    document.body.style.overflow = "";
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduce) return;
+
+    const hero = document.querySelector(".hero-scene");
+    if (!hero) return;
+
+    const contentItems = gsap.utils.toArray(".hero-content > *");
+    const hudItems = gsap.utils.toArray(".hero-index, .hero-hud");
+    const timeline = gsap.timeline({ defaults: { ease: "power4.out" } });
+
+    contentItems.forEach((element, index) => {
+      const fromAbove = index % 2 === 0;
+      timeline.fromTo(element, {
+        y: fromAbove ? -76 : 76,
+        opacity: 0,
+        filter: "blur(12px)",
+        scale: index === 1 ? .96 : 1
+      }, {
+        y: 0,
+        opacity: 1,
+        filter: "blur(0px)",
+        scale: 1,
+        duration: index === 1 ? 1.25 : .9,
+        clearProps: "transform,filter"
+      }, index === 0 ? .08 : "-=.48");
+    });
+
+    hudItems.forEach((element, index) => {
+      timeline.fromTo(element, {
+        y: index % 2 === 0 ? 42 : -42,
+        opacity: 0,
+        filter: "blur(8px)"
+      }, {
+        y: 0,
+        opacity: 1,
+        filter: "blur(0px)",
+        duration: .85,
+        clearProps: "transform,filter"
+      }, index < 2 ? "-=.35" : "-=.5");
+    });
+
+    return () => timeline.kill();
+  }, [loadingDone]);
+
   useEffect(() => {
     document.documentElement.classList.add("app-ready");
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -400,7 +482,20 @@ export default function App() {
     };
   }, []);
 
-  return <main className="site-shell" id="top">
+  return <>
+    {!loadingDone && <div className={`intro-loader${loadingExit ? " is-exiting" : ""}`} aria-label="Cargando experiencia" aria-live="polite">
+      <div className="loader-topline"><span>GAQV / DIGITAL EXPERIENCE</span><span>PORTFOLIO · 2026</span></div>
+      <div className="loader-center">
+        <div className="loader-orbit loader-orbit-a" />
+        <div className="loader-orbit loader-orbit-b" />
+        <span className="loader-kicker">PREPARANDO EL UNIVERSO</span>
+        <div className="loader-number"><span>{String(loadingProgress).padStart(2, "0")}</span><i>%</i></div>
+        <div className="loader-track"><span style={{ width: `${loadingProgress}%` }} /></div>
+        <div className="loader-status">{loadingProgress < 32 ? "INICIALIZANDO SISTEMAS" : loadingProgress < 68 ? "CONECTANDO IDEAS" : loadingProgress < 100 ? "CONSTRUYENDO EXPERIENCIA" : "EXPERIENCIA LISTA"}</div>
+      </div>
+      <div className="loader-bottomline"><span>CODE · DATA · EXPERIENCE</span><span>DESIGNED TO EXPLORE</span></div>
+    </div>}
+    <main className="site-shell" id="top">
     <ScrollProgress/>
     <Navigation/>
     <div className="horizontal-viewport">
@@ -474,5 +569,6 @@ export default function App() {
         </footer>
       </div>
     </div>
-  </main>;
+  </main>
+  </>;
 }
