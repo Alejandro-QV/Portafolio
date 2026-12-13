@@ -229,3 +229,25 @@ a{color:inherit;text-decoration:none}
 @media (max-width:800px),(prefers-reduced-motion:reduce){
   .transition-shards,.transition-glitch{display:none}
 }
+
+
+/* PERSISTENT WEBGL EXPERIENCE ENGINE */
+.experience-engine{
+  position:fixed;
+  z-index:4;
+  inset:0;
+  width:100vw;
+  height:100vh;
+  height:100svh;
+  overflow:hidden;
+  pointer-events:none;
+  opacity:.42;
+  mix-blend-mode:screen;
+  mask-image:radial-gradient(ellipse at 52% 48%,rgba(0,0,0,.38) 0%,#000 78%);
+  -webkit-mask-image:radial-gradient(ellipse at 52% 48%,rgba(0,0,0,.38) 0%,#000 78%);
+}
+.experience-engine canvas{display:block;width:100%!important;height:100%!important}
+@media(max-width:800px){
+  .experience-engine{opacity:.28;mask-image:linear-gradient(115deg,transparent 0%,#000 24%,#000 76%,transparent 100%);-webkit-mask-image:linear-gradient(115deg,transparent 0%,#000 24%,#000 76%,transparent 100%)}
+}
+@media(prefers-reduced-motion:reduce){.experience-engine{display:none}}
