@@ -4,6 +4,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { HeroScene } from "./scenes/HeroScene.jsx";
 import { Navigation } from "./components/Navigation.jsx";
 import { ScrollProgress } from "./components/ScrollProgress.jsx";
+import { ExperienceEngine } from "./scenes/ExperienceEngine.jsx";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -332,6 +333,7 @@ export default function App() {
   }, []);
 
   return <main className="site-shell" id="top">
+    <ExperienceEngine/>
     <ScrollProgress/>
     <Navigation/>
     <div className="horizontal-viewport">
