@@ -127,43 +127,42 @@ export default function App() {
               rotation: ((i * 13) % 2 ? 1 : -1) * (25 + (i * 11) % 100)
             }));
 
-            gsap.fromTo(shards, {
+            const shardMotion = gsap.timeline({
+              scrollTrigger: {
+                trigger: panel,
+                containerAnimation: horizontalTween,
+                start: "left 100%",
+                end: "right 0%",
+                scrub: .8,
+                invalidateOnRefresh: true
+              }
+            });
+
+            shardMotion.fromTo(shards, {
               x: (i) => scatter[i].x,
               y: (i) => scatter[i].y,
               rotation: (i) => scatter[i].rotation,
-              scale: .22,
-              opacity: .82
+              scale: .18,
+              opacity: .95
             }, {
               x: 0, y: 0, rotation: 0, scale: 1, opacity: 0,
               stagger: { each: .002, from: "random" },
               ease: "power2.out",
-              scrollTrigger: {
-                trigger: panel,
-                containerAnimation: horizontalTween,
-                start: "left 98%",
-                end: "left 48%",
-                scrub: 1
-              }
-            });
+              duration: .42
+            }, 0);
 
-            gsap.fromTo(shards, {
+            shardMotion.fromTo(shards, {
               x: 0, y: 0, rotation: 0, scale: 1, opacity: 0
             }, {
               x: (i) => scatter[i].x * .82,
               y: (i) => scatter[i].y * .82,
               rotation: (i) => scatter[i].rotation,
-              scale: .18,
-              opacity: .9,
+              scale: .16,
+              opacity: .95,
               stagger: { each: .0015, from: "center" },
               ease: "power2.in",
-              scrollTrigger: {
-                trigger: panel,
-                containerAnimation: horizontalTween,
-                start: "right 72%",
-                end: "right 5%",
-                scrub: 1
-              }
-            });
+              duration: .38
+            }, .62);
           }
 
           if (effect === "glitch") {
@@ -217,39 +216,39 @@ export default function App() {
           }
 
           if (effect === "portal") {
-            gsap.fromTo(panel, {
-              clipPath: "circle(0% at 52% 50%)",
-              filter: "blur(12px) brightness(.65)",
-              scale: .94
-            }, {
-              clipPath: "circle(150% at 52% 50%)",
-              filter: "blur(0px) brightness(1)",
-              scale: 1,
-              ease: "none",
+            const portalMotion = gsap.timeline({
               scrollTrigger: {
                 trigger: panel,
                 containerAnimation: horizontalTween,
                 start: "left 100%",
-                end: "left 38%",
-                scrub: 1
-              }
-            });
-            gsap.to(panel, {
-              clipPath: "circle(0% at 48% 50%)",
-              filter: "blur(10px) brightness(.55)",
-              scale: .96,
-              ease: "none",
-              scrollTrigger: {
-                trigger: panel,
-                containerAnimation: horizontalTween,
-                start: "right 62%",
                 end: "right 0%",
-                scrub: 1
+                scrub: .85,
+                invalidateOnRefresh: true
               }
             });
+
+            portalMotion.fromTo(panel, {
+              clipPath: "circle(0% at 52% 50%)",
+              filter: "blur(14px) brightness(.55)",
+              scale: .94
+            }, {
+              clipPath: "circle(155% at 52% 50%)",
+              filter: "blur(0px) brightness(1)",
+              scale: 1,
+              ease: "power2.out",
+              duration: .42
+            }, 0);
+
+            portalMotion.to(panel, {
+              clipPath: "circle(0% at 48% 50%)",
+              filter: "blur(12px) brightness(.48)",
+              scale: .94,
+              ease: "power2.in",
+              duration: .38
+            }, .62);
           }
 
-          if (index < panels.length - 1 && effect !== "portal") {
+          if (index < panels.length - 1 && effect === "shatter") {
             gsap.fromTo(panel, {
               rotationY: -5,
               rotationZ: -.45,
