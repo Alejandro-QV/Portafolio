@@ -10,10 +10,6 @@
 	path = vendor/boulder
 	url = https://github.com/Alejandro-QV/boulder-escape.git
 
-[submodule "vendor/dustland"]
-	path = vendor/dustland
-	url = https://github.com/Alejandro-QV/dustland-supervivencia-en-el-desierto.git
-
 [submodule "vendor/zombie"]
 	path = vendor/zombie
 	url = https://github.com/Alejandro-QV/threejs-zombie-survival.git

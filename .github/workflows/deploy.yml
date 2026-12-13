@@ -54,15 +54,10 @@ jobs:
         run: |
           mkdir -p dist/synergia
           cp -R vendor/synergia/. dist/synergia/
-      - name: Build Dustland
-        working-directory: vendor/dustland
+      - name: Add Synergia Landing to portfolio build
         run: |
-          npm install
-          npm run build -- --base=/Portafolio/dustland/
-      - name: Add Dustland to portfolio build
-        run: |
-          mkdir -p dist/dustland
-          cp -R vendor/dustland/dist/. dist/dustland/
+          mkdir -p dist/synergia/landing
+          cp -R vendor/synergia-landing/. dist/synergia/landing/
       - name: Add Boulder Escape to portfolio build
         run: |
           mkdir -p dist/boulder
@@ -71,10 +66,6 @@ jobs:
         run: |
           mkdir -p dist/zombie
           cp -R vendor/zombie/. dist/zombie/
-      - name: Add Synergia Landing to portfolio build
-        run: |
-          mkdir -p dist/synergia-landing
-          cp -R vendor/synergia-landing/. dist/synergia-landing/
       - name: Add Maze Solver visualization
         run: |
           mkdir -p dist/maze
