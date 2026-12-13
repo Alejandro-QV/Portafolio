@@ -86,105 +86,89 @@ export function ProjectVisual({ type }) {
 }
 
 export function VisualPanel({ type, className = "" }) {
-  const labels = {
-    about: ["SYSTEM ARCHITECTURE", "ENGINEERING / AUTOMATION / DESIGN"],
-    manifesto: ["FROM THOUGHT TO FORM", "IDEA / LOGIC / IMPACT"],
-    capabilities: ["TOOLS IN MOTION", "BUILD / CONNECT / ANALYZE"],
-    profile: ["A CONTINUOUS EVOLUTION", "LEARN / APPLY / CREATE"],
-    contact: ["AN OPEN POSSIBILITY", "CONNECT / COLLABORATE / BUILD"]
+  const captions = {
+    about: ["TECHNOLOGY AS A LANGUAGE", "IDEA → STRUCTURE → SYSTEM"],
+    manifesto: ["CURIOSITY INTO CREATION", "QUESTION → EXPERIMENT → BUILD"],
+    capabilities: ["THREE WAYS TO MAKE THINGS WORK", "AUTOMATE / DESIGN / UNDERSTAND"],
+    profile: ["OPERATIONS MEET CREATIVITY", "PLAN → SOLVE → CREATE"],
+    contact: ["GOOD IDEAS NEED CONNECTION", "YOU + AN IDEA + A BUILDING MINDSET"]
   };
   return <div className={`section-visual section-visual-${type} ${className}`} aria-hidden="true">
-    <div className="visual-caption"><span>{labels[type]?.[0]}</span><i>✳</i></div>
+    <div className="visual-caption"><span>{captions[type]?.[0]}</span><i>✳</i></div>
     {type === "about" && <svg className="visual-art visual-art-about" viewBox="0 0 700 500" role="presentation">
-      <defs>
-        <linearGradient id="aboutTop" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#d4e6c7"/><stop offset="1" stopColor="#779b83"/></linearGradient>
-        <linearGradient id="aboutSide" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#355f4d"/><stop offset="1" stopColor="#1c3b34"/></linearGradient>
-        <linearGradient id="aboutViolet" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#b7a4d5"/><stop offset="1" stopColor="#55456e"/></linearGradient>
-        <filter id="aboutShadow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="12"/></filter>
-      </defs>
-      <path d="M112 382L340 250L595 382L366 482Z" fill="#203b31" opacity=".14" filter="url(#aboutShadow)"/>
-      <g className="visual-float visual-float-a">
-        <path d="M112 292L270 200L428 292L270 384Z" fill="url(#aboutTop)" stroke="#315c4b" strokeWidth="1.5"/>
-        <path d="M112 292V340L270 432V384Z" fill="#345e4c"/>
-        <path d="M270 384L428 292V340L270 432Z" fill="#244638"/>
-        <path d="M168 292L270 233L372 292L270 351Z" fill="none" stroke="#f1f4dc" strokeWidth="2" opacity=".8"/>
-      </g>
-      <g className="visual-float visual-float-b">
-        <path d="M310 164L430 94L550 164L430 234Z" fill="url(#aboutViolet)" stroke="#57496e" strokeWidth="1.5"/>
-        <path d="M310 164V202L430 272V234Z" fill="#51436b"/>
-        <path d="M430 234L550 164V202L430 272Z" fill="#352c4b"/>
-        <path d="M370 164L430 129L490 164L430 199Z" fill="none" stroke="#eee8fa" strokeWidth="2"/>
-      </g>
-      <g fill="none" stroke="#416d58" strokeWidth="2.5" strokeDasharray="5 8">
-        <path d="M270 200L370 164"/><path d="M428 292L490 164"/><path d="M270 384L430 234"/>
-      </g>
-      <g fill="#b6d96d" stroke="#f6f5e9" strokeWidth="2"><path d="M270 187l12 13-12 13-12-13z"/><path d="M428 279l12 13-12 13-12-13z"/></g>
-      <g fill="#263f34" fontFamily="monospace" fontSize="11" fontWeight="600"><text x="74" y="92">01 / STRUCTURE</text><text x="478" y="330">02 / CONNECTION</text><text x="84" y="454">03 / OUTCOME</text></g>
-      <path d="M76 108H190M478 345H610M84 438H188" stroke="#829b65" strokeWidth="1.5"/>
+      <defs><linearGradient id="langBlock" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#d7e7c8"/><stop offset="1" stopColor="#789c7c"/></linearGradient><linearGradient id="langSystem" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#b6a4d5"/><stop offset="1" stopColor="#51436c"/></linearGradient></defs>
+      <g fill="none" stroke="#526f50" strokeWidth="2"><path d="M112 136H252L300 184H404"/><path d="M112 250H252L300 298H404"/><path d="M404 184L470 250L404 316"/></g>
+      <g className="visual-float visual-float-a"><rect x="58" y="102" width="154" height="68" rx="9" fill="#f7f5e9" stroke="#78966a" strokeWidth="2"/><text x="78" y="128" fill="#3b5b40" fontSize="10" fontFamily="monospace">01 / IDEA</text><text x="78" y="151" fill="#1d3326" fontSize="19" fontWeight="700" fontFamily="monospace">{'{ }'}</text></g>
+      <g className="visual-float visual-float-b"><rect x="58" y="216" width="154" height="68" rx="9" fill="#e6edda" stroke="#78966a" strokeWidth="2"/><text x="78" y="242" fill="#3b5b40" fontSize="10" fontFamily="monospace">02 / LOGIC</text><path d="M80 261H186M80 270H160" stroke="#557b59" strokeWidth="3" strokeLinecap="round"/></g>
+      <path d="M300 126L390 178V282L300 334L210 282V178Z" fill="url(#langBlock)" stroke="#365c43" strokeWidth="2"/>
+      <path d="M300 126V334M210 178L390 282M390 178L210 282" stroke="#f3f4df" strokeOpacity=".8" strokeWidth="2"/>
+      <path d="M390 230H478" stroke="#526f50" strokeWidth="3"/><path d="M466 218L480 230L466 242" fill="none" stroke="#526f50" strokeWidth="3"/>
+      <g className="visual-float visual-float-b"><path d="M478 164L588 164L642 230L588 296H478L424 230Z" fill="url(#langSystem)" stroke="#4c4165" strokeWidth="2"/><path d="M502 198H566M502 218H566M502 238H548" stroke="#f0eaf8" strokeWidth="4" strokeLinecap="round"/><text x="532" y="278" fill="#f7f0ff" fontSize="10" fontFamily="monospace" textAnchor="middle">03 / SYSTEM</text></g>
+      <text x="58" y="70" fill="#3b5b40" fontSize="10" fontFamily="monospace">INPUT</text>
+      <text x="496" y="342" fill="#3b5b40" fontSize="10" fontFamily="monospace">OUTPUT / REAL WORLD</text>
+      <path d="M58 358H642" stroke="#78966a" strokeOpacity=".45" strokeDasharray="3 8"/>
     </svg>}
     {type === "manifesto" && <svg className="visual-art visual-art-manifesto" viewBox="0 0 900 500" role="presentation">
-      <defs>
-        <linearGradient id="manifestoA" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#f4f0d7"/><stop offset="1" stopColor="#8da95a"/></linearGradient>
-        <linearGradient id="manifestoB" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#8f9e64"/><stop offset="1" stopColor="#344c32"/></linearGradient>
-        <linearGradient id="manifestoC" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#a99ac6"/><stop offset="1" stopColor="#514565"/></linearGradient>
-      </defs>
-      <path d="M80 380L250 94L430 380Z" fill="url(#manifestoA)" stroke="#405a34" strokeWidth="2"/>
-      <path d="M250 94L430 380L610 94Z" fill="url(#manifestoB)" stroke="#334b30" strokeWidth="2"/>
-      <path d="M430 380L610 94L800 380Z" fill="url(#manifestoC)" stroke="#4c405f" strokeWidth="2"/>
-      <path d="M80 380H800" stroke="#253d29" strokeWidth="2"/>
-      <g className="visual-shard visual-shard-one"><path d="M250 94L290 24L328 110L250 146Z" fill="#e7e7c9" stroke="#344d32" strokeWidth="2"/></g>
-      <g className="visual-shard visual-shard-two"><path d="M610 94L682 42L664 154L610 184Z" fill="#b6d96d" stroke="#405334" strokeWidth="2"/></g>
-      <g className="visual-shard visual-shard-three"><path d="M430 380L392 300L470 276L508 342Z" fill="#d8c9e8" stroke="#514565" strokeWidth="2"/></g>
-      <path d="M250 94L430 380L610 94M80 380L610 94M430 380L800 380" fill="none" stroke="#f1f1d9" strokeOpacity=".8" strokeWidth="1.5"/>
-      <g fill="#1d3324" fontFamily="monospace" fontSize="13" fontWeight="700" textAnchor="middle"><text x="250" y="420">IDEA</text><text x="440" y="420">LOGIC</text><text x="620" y="420">IMPACT</text></g>
-      <g fill="none" stroke="#263e2b" strokeWidth="1.5"><path d="M250 435V455H620V435"/><path d="M250 455L440 478L620 455"/></g>
+      <defs><linearGradient id="ideaSeed" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#f7f1cf"/><stop offset="1" stopColor="#a3bd69"/></linearGradient><linearGradient id="builtForm" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#e4e8c6"/><stop offset="1" stopColor="#586f42"/></linearGradient></defs>
+      <g transform="translate(112 205)"><circle r="54" fill="#f3edcf" stroke="#344c30" strokeWidth="2"/><text x="0" y="15" textAnchor="middle" fill="#263d28" fontSize="48" fontWeight="700">?</text><text x="0" y="88" textAnchor="middle" fill="#263d28" fontSize="12" fontFamily="monospace">CURIOSITY</text></g>
+      <path d="M184 205H310" stroke="#344c30" strokeWidth="3" strokeDasharray="6 7"/><path d="M296 192L312 205L296 218" fill="none" stroke="#344c30" strokeWidth="3"/>
+      <g className="visual-shard visual-shard-one"><path d="M350 152L400 122L450 152L400 182Z" fill="#d8d9ad" stroke="#455d37" strokeWidth="2"/><path d="M350 152V212L400 242V182Z" fill="#8da45e"/><path d="M400 182L450 152V212L400 242Z" fill="#596e40"/></g>
+      <g className="visual-shard visual-shard-two"><path d="M350 260L400 230L450 260L400 290Z" fill="#c9d59d" stroke="#455d37" strokeWidth="2"/><path d="M350 260V320L400 350V290Z" fill="#879e59"/><path d="M400 290L450 260V320L400 350Z" fill="#4d653b"/></g>
+      <path d="M472 205H594" stroke="#344c30" strokeWidth="3" strokeDasharray="6 7"/><path d="M580 192L596 205L580 218" fill="none" stroke="#344c30" strokeWidth="3"/>
+      <g className="visual-float visual-float-a"><path d="M650 118L760 118L820 205L760 292H650L590 205Z" fill="url(#builtForm)" stroke="#334d32" strokeWidth="3"/><path d="M650 118V292M760 118V292M590 205H820" stroke="#f5f3dc" strokeOpacity=".7" strokeWidth="2"/><path d="M650 118L760 205L650 292M760 118L650 205L760 292" fill="none" stroke="#526b3d" strokeWidth="2"/></g>
+      <g fill="#243c29" fontFamily="monospace" fontSize="12" textAnchor="middle"><text x="400" y="395">EXPERIMENT</text><text x="705" y="335">CREATION</text></g>
+      <path d="M112 315V360H705V350" fill="none" stroke="#50683b" strokeWidth="1.5" strokeDasharray="4 7"/>
     </svg>}
-    {type === "capabilities" && <svg className="visual-art visual-art-capabilities" viewBox="0 0 700 300" role="presentation">
-      <defs>
-        <linearGradient id="capMetal" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#43535a"/><stop offset=".5" stopColor="#182832"/><stop offset="1" stopColor="#0c171d"/></linearGradient>
-        <linearGradient id="capGlow" x1="0" y1="0" x2="1" y2="0"><stop stopColor="#35c9b7"/><stop offset=".5" stopColor="#8bbd42"/><stop offset="1" stopColor="#8d79d8"/></linearGradient>
-      </defs>
-      <path d="M70 218L350 56L630 218L350 278Z" fill="#aeb8aa" opacity=".25"/>
+    {type === "capabilities" && <svg className="visual-art visual-art-capabilities" viewBox="0 0 760 340" role="presentation">
+      <defs><linearGradient id="capPanel" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#33464b"/><stop offset="1" stopColor="#101f25"/></linearGradient><linearGradient id="capLine" x1="0" y1="0" x2="1" y2="0"><stop stopColor="#43cbbb"/><stop offset=".5" stopColor="#a9cb67"/><stop offset="1" stopColor="#9b8bd2"/></linearGradient></defs>
       <g className="visual-float visual-float-a">
-        <path d="M112 92L350 22L588 92L350 162Z" fill="url(#capMetal)" stroke="#344c53" strokeWidth="2"/>
-        <path d="M112 92V196L350 266V162Z" fill="#243941" stroke="#344c53"/>
-        <path d="M350 162L588 92V196L350 266Z" fill="#15272e" stroke="#344c53"/>
+        <rect x="28" y="66" width="210" height="202" rx="10" fill="url(#capPanel)" stroke="#4a7771" strokeWidth="2"/>
+        <text x="48" y="96" fill="#8ce6d8" fontSize="11" fontFamily="monospace">01 / AUTOMATION</text>
+        <rect x="52" y="126" width="58" height="36" rx="5" fill="#274b4d" stroke="#63c8b5"/><text x="81" y="149" textAnchor="middle" fill="#e6fff8" fontSize="12" fontFamily="monospace">SAP</text>
+        <path d="M112 144H142M134 136L144 144L134 152" stroke="#8ce6d8" strokeWidth="2" fill="none"/>
+        <rect x="148" y="126" width="66" height="36" rx="5" fill="#274b4d" stroke="#63c8b5"/><text x="181" y="149" textAnchor="middle" fill="#e6fff8" fontSize="12" fontFamily="monospace">PY</text>
+        <path d="M81 180V205H181V180" fill="none" stroke="#8ce6d8" strokeWidth="2"/><text x="133" y="238" textAnchor="middle" fill="#d7e9df" fontSize="10" fontFamily="monospace">PROCESS FLOW</text>
       </g>
-      <g fill="#e8f1e9" fontFamily="monospace" fontSize="20" fontWeight="700" textAnchor="middle"><text x="220" y="112">PY</text><text x="350" y="82">JS</text><text x="480" y="112">SQL</text></g>
-      <path d="M220 122V188L350 226L480 188V122" fill="none" stroke="url(#capGlow)" strokeWidth="3" strokeLinecap="round"/>
-      <g className="visual-scan" fill="none" stroke="url(#capGlow)" strokeWidth="2"><path d="M170 150H530"/><path d="M190 174H510"/></g>
-      <g fill="#536b62" fontFamily="monospace" fontSize="10" textAnchor="middle"><text x="220" y="208">AUTOMATE</text><text x="350" y="244">DEVELOP</text><text x="480" y="208">ANALYZE</text></g>
-      <path d="M350 22V-2M112 92L78 72M588 92L622 72" stroke="#78935e" strokeWidth="2" strokeDasharray="4 6"/>
-      <circle cx="350" cy="22" r="5" fill="#8bbd42"/>
+      <g className="visual-float visual-float-b">
+        <rect x="275" y="66" width="210" height="202" rx="10" fill="url(#capPanel)" stroke="#9cae6b" strokeWidth="2"/>
+        <text x="295" y="96" fill="#c4df86" fontSize="11" fontFamily="monospace">02 / DIGITAL CRAFT</text>
+        <rect x="309" y="119" width="142" height="94" rx="5" fill="#10191d" stroke="#c4df86" strokeWidth="2"/><rect x="319" y="130" width="122" height="72" rx="2" fill="#263d36"/>
+        <path d="M331 185L353 155L371 171L390 143L429 185Z" fill="#83a96d"/><circle cx="416" cy="144" r="7" fill="#dce9a8"/><path d="M360 214V230M340 231H420" stroke="#d3e5c4" strokeWidth="3" strokeLinecap="round"/>
+        <text x="380" y="250" textAnchor="middle" fill="#d7e9df" fontSize="10" fontFamily="monospace">INTERFACE / 3D</text>
+      </g>
+      <g className="visual-float visual-float-a">
+        <rect x="522" y="66" width="210" height="202" rx="10" fill="url(#capPanel)" stroke="#a18bd1" strokeWidth="2"/>
+        <text x="542" y="96" fill="#c6b6ed" fontSize="11" fontFamily="monospace">03 / DATA SYSTEMS</text>
+        <path d="M548 209V133M548 209H707" stroke="#9eb3b4" strokeWidth="1.5"/>
+        <g fill="#9c8bd0"><rect x="565" y="178" width="18" height="31" rx="2"/><rect x="596" y="157" width="18" height="52" rx="2"/><rect x="627" y="144" width="18" height="65" rx="2"/><rect x="658" y="123" width="18" height="86" rx="2"/></g>
+        <path d="M565 166L605 145L636 151L682 116" fill="none" stroke="#e0d6ff" strokeWidth="2.5"/><text x="627" y="240" textAnchor="middle" fill="#d7e9df" fontSize="10" fontFamily="monospace">SIGNAL / INSIGHT</text>
+      </g>
+      <path d="M238 167H275M485 167H522" stroke="url(#capLine)" strokeWidth="3" strokeDasharray="5 5"/>
+      <g fill="#435c4b" fontFamily="monospace" fontSize="9" textAnchor="middle"><text x="133" y="300">CONNECT</text><text x="380" y="300">DESIGN</text><text x="627" y="300">UNDERSTAND</text></g>
     </svg>}
-    {type === "profile" && <svg className="visual-art visual-art-profile" viewBox="0 0 760 620" role="presentation">
-      <defs>
-        <linearGradient id="profileChrome" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#e8f8f2"/><stop offset=".22" stopColor="#72f4e5"/><stop offset=".48" stopColor="#243d54"/><stop offset=".72" stopColor="#b8df72"/><stop offset="1" stopColor="#f3fbff"/></linearGradient>
-        <linearGradient id="profileDark" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#132b3a"/><stop offset="1" stopColor="#304a5b"/></linearGradient>
-        <filter id="profileGlow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="12"/></filter>
-      </defs>
-      <path d="M128 322C96 180 222 70 354 126C466 174 488 278 582 242C682 204 680 382 560 438C442 492 350 374 264 462C178 550 82 452 128 322Z" fill="none" stroke="#72f4e5" strokeWidth="34" opacity=".12" filter="url(#profileGlow)"/>
-      <g className="visual-ribbon">
-        <path d="M128 322C96 180 222 70 354 126C466 174 488 278 582 242C682 204 680 382 560 438C442 492 350 374 264 462C178 550 82 452 128 322Z" fill="none" stroke="url(#profileChrome)" strokeWidth="27" strokeLinecap="round"/>
-        <path d="M128 322C96 180 222 70 354 126C466 174 488 278 582 242C682 204 680 382 560 438C442 492 350 374 264 462C178 550 82 452 128 322Z" fill="none" stroke="#f0ffff" strokeWidth="3" strokeLinecap="round" strokeDasharray="3 12" opacity=".7"/>
-      </g>
-      <path d="M90 310H670M380 68V550" stroke="#9dc8d0" strokeOpacity=".18" strokeDasharray="3 10"/>
-      <g fill="#b8df72" fontFamily="monospace" fontSize="11"><text x="96" y="90">LEARNING / 01</text><text x="526" y="520">EVOLUTION / ∞</text></g>
-      <circle cx="354" cy="126" r="7" fill="#f2ffff"/><circle cx="560" cy="438" r="7" fill="#b8df72"/>
+    {type === "profile" && <svg className="visual-art visual-art-profile" viewBox="0 0 760 560" role="presentation">
+      <defs><linearGradient id="profileBlend" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#72f4e5"/><stop offset=".48" stopColor="#d5e8da"/><stop offset="1" stopColor="#b8df72"/></linearGradient></defs>
+      <text x="70" y="74" fill="#72f4e5" fontSize="12" fontFamily="monospace">OPERATIONS</text><text x="550" y="74" fill="#b8df72" fontSize="12" fontFamily="monospace">CREATIVE THINKING</text>
+      <g fill="none" stroke="#72f4e5" strokeWidth="2"><path d="M76 112H250L306 168V248L250 304H76"/><path d="M76 144H220L274 198V218L220 272H76"/><path d="M76 176H190L242 210L190 244H76"/></g>
+      <g fill="none" stroke="#b8df72" strokeWidth="2"><path d="M684 112H510L454 168V248L510 304H684"/><path d="M684 144H540L486 198V218L540 272H684"/><path d="M684 176H570L518 210L570 244H684"/></g>
+      <path d="M306 208H454" stroke="url(#profileBlend)" strokeWidth="5" strokeLinecap="round"/><path d="M438 192L456 208L438 224" fill="none" stroke="#d8f5e5" strokeWidth="3"/>
+      <g className="visual-float visual-float-a"><path d="M380 118L470 208L380 298L290 208Z" fill="#243e4b" stroke="url(#profileBlend)" strokeWidth="3"/><path d="M380 118V298M290 208H470M326 154L434 262M434 154L326 262" stroke="#d8f5e5" strokeOpacity=".65" strokeWidth="2"/><circle cx="380" cy="208" r="25" fill="#b8df72"/><circle cx="380" cy="208" r="9" fill="#17252d"/></g>
+      <g fill="#b9c9ca" fontFamily="monospace" fontSize="10"><text x="76" y="350">PLANNING / PRIORITY / FLOW</text><text x="488" y="350">IDEATION / DESIGN / BUILD</text></g>
+      <path d="M76 376H684" stroke="#9ab5b7" strokeOpacity=".3" strokeDasharray="4 8"/>
+      <g fill="#eaf5ee" fontFamily="monospace" fontSize="11" textAnchor="middle"><text x="380" y="416">ENGINEERING + CREATIVITY</text></g>
     </svg>}
     {type === "contact" && <svg className="visual-art visual-art-contact" viewBox="0 0 800 500" role="presentation">
-      <defs>
-        <linearGradient id="contactPortal" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#f5f6dc"/><stop offset=".5" stopColor="#9dbd62"/><stop offset="1" stopColor="#304629"/></linearGradient>
-        <linearGradient id="contactDepth" x1="0" y1="0" x2="1" y2="0"><stop stopColor="#253a24"/><stop offset=".5" stopColor="#10190f"/><stop offset="1" stopColor="#526d36"/></linearGradient>
-      </defs>
-      <path d="M70 70H560L760 250L560 430H70L270 250Z" fill="#263d24" fillOpacity=".08" stroke="#526b38" strokeWidth="2"/>
-      <path d="M160 112H520L680 250L520 388H160L320 250Z" fill="url(#contactPortal)" fillOpacity=".58" stroke="#344b2b" strokeWidth="3"/>
-      <path d="M250 150H480L590 250L480 350H250L360 250Z" fill="url(#contactDepth)" stroke="#1d2c1a" strokeWidth="3"/>
-      <path d="M360 250L480 150V350Z" fill="#b8d96b" fillOpacity=".22"/>
-      <path d="M70 70L270 250L70 430M560 70L760 250L560 430" fill="none" stroke="#273e22" strokeWidth="3"/>
-      <g className="visual-portal-light"><path d="M360 250H530M480 150L590 250L480 350" fill="none" stroke="#e7f3c4" strokeWidth="4" strokeLinecap="square"/></g>
-      <g fill="#263c24" fontFamily="monospace" fontSize="11"><text x="80" y="48">OPEN CHANNEL / 001</text><text x="535" y="472">NEXT: COLLABORATION</text></g>
-      <path d="M90 458H280" stroke="#829b65" strokeWidth="2"/>
+      <defs><linearGradient id="contactBridge" x1="0" y1="0" x2="1" y2="0"><stop stopColor="#f2f5d9"/><stop offset=".5" stopColor="#9fbe64"/><stop offset="1" stopColor="#354b2b"/></linearGradient></defs>
+      <g className="visual-float visual-float-a">
+        <path d="M66 142H260L350 250L260 358H66" fill="none" stroke="#425b34" strokeWidth="4"/>
+        <path d="M734 142H540L450 250L540 358H734" fill="none" stroke="#425b34" strokeWidth="4"/>
+        <path d="M66 178H244L304 250L244 322H66M734 178H556L496 250L556 322H734" fill="none" stroke="#819d59" strokeWidth="2"/>
+      </g>
+      <g fill="#253d27" fontFamily="monospace" fontSize="12" textAnchor="middle"><text x="154" y="112">YOUR IDEA</text><text x="646" y="112">MY TOOLKIT</text></g>
+      <path d="M260 250H540" stroke="url(#contactBridge)" strokeWidth="16" strokeLinecap="round"/><path d="M260 250H540" stroke="#f4f5dc" strokeWidth="2" strokeDasharray="5 9"/>
+      <g className="visual-portal-light"><path d="M360 204L406 250L360 296M440 204L394 250L440 296" fill="none" stroke="#263d27" strokeWidth="5" strokeLinecap="square"/></g>
+      <circle cx="400" cy="250" r="18" fill="#eaf1cf" stroke="#405b31" strokeWidth="3"/><circle cx="400" cy="250" r="6" fill="#789a4e"/>
+      <path d="M400 268V390" stroke="#526b3c" strokeWidth="2" strokeDasharray="4 7"/><text x="400" y="424" fill="#253d27" fontSize="13" fontFamily="monospace" textAnchor="middle">LET'S BUILD SOMETHING MEANINGFUL</text>
     </svg>}
   </div>;
 }
