@@ -1,12 +1,13 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { SplitText } from "gsap/SplitText";
 import { HeroScene } from "./scenes/HeroScene.jsx";
 import { Navigation } from "./components/Navigation.jsx";
 import { ScrollProgress } from "./components/ScrollProgress.jsx";
 import { VisualPanel, ProjectVisual } from "./components/VisualSystems.jsx";
 
-gsap.registerPlugin(ScrollTrigger);
+gsap.registerPlugin(ScrollTrigger, SplitText);
 
 // Elementos que se revelan al hacer scroll (antes la lista estaba copiada 2 veces y citaba paneles inexistentes).
 const MOTION_TARGETS = ".horizontal-panel:not(.hero-panel) :is(h1,h2,h3,h4,p,a,button,span,small,strong,em,img,picture,video,svg,.project-art,.capability-signal,.hero-hud,.hero-index,.intro-meta,.project-card-top,.project-tags,.art-index,.contact-top,.contact-bottom,.panel-index)";
@@ -26,8 +27,28 @@ const capabilities = [
 ];
 
 function ProjectArtwork({ project, onOpen }) {
-  return <button className={`project-art project-art--${project.visual} project-art-trigger`} type="button" onClick={() => onOpen(project)} aria-label={`Ver detalles de ${project.title}`}>
-    <span className="art-grid" /><ProjectVisual type={project.visual}/>
+  const frame = useRef(0);
+  // Inclinación 3D + destello que sigue al cursor. Solo escribe variables CSS (sin re-render de React).
+  const move = (event) => {
+    if (event.pointerType === "touch") return;
+    const el = event.currentTarget, { clientX, clientY } = event;
+    cancelAnimationFrame(frame.current);
+    frame.current = requestAnimationFrame(() => {
+      const r = el.getBoundingClientRect();
+      const x = (clientX - r.left) / r.width, y = (clientY - r.top) / r.height;
+      el.style.setProperty("--ry", `${((x - .5) * 9).toFixed(2)}deg`);
+      el.style.setProperty("--rx", `${((.5 - y) * 7).toFixed(2)}deg`);
+      el.style.setProperty("--mx", `${(x * 100).toFixed(1)}%`);
+      el.style.setProperty("--my", `${(y * 100).toFixed(1)}%`);
+    });
+  };
+  const leave = (event) => {
+    cancelAnimationFrame(frame.current);
+    const el = event.currentTarget;
+    el.style.setProperty("--ry", "0deg"); el.style.setProperty("--rx", "0deg");
+  };
+  return <button className={`project-art project-art--${project.visual} project-art-trigger`} type="button" onClick={() => onOpen(project)} onPointerMove={move} onPointerLeave={leave} aria-label={`Ver detalles de ${project.title}`}>
+    <span className="art-grid" /><span className="art-glare" /><ProjectVisual type={project.visual}/>
     <span className="art-index">FIELD STUDY / {project.visual.toUpperCase()}</span>
     <span className="art-open-hint">EXPLORE PROJECT <b>↗</b></span>
   </button>;
@@ -150,10 +171,15 @@ export default function App() {
 
     shell?.classList.add("intro-sequence-active");
 
+    // Letras del nombre entrando una a una (se revierte al terminar para dejar el DOM original).
+    let split;
+    try { split = new SplitText(".hero-name span", { type: "chars", charsClass: "hero-char" }); } catch { split = null; }
+
     const timeline = gsap.timeline({
       defaults: { ease: "power3.out" },
       onComplete: () => {
         gsap.set([...contentItems, ...hudItems], { clearProps: "transform,filter,opacity" });
+        split?.revert();
       }
     });
 
@@ -176,8 +202,14 @@ export default function App() {
       }, "-=.28");
     });
 
+    if (split?.chars?.length) {
+      timeline.from(split.chars, { yPercent: 70, rotationX: -80, opacity: 0, transformOrigin: "50% 100%", ease: "expo.out", duration: 1.05, stagger: { each: .026, from: "start" } }, .25);
+    }
+    timeline.from(".hero-tags span", { y: 18, opacity: 0, scale: .88, duration: .6, ease: "back.out(2)", stagger: .07 }, "-=.7");
+
     return () => {
       timeline.kill();
+      split?.revert();
       shell?.classList.remove("intro-sequence-active");
     };
   }, [loadingDone]);
@@ -205,6 +237,12 @@ export default function App() {
             invalidateOnRefresh: true,
             anticipatePin: 1
           }
+        });
+
+        // Parallax: el texto del hero se queda atrás y se desvanece; la rejilla de cada tarjeta se desliza más lento que la tarjeta.
+        gsap.to(".hero-content", { x: 150, opacity: .1, ease: "none", scrollTrigger: { trigger: viewport, start: "top top", end: () => `+=${Math.round(window.innerWidth * .85)}`, scrub: true, invalidateOnRefresh: true } });
+        gsap.utils.toArray(".project-art .art-grid").forEach((grid) => {
+          gsap.fromTo(grid, { xPercent: 9 }, { xPercent: -9, ease: "none", scrollTrigger: { trigger: grid.closest(".project-art"), containerAnimation: horizontalTween, start: "left right", end: "right left", scrub: true } });
         });
 
         const motionTargets = MOTION_TARGETS;

@@ -865,3 +865,42 @@ a{color:inherit;text-decoration:none}
   .intro-loader,.loader-number,.intro-loader.is-exiting .loader-number{transition:opacity .25s ease!important;transform:none!important}
   .intro-loader.is-exiting .loader-number{opacity:0}
 }
+
+/* ===== Mejora gráfica: ilustraciones animadas, tilt 3D y destello ===== */
+.hero-char{display:inline-block;will-change:transform,opacity}
+.project-art-trigger{--rx:0deg;--ry:0deg;--mx:50%;--my:50%}
+.art-glare{position:absolute;inset:0;z-index:3;pointer-events:none;opacity:0;transition:opacity .4s ease;background:radial-gradient(circle at var(--mx) var(--my),rgba(255,255,255,.2),rgba(255,255,255,0) 46%);mix-blend-mode:screen}
+.project-art-trigger:hover .art-glare,.project-art-trigger:focus-visible .art-glare{opacity:1}
+@media (hover:hover) and (prefers-reduced-motion:no-preference){
+  .project-art-trigger{transform-style:preserve-3d}
+  .project-art-trigger .project-visual-svg{transition:transform .25s ease-out,filter .65s ease}
+  .project-art-trigger:hover .project-visual-svg,.project-art-trigger:focus-visible .project-visual-svg{transform:perspective(900px) rotateX(var(--rx)) rotateY(var(--ry)) scale(1.05)}
+  .project-card:hover .project-category{letter-spacing:.2em}
+  .project-category{transition:letter-spacing .5s cubic-bezier(.2,.7,.2,1)}
+  .project-tags span{transition:transform .3s ease,border-color .3s ease,color .3s ease}
+  .project-card:hover .project-tags span{transform:translateY(-2px);border-color:var(--acid)}
+}
+@media (prefers-reduced-motion:no-preference){
+  .a-line{stroke-dasharray:1;stroke-dashoffset:1;animation:aLine 4.5s cubic-bezier(.65,0,.35,1) infinite}
+  .a-area{opacity:0;animation:aArea 4.5s ease-in-out infinite}
+  .a-bar{transform-box:fill-box;transform-origin:50% 100%;animation:aBar 2.4s ease-in-out infinite alternate}
+  .a-grow{transform-box:fill-box;transform-origin:0 50%;animation:aGrow 6s cubic-bezier(.22,1,.36,1) infinite}
+  .a-ping{transform-box:fill-box;transform-origin:center;animation:aPing 1.8s ease-in-out infinite}
+  .a-scan{opacity:0;animation:aScan 4.5s linear infinite}
+  .a-sway{transform-box:fill-box;transform-origin:50% 100%;animation:aSway 4.2s ease-in-out infinite alternate}
+  .a-breathe{transform-box:fill-box;transform-origin:center;animation:aBreathe 4s ease-in-out infinite}
+  .a-wave{animation:aWave 6s ease-in-out infinite alternate}.a-wave-b{animation-duration:8s;animation-direction:alternate-reverse}
+  .a-twinkle{animation:aTwinkle 3.2s ease-in-out infinite}
+  .a-dash{animation:aDash 1.4s linear infinite}
+  @keyframes aLine{0%{stroke-dashoffset:1}45%,88%{stroke-dashoffset:0}100%{stroke-dashoffset:-1}}
+  @keyframes aArea{0%,30%{opacity:0}55%,88%{opacity:1}100%{opacity:0}}
+  @keyframes aBar{from{transform:scaleY(.35)}to{transform:scaleY(1)}}
+  @keyframes aGrow{0%{transform:scaleX(.02)}25%,88%{transform:scaleX(1)}100%{transform:scaleX(.02)}}
+  @keyframes aPing{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(1.7)}}
+  @keyframes aScan{0%{opacity:0;transform:translateY(0)}12%{opacity:.5}88%{opacity:.5}100%{opacity:0;transform:translateY(92px)}}
+  @keyframes aSway{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}
+  @keyframes aBreathe{0%,100%{transform:scale(1);opacity:.9}50%{transform:scale(1.09);opacity:1}}
+  @keyframes aWave{from{transform:translateY(-6px)}to{transform:translateY(7px)}}
+  @keyframes aTwinkle{0%,100%{opacity:.15}50%{opacity:1}}
+  @keyframes aDash{to{stroke-dashoffset:-30}}
+}

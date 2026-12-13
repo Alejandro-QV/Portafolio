@@ -28,3 +28,32 @@
 - `id="top"` duplicado corregido; numeración de paneles coherente (01—04).
 - `vite.config.js`: three, R3F y GSAP en chunks propios (el bundle único de 1.3 MB pasa a 4 archivos; el mayor, three, pesa 722 KB).
 - `package.json`: se quitaron `@react-three/drei`, `@gsap/react` y `lucide-react` (no se usaban).
+
+---
+
+# Mejora gráfica y de animaciones (v2)
+
+Objetivo: más calidad visual sin perder lo ganado en rendimiento. El build compila sin errores.
+
+## Escena 3D (HeroScene.jsx)
+- Brillo tipo "bloom" sin postprocesado: sprites aditivos con textura radial compartida (núcleo + cada átomo).
+- Campo de estrellas con parpadeo en shader (760 puntos, 1 solo draw call; 320 en calidad baja).
+- Ondas de energía que salen del núcleo cada ~5 s (2 anillos aditivos).
+- Cuentas de luz de las rutas con halo aditivo (otro InstancedMesh, sin costo por trazo).
+- Terreno: más resolución (56x42), rejilla luminosa superpuesta y leve emisivo para dar profundidad.
+- Cámara: respiración suave + parallax ligado al scroll horizontal (`--journey-progress`); `damp()` hace el movimiento igual de fluido a cualquier fps.
+- Calidad adaptativa: equipos potentes → 60 fps, antialias y DPR hasta 1.5; si no sostienen ~40 fps, bajan solos a calidad baja (30 fps, sin antialias).
+
+## Shader de fondo (ExperienceEngine.jsx)
+- 4ª cinta de luz, toques cálidos en los cruces, más brillo y resolución (0.65).
+
+## Ilustraciones de proyectos (VisualSystems.jsx + CSS)
+- CONTROL TOWER / BASAV: línea de tendencia que se dibuja con punto viajero, área con degradado, barras que respiran, línea de escaneo, indicador LIVE.
+- ECORUTA: camino con luz que recorre la ruta, hojas que se mecen, cristales flotantes, luciérnagas.
+- SYNERGIA: tarjetas flotantes, olas suaves, hoja que respira, barra de progreso animada.
+- Solo se animan `transform`, `opacity` y `stroke-dashoffset` (compositor); todo se apaga con `prefers-reduced-motion`.
+
+## Animaciones GSAP (App.jsx)
+- Intro del hero: el nombre entra letra por letra (SplitText, se revierte al terminar) y las etiquetas rebotan en cascada.
+- Parallax: el texto del hero se queda atrás y se desvanece al avanzar; la rejilla de cada tarjeta se desliza más lento que la tarjeta.
+- Tarjetas de proyecto: inclinación 3D y destello que siguen al cursor (variables CSS + rAF, sin re-render de React).

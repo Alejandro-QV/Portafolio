@@ -37,14 +37,16 @@ void main(){
   float a=exp(-abs(q.y-sin(q.x*2.4+t+uProgress*5.0)*0.22-(warp-0.5)*0.36)*17.0);
   float b=exp(-abs(q.y-cos(q.x*1.55-t*1.4+uProgress*3.0)*0.34+(field-0.5)*0.42)*23.0);
   float c=exp(-abs(q.y-sin(q.x*3.2-t*1.7+uProgress*7.0)*0.43+(warp-0.5)*0.28)*30.0);
-  float filament=max(max(a,b*0.72),c*0.56);
+  float d=exp(-abs(q.y-sin(q.x*1.2+t*0.8-uProgress*4.0)*0.52-(field-0.5)*0.5)*38.0);
+  float filament=max(max(a,b*0.72),max(c*0.56,d*0.4));
   float edge=0.34+0.66*(1.0-smoothstep(0.12,1.55,length(p)));
   float cursor=exp(-length(p-pointer)*3.2);
   float pulse=0.72+0.28*sin(t*5.0+uProgress*12.0+field*8.0);
   vec3 cyan=vec3(0.10,0.78,0.72),blue=vec3(0.16,0.36,0.82),violet=vec3(0.48,0.25,0.76);
   vec3 color=mix(cyan,blue,smoothstep(-0.8,0.8,sin(q.x*1.7+uProgress*6.0)));
   color=mix(color,violet,smoothstep(0.25,0.9,field)*0.55);
-  float alpha=filament*edge*pulse*0.22+cursor*0.035+pow(max(0.0,filament),3.0)*0.12;
+  color=mix(color,vec3(1.0,0.74,0.48),d*0.5+a*c*0.9);
+  float alpha=filament*edge*pulse*0.3+cursor*0.06+pow(max(0.0,filament),3.0)*0.2;
   gl_FragColor=vec4(color,alpha);
 }
 `;
@@ -92,7 +94,7 @@ export function ExperienceEngine({ active = true, low = false }) {
   }, []);
 
   // Son líneas de luz difusas: a media resolución (0.5) se ven igual y se pintan 4 veces menos píxeles que a 1.0.
-  useEffect(() => { setDpr(low ? 0.35 : window.matchMedia("(max-width: 700px)").matches ? 0.4 : 0.5); }, [low]);
+  useEffect(() => { setDpr(low ? 0.4 : window.matchMedia("(max-width: 700px)").matches ? 0.45 : 0.65); }, [low]);
 
   if (!enabled) return null;
   return <div className="experience-engine" aria-hidden="true">

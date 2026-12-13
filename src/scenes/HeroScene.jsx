@@ -15,6 +15,115 @@ function seeded(seed) {
   };
 }
 
+// Textura de brillo radial (se crea una sola vez y se comparte): da el efecto "bloom" sin postprocesado.
+let _glowTex;
+function glowTexture() {
+  if (_glowTex) return _glowTex;
+  const c = document.createElement("canvas");
+  c.width = c.height = 128;
+  const g = c.getContext("2d");
+  const grad = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+  grad.addColorStop(0, "rgba(255,255,255,1)");
+  grad.addColorStop(0.18, "rgba(255,255,255,.55)");
+  grad.addColorStop(0.5, "rgba(255,255,255,.12)");
+  grad.addColorStop(1, "rgba(255,255,255,0)");
+  g.fillStyle = grad;
+  g.fillRect(0, 0, 128, 128);
+  _glowTex = new THREE.CanvasTexture(c);
+  _glowTex.colorSpace = THREE.SRGBColorSpace;
+  return _glowTex;
+}
+
+function Glow({ position = [0, 0, 0], color = C.cyan, size = 4, opacity = 0.5, pulse = 0.12, speed = 1, phase = 0 }) {
+  const ref = useRef();
+  const tex = useMemo(() => glowTexture(), []);
+  useFrame(({ clock }) => {
+    const s = ref.current;
+    if (!s) return;
+    const k = 1 + Math.sin(clock.elapsedTime * speed + phase) * pulse;
+    s.scale.set(size * k, size * k, 1);
+    s.material.opacity = opacity * (0.85 + Math.sin(clock.elapsedTime * speed * 1.3 + phase) * 0.15);
+  });
+  return (
+    <sprite ref={ref} position={position} scale={[size, size, 1]}>
+      <spriteMaterial map={tex} color={color} transparent opacity={opacity} depthWrite={false} blending={THREE.AdditiveBlending} />
+    </sprite>
+  );
+}
+
+// Campo de estrellas: 1 sola malla de puntos con parpadeo en el shader (1 draw call).
+const starVert = `
+attribute float aSize; attribute float aPhase; attribute vec3 aTint;
+uniform float uTime; uniform float uScale;
+varying float vTw; varying vec3 vTint;
+void main(){
+  vec4 mv = modelViewMatrix * vec4(position,1.0);
+  vTw = 0.45 + 0.55 * sin(uTime * (0.6 + aPhase * 0.5) + aPhase * 40.0);
+  vTint = aTint;
+  gl_PointSize = aSize * uScale * (24.0 / -mv.z);
+  gl_Position = projectionMatrix * mv;
+}`;
+const starFrag = `
+varying float vTw; varying vec3 vTint;
+void main(){
+  float d = length(gl_PointCoord - 0.5);
+  float a = smoothstep(0.5, 0.0, d);
+  gl_FragColor = vec4(vTint, a * a * vTw);
+}`;
+function Starfield({ count = 700 }) {
+  const mat = useRef();
+  const geo = useMemo(() => {
+    const rand = seeded(2026);
+    const pos = new Float32Array(count * 3), size = new Float32Array(count), phase = new Float32Array(count), tint = new Float32Array(count * 3);
+    const cols = [new THREE.Color(C.ice), new THREE.Color(C.cyan), new THREE.Color(C.violet), new THREE.Color(C.gold)];
+    for (let i = 0; i < count; i++) {
+      pos[i * 3] = (rand() - 0.5) * 56;
+      pos[i * 3 + 1] = -1 + rand() * 16;
+      pos[i * 3 + 2] = -14 - rand() * 22;
+      size[i] = 0.35 + rand() * rand() * 1.6;
+      phase[i] = rand();
+      const c = cols[rand() < 0.6 ? 0 : 1 + Math.floor(rand() * 3)];
+      tint.set([c.r, c.g, c.b], i * 3);
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+    g.setAttribute("aSize", new THREE.BufferAttribute(size, 1));
+    g.setAttribute("aPhase", new THREE.BufferAttribute(phase, 1));
+    g.setAttribute("aTint", new THREE.BufferAttribute(tint, 3));
+    return g;
+  }, [count]);
+  useEffect(() => () => geo.dispose(), [geo]);
+  const uniforms = useMemo(() => ({ uTime: { value: 0 }, uScale: { value: 1 } }), []);
+  useFrame(({ clock, size }) => {
+    uniforms.uTime.value = clock.elapsedTime;
+    uniforms.uScale.value = size.height / 720;
+  });
+  return (
+    <points geometry={geo} frustumCulled={false}>
+      <shaderMaterial ref={mat} vertexShader={starVert} fragmentShader={starFrag} uniforms={uniforms} transparent depthWrite={false} blending={THREE.AdditiveBlending} fog={false} />
+    </points>
+  );
+}
+
+// Ondas de energía que salen del núcleo cada pocos segundos.
+function Shockwave({ color = C.cyan, period = 5.5, offset = 0, max = 7 }) {
+  const ref = useRef();
+  useFrame(({ clock }) => {
+    const m = ref.current;
+    if (!m) return;
+    const k = ((clock.elapsedTime + offset) % period) / period;
+    const e = 1 - Math.pow(1 - k, 3);
+    m.scale.setScalar(0.6 + e * max);
+    m.material.opacity = (1 - k) * (1 - k) * 0.42;
+  });
+  return (
+    <mesh ref={ref} rotation={[Math.PI / 2.35, 0.1, 0]}>
+      <ringGeometry args={[0.96, 1, 96]} />
+      <meshBasicMaterial color={color} transparent opacity={0} depthWrite={false} blending={THREE.AdditiveBlending} side={THREE.DoubleSide} />
+    </mesh>
+  );
+}
+
 // Objetos temporales compartidos: evitan crear basura en cada cuadro.
 const _obj = new THREE.Object3D();
 const _vec = new THREE.Vector3();
@@ -29,12 +138,15 @@ const _col = new THREE.Color();
 function TraceSet({ traces, position = [0, 0, 0], sway = false, seed = 0 }) {
   const group = useRef();
   const beads = useRef();
+  const halo = useRef();
   const mats = useRef([]);
 
   const curves = useMemo(
     () => traces.map((t) => new THREE.CatmullRomCurve3(t.points.map((p) => new THREE.Vector3(...p)), false, "catmullrom", 0.35)),
     [traces]
   );
+
+  const tints = useMemo(() => traces.map((t) => new THREE.Color(t.color)), [traces]);
 
   const layers = useMemo(() => {
     const byColor = new Map();
@@ -71,10 +183,20 @@ function TraceSet({ traces, position = [0, 0, 0], sway = false, seed = 0 }) {
       _obj.scale.setScalar(traces[i].radius * 3.8);
       _obj.updateMatrix();
       mesh.setMatrixAt(i, _obj.matrix);
-      mesh.setColorAt(i, _col.setScalar(0.35 + (Math.sin(t * 4) + 1) * 0.28));
+      const glow = 0.35 + (Math.sin(t * 4) + 1) * 0.28;
+      mesh.setColorAt(i, _col.setScalar(glow));
+      const h = halo.current;
+      if (h) {
+        _obj.scale.setScalar(traces[i].radius * 11);
+        _obj.updateMatrix();
+        h.setMatrixAt(i, _obj.matrix);
+        h.setColorAt(i, _col.copy(tints[i]).multiplyScalar(glow * 0.55));
+      }
     }
     mesh.instanceMatrix.needsUpdate = true;
     if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+    const h = halo.current;
+    if (h) { h.instanceMatrix.needsUpdate = true; if (h.instanceColor) h.instanceColor.needsUpdate = true; }
   });
 
   return (
@@ -87,6 +209,10 @@ function TraceSet({ traces, position = [0, 0, 0], sway = false, seed = 0 }) {
       <instancedMesh ref={beads} args={[undefined, undefined, traces.length]} frustumCulled={false}>
         <sphereGeometry args={[1, 8, 6]} />
         <meshBasicMaterial color={C.ice} />
+      </instancedMesh>
+      <instancedMesh ref={halo} args={[undefined, undefined, traces.length]} frustumCulled={false}>
+        <sphereGeometry args={[1, 8, 6]} />
+        <meshBasicMaterial transparent depthWrite={false} blending={THREE.AdditiveBlending} />
       </instancedMesh>
     </group>
   );
@@ -304,6 +430,11 @@ function NeuralCore() {
   );
   return <group position={[4.8, 0.15, -6]} scale={1.24}>
     <pointLight color={C.cyan} intensity={34} distance={13} />
+    <Glow size={9.5} color={C.cyan} opacity={0.5} speed={1.4} />
+    <Glow size={5} color="#ffffff" opacity={0.42} pulse={0.08} speed={2.1} phase={1} />
+    <Glow size={16} color={C.violet} opacity={0.16} pulse={0.05} speed={0.6} phase={2} />
+    <Shockwave color={C.cyan} period={5.5} />
+    <Shockwave color={C.violet} period={5.5} offset={2.75} max={9} />
     <mesh><sphereGeometry args={[1.28, 24, 24]} /><meshBasicMaterial color={C.blue} transparent opacity={0.055} depthWrite={false} /></mesh>
     <mesh ref={core}><icosahedronGeometry args={[0.72, 3]} /><meshStandardMaterial color="#b8faff" emissive="#36d9d2" emissiveIntensity={2.4} roughness={0.12} metalness={0.28} /></mesh>
     <mesh scale={1.13}><icosahedronGeometry args={[0.72, 2]} /><meshBasicMaterial color={C.cyan} wireframe transparent opacity={0.3} /></mesh>
@@ -369,7 +500,7 @@ function InterfaceSlab({ position, rotation, scale, accent = C.cyan, seed = 1 })
 // 48x36 segmentos (antes 80x60): la ondulación es suave y no necesita 9.600 triángulos.
 function CircuitTerrain() {
   const geometry = useMemo(() => {
-    const g = new THREE.PlaneGeometry(34, 25, 48, 36);
+    const g = new THREE.PlaneGeometry(34, 25, 56, 42);
     const p = g.attributes.position;
     for (let i = 0; i < p.count; i++) {
       const x = p.getX(i), y = p.getY(i);
@@ -381,9 +512,14 @@ function CircuitTerrain() {
     return g;
   }, []);
   useEffect(() => () => geometry.dispose(), [geometry]);
-  return <mesh geometry={geometry} rotation={[-Math.PI / 2, 0, 0]} position={[0, -3.1, -6]}>
-    <meshStandardMaterial color="#081729" roughness={0.52} metalness={0.55} />
-  </mesh>;
+  return <group rotation={[-Math.PI / 2, 0, 0]} position={[0, -3.1, -6]}>
+    <mesh geometry={geometry}>
+      <meshStandardMaterial color="#081729" emissive="#052035" emissiveIntensity={0.55} roughness={0.52} metalness={0.55} />
+    </mesh>
+    <mesh geometry={geometry} position={[0, 0, 0.03]}>
+      <meshBasicMaterial color={C.cyan} wireframe transparent opacity={0.085} depthWrite={false} blending={THREE.AdditiveBlending} />
+    </mesh>
+  </group>;
 }
 
 function World({ low = false }) {
@@ -403,9 +539,11 @@ function World({ low = false }) {
     <pointLight position={[5, 3, -4]} intensity={40} distance={19} color={C.blue} />
     <pointLight position={[0, 5, -12]} intensity={24} distance={20} color={C.violet} />
     <group ref={world}>
+      <Starfield count={low ? 320 : 760} />
       <CircuitTerrain />
       <NeuralCore />
       {ATOMS.map((a) => <BackgroundAtom key={a.seed} {...a} />)}
+      {ATOMS.map((a) => <Glow key={`g${a.seed}`} position={a.position} color={a.color} size={3.6 * a.scale} opacity={0.3} speed={a.speed * 1.6} phase={a.seed} />)}
       <AtomDust />
       {!low && <FiberBundle seed={19} origin={[1.8, 0.6, -10]} count={8} color={C.blue} />}
       <FiberBundle seed={27} origin={[8, -0.6, -9]} count={low ? 5 : 9} color={C.violet} />
@@ -420,12 +558,21 @@ function World({ low = false }) {
 
 function CameraRig({ enabled }) {
   const { camera, pointer } = useThree();
-  useFrame(() => {
+  const scroll = useRef(0);
+  useFrame(({ clock }, delta) => {
     if (!enabled) return;
-    // 0.045 a 30 fps equivale a la suavidad que tenía 0.025 a 60 fps
-    camera.position.x = THREE.MathUtils.lerp(camera.position.x, pointer.x * 0.58, 0.045);
-    camera.position.y = THREE.MathUtils.lerp(camera.position.y, 0.25 + pointer.y * 0.28, 0.045);
-    camera.lookAt(1.5, 0, -6);
+    const t = clock.elapsedTime;
+    // El progreso del recorrido horizontal mueve la cámara: el fondo reacciona al scroll (parallax).
+    const raw = Number.parseFloat(document.documentElement.style.getPropertyValue("--journey-progress"));
+    scroll.current = THREE.MathUtils.damp(scroll.current, Number.isFinite(raw) ? Math.min(raw * 4, 1) : 0, 3, delta);
+    const s = scroll.current;
+    // damp() es independiente de la frecuencia de cuadros (30 o 60 fps se mueven igual de suave)
+    const tx = pointer.x * 0.7 + Math.sin(t * 0.21) * 0.22 + s * 2.4;
+    const ty = 0.25 + pointer.y * 0.34 + Math.cos(t * 0.17) * 0.12 - s * 0.5;
+    camera.position.x = THREE.MathUtils.damp(camera.position.x, tx, 2.6, delta);
+    camera.position.y = THREE.MathUtils.damp(camera.position.y, ty, 2.6, delta);
+    camera.position.z = 15 - s * 3.2 + Math.sin(t * 0.13) * 0.18;
+    camera.lookAt(1.5 + s * 1.5, 0, -6);
   });
   return null;
 }
@@ -449,7 +596,7 @@ export function HeroScene() {
     reduced.addEventListener?.("change", updateMotion);
     const mobile = window.matchMedia("(max-width: 700px)").matches;
     if (mobile) setLow(true);
-    setPixelRatio(mobile ? 0.8 : Math.min(window.devicePixelRatio || 1, 1));
+    setPixelRatio(mobile ? 0.8 : Math.min(window.devicePixelRatio || 1, 1.5));
     const observer = new IntersectionObserver(([entry]) => setActive(entry.isIntersecting), { threshold: 0.01 });
     if (section.current) observer.observe(section.current);
     return () => { observer.disconnect(); reduced.removeEventListener?.("change", updateMotion); };
@@ -460,8 +607,8 @@ export function HeroScene() {
     <div className="scene-canvas" aria-hidden="true">
       <Canvas camera={{ position: [0, 0.25, 15], fov: 46 }} dpr={low ? Math.min(pixelRatio, 0.75) : pixelRatio}
         frameloop={motionEnabled ? "never" : "demand"}
-        gl={{ antialias: false, alpha: false, powerPreference: "default", stencil: false, depth: true }}>
-        <FrameDriver active={running} fps={low ? 24 : 30} onSlow={onSlow} />
+        gl={{ antialias: !low, alpha: false, powerPreference: "default", stencil: false, depth: true }}>
+        <FrameDriver active={running} fps={low ? 30 : 60} onSlow={onSlow} />
         <CameraRig enabled={motionEnabled} />
         <World low={low} />
       </Canvas>
