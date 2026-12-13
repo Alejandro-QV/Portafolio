@@ -117,6 +117,13 @@ function ProjectModal({ project, onClose }) {
             allow="fullscreen"
             loading="lazy"
           />
+        ) : project.visual === "synergia" ? (
+          <iframe
+            className="synergia-frame"
+            title="Synergia — Hábitos saludables"
+            src={`${import.meta.env.BASE_URL}synergia/index.html`}
+            loading="lazy"
+          />
         ) : (
           <div className={`project-art project-art--${project.visual}`} aria-hidden="true"><div className="art-grid"/><ProjectVisual type={project.visual}/></div>
         )}

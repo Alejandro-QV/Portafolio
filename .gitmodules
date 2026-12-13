@@ -1,3 +1,7 @@
 [submodule "vendor/ecoruta"]
 	path = vendor/ecoruta
 	url = https://github.com/EdinsonManuelTesenMaldonado/EF_ComputacionGrafica_Grupo03.git
+
+[submodule "vendor/synergia"]
+	path = vendor/synergia
+	url = https://github.com/Alejandro-QV/synergia.git

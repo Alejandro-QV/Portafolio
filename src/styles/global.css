@@ -1208,3 +1208,13 @@ html.lenis{scroll-behavior:auto}
   .project-modal--eco .project-modal-visual{padding:12px 12px 0}
   .ecoruta-frame{height:58vh;min-height:390px}
 }
+
+
+/* Synergia: sitio web original aislado dentro del detalle del proyecto. */
+.project-modal--synergia{grid-template-columns:1fr;width:min(1320px,100%)}
+.project-modal--synergia .project-modal-visual{position:relative;min-height:0;padding:clamp(14px,2vw,28px);align-items:stretch}
+.synergia-frame{display:block;width:100%;height:min(68vh,760px);min-height:520px;border:1px solid rgba(74,188,195,.28);border-radius:10px;background:#fff}
+@media(max-width:760px){
+  .project-modal--synergia .project-modal-visual{padding:12px 12px 0}
+  .synergia-frame{height:62vh;min-height:440px}
+}

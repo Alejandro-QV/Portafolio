@@ -50,6 +50,10 @@ jobs:
         run: |
           mkdir -p dist/ecoruta
           cp -R vendor/ecoruta/dist/. dist/ecoruta/
+      - name: Add Synergia site to portfolio build
+        run: |
+          mkdir -p dist/synergia
+          cp -R vendor/synergia/. dist/synergia/
       - name: Setup Pages
         uses: actions/configure-pages@v5
       - name: Upload build
