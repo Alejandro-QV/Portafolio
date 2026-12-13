@@ -94,32 +94,32 @@ function DataSpines() {
 }
 
 function NeuralCore() {
-  const core = useRef();
-  const shell = useMemo(() => {
-    const g = new THREE.IcosahedronGeometry(1, 4);
-    const p = g.attributes.position;
+  const bloom = useRef();
+  const branches = useMemo(() => {
     const rand = seeded(82);
-    for (let i = 0; i < p.count; i++) {
-      const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
-      const wave = Math.sin(x * 8 + z * 5) * 0.07 + Math.cos(y * 9 - x * 4) * 0.045 + (rand() - 0.5) * 0.035;
-      const v = new THREE.Vector3(x, y, z).normalize().multiplyScalar(1 + wave);
-      p.setXYZ(i, v.x, v.y, v.z);
-    }
-    g.computeVertexNormals();
-    return g;
+    return Array.from({ length: 34 }, (_, i) => {
+      const angle = (i / 34) * Math.PI * 2 + (rand() - 0.5) * 0.42;
+      const reach = 1.8 + rand() * 3.4;
+      const lift = (rand() - 0.5) * 3.4;
+      const curl = (rand() - 0.5) * 1.7;
+      return [
+        [0, 0, 0],
+        [Math.cos(angle) * 0.65, lift * 0.2, Math.sin(angle) * 0.55],
+        [Math.cos(angle) * reach * 0.58 + curl, lift, Math.sin(angle) * reach * 0.58],
+        [Math.cos(angle) * reach + curl * 0.35, lift * 0.72, Math.sin(angle) * reach - 0.6]
+      ];
+    });
   }, []);
   useFrame(({ clock }) => {
-    if (!core.current) return;
-    core.current.rotation.y = clock.elapsedTime * 0.09;
-    core.current.rotation.x = Math.sin(clock.elapsedTime * 0.17) * 0.12;
-    core.current.scale.setScalar(1 + Math.sin(clock.elapsedTime * 0.9) * 0.018);
+    if (!bloom.current) return;
+    bloom.current.rotation.y = Math.sin(clock.elapsedTime * 0.12) * 0.12;
+    bloom.current.rotation.x = Math.cos(clock.elapsedTime * 0.09) * 0.055;
+    bloom.current.scale.setScalar(1 + Math.sin(clock.elapsedTime * 0.7) * 0.018);
   });
-  return <group position={[4.4, 0.15, -5]}>
-    <mesh ref={core} geometry={shell} scale={[1.7, 2.2, 1.35]}>
-      <meshPhysicalMaterial color="#163b61" emissive="#0b4161" emissiveIntensity={0.7} metalness={0.65} roughness={0.24} transmission={0.08} thickness={1.4} clearcoat={1} />
-    </mesh>
-    <pointLight color={C.cyan} intensity={34} distance={9} />
-    <FiberBundle seed={8} origin={[0, 0, 0]} count={32} />
+  return <group ref={bloom} position={[4.4, 0.15, -5]}>
+    <pointLight color={C.cyan} intensity={22} distance={10} />
+    {branches.map((points, i) => <CircuitTrace key={i} points={points} color={i % 6 === 0 ? C.gold : i % 3 === 0 ? C.cyan : C.blue} radius={i % 5 === 0 ? 0.016 : 0.008} speed={0.5 + (i % 7) * 0.11} offset={i * 0.47} pulse={0.42} />)}
+    <FiberBundle seed={8} origin={[0, 0, 0]} count={18} />
   </group>;
 }
 
