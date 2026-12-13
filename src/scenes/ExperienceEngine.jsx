@@ -2,9 +2,9 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 
-const MASK_W = 32;
-const MASK_H = 18;
-const PROTECTED = "h1,h2,h3,h4,p,a,button,img,picture,.project-art,.capability-signal,.profile-orbit,.hero-hud,.hero-index,.navigation,.project-tags,.art-index,.section-kicker,.eyebrow,.scroll-cue";
+const MASK_W = 64;
+const MASK_H = 36;
+const PROTECTED = "h1,h2,h3,h4,p,a,button,img,picture,svg,canvas,.project-art,.capability-signal,.profile-orbit,.hero-hud,.hero-index,.navigation,.project-tags,.art-index,.section-kicker,.eyebrow,.scroll-cue,.intro-layout,.intro-aside,.section-heading,.project-card-copy,.capabilities-heading,.capability-copy,.profile-content,.contact-bottom,.contact-top,.manifesto-word,.manifesto-kicker,.manifesto-bottom,.hero-content,.hero-tags,.text-link";
 
 const vertexShader = `
 varying vec2 vUv;
@@ -52,7 +52,7 @@ void main(){
   vec3 color=mix(darkColor,lightColor,uLight);
   float protectedArea=texture2D(uMask,uv).r;
   float alpha=filament*edge*pulse*0.22+cursor*0.035+pow(max(0.0,filament),3.0)*0.12;
-  alpha*=mix(1.0,0.10,smoothstep(0.12,0.82,protectedArea));
+  alpha*=1.0-smoothstep(0.015,0.22,protectedArea);
   alpha*=mix(1.0,0.82,uLight);
   gl_FragColor=vec4(color,alpha);
 }
