@@ -132,6 +132,8 @@ export default function App() {
   const [activeProject, setActiveProject] = useState(null);
   const [language, setLanguage] = useState("es");
   const [projectFilter, setProjectFilter] = useState("ALL");
+  const [githubRepos, setGithubRepos] = useState([]);
+  const [githubStatus, setGithubStatus] = useState("loading");
   const filteredProjects = projects.filter((p) => projectFilter === "ALL" ||
     (projectFilter === "AUTOMATION" && /AUTOMATION|PYTHON|SAP/.test(p.category)) ||
     (projectFilter === "3D" && /3D|GAME/.test(p.category)) ||
@@ -152,6 +154,18 @@ export default function App() {
     toolkitAccent:"turn into solutions.", journal:"Learning notes",
     journalIntro:"Short ideas shaped by working with automation, development and data.",
   };
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch("https://api.github.com/users/Alejandro-QV/repos?sort=updated&per_page=12", { signal: controller.signal, headers: { Accept: "application/vnd.github+json" } })
+      .then((response) => { if (!response.ok) throw new Error("GitHub API unavailable"); return response.json(); })
+      .then((items) => {
+        setGithubRepos(items.filter((repo) => !repo.fork && !repo.archived && repo.name.toLowerCase() !== "portafolio").slice(0, 3));
+        setGithubStatus("ready");
+      })
+      .catch((error) => { if (error.name !== "AbortError") setGithubStatus("unavailable"); });
+    return () => controller.abort();
+  }, []);
+
   useEffect(() => {
     document.body.style.overflow = "hidden";
     const duration = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 250 : 850;
@@ -772,6 +786,23 @@ export default function App() {
           <div className="contact-top"><span>04 / OPEN FOR WHAT'S NEXT</span><span>LET'S MAKE SOMETHING MATTER.</span></div>
           <h2 className="reveal">Have an idea?<br/><em>Let's build it.</em></h2>
           <p className="contact-lead reveal">Cuéntame qué estás imaginando y lo convertimos en algo que funcione.</p>
+          <section className="github-showcase" aria-labelledby="github-showcase-title">
+            <div className="github-showcase-heading">
+              <span>GITHUB / LIVE REPOSITORIES</span>
+              <h3 id="github-showcase-title">{language === "es" ? "También puedes explorar lo que estoy construyendo." : "Explore what I am building."}</h3>
+            </div>
+            {githubStatus === "loading" && <p className="github-state" aria-live="polite">{language === "es" ? "Consultando proyectos públicos…" : "Loading public projects…"}</p>}
+            {githubStatus === "unavailable" && <p className="github-state">{language === "es" ? "No se pudieron cargar los repositorios ahora mismo." : "Repositories could not be loaded right now."}</p>}
+            {githubRepos.length > 0 && <div className="github-repo-grid">
+              {githubRepos.map((repo) => <a className="github-repo-card" href={repo.html_url} target="_blank" rel="noopener noreferrer" key={repo.id}>
+                <span className="github-repo-top"><b>{repo.language || "PROJECT"}</b><span>↗</span></span>
+                <strong>{repo.name.replace(/[-_]/g, " ")}</strong>
+                <p>{repo.description || (language === "es" ? "Repositorio público de desarrollo." : "Public development repository.")}</p>
+                <span className="github-repo-meta">★ {repo.stargazers_count} <i>·</i> {language === "es" ? "Actualizado" : "Updated"} {new Date(repo.updated_at).toLocaleDateString(language === "es" ? "es-PE" : "en-US", { day: "2-digit", month: "short", year: "numeric" })}</span>
+              </a>)}
+            </div>}
+            <a className="github-all-link" href="https://github.com/Alejandro-QV?tab=repositories" target="_blank" rel="noopener noreferrer">{language === "es" ? "VER TODOS LOS REPOSITORIOS" : "VIEW ALL REPOSITORIES"} ↗</a>
+          </section>
           <div className="contact-bottom">
             <a className="contact-main-link" href="https://github.com/Alejandro-QV" target="_blank" rel="noopener noreferrer" aria-label="Abrir perfil de GitHub de Alejandro">EXPLORE MY GITHUB <span>↗</span></a>
             <div><a href="https://github.com/Alejandro-QV/Portafolio" target="_blank" rel="noopener noreferrer">PORTFOLIO REPOSITORY ↗</a><span>DESIGNED & BUILT BY ALEJANDRO QV · 2026</span></div>

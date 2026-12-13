@@ -1179,3 +1179,22 @@ html.lenis{scroll-behavior:auto}
 @media(prefers-reduced-motion:reduce){
   .project-card,.project-art-trigger,.learning-note-grid article,.capability-row .capability-graphic{transition:none!important;transform:none!important}
 }
+
+
+/* GitHub live showcase */
+.github-showcase{width:100%;max-width:1180px;margin:clamp(28px,5vh,58px) 0 34px;padding-top:22px;border-top:1px solid rgba(16,20,13,.22);color:#10140d}
+.github-showcase-heading>span{font:500 .52rem "DM Mono",monospace;letter-spacing:.15em;color:rgba(16,20,13,.62)}
+.github-showcase-heading h3{max-width:620px;margin:12px 0 18px;font:600 clamp(1.35rem,2.8vw,2.4rem)/1.02 "Space Grotesk",sans-serif;letter-spacing:-.055em}
+.github-repo-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.github-repo-card{display:flex;min-width:0;flex-direction:column;gap:10px;padding:15px 16px;border:1px solid rgba(16,20,13,.2);background:rgba(255,255,255,.16);color:#10140d;text-decoration:none;transition:transform .35s cubic-bezier(.2,.8,.2,1),background .3s,border-color .3s}
+.github-repo-card:hover{transform:translateY(-5px);background:rgba(255,255,255,.38);border-color:rgba(16,20,13,.42)}
+.github-repo-top{display:flex;justify-content:space-between;align-items:center;font:500 .5rem "DM Mono",monospace;letter-spacing:.1em;color:#536442}
+.github-repo-top span{font-size:1rem;color:#10140d}
+.github-repo-card>strong{font:600 1rem "Space Grotesk";text-transform:capitalize;overflow-wrap:anywhere}
+.github-repo-card p{min-height:2.8em;margin:0;color:#4c5745;font-size:.68rem;line-height:1.5}
+.github-repo-meta{margin-top:auto;font:9px "DM Mono",monospace;color:#5b6654}
+.github-repo-meta i{font-style:normal;padding:0 4px}
+.github-state{font-size:.72rem;color:#536442}
+.github-all-link{display:inline-flex;margin-top:17px;padding-bottom:7px;border-bottom:1px solid rgba(16,20,13,.6);font:500 .55rem "DM Mono",monospace;letter-spacing:.1em;color:#10140d;text-decoration:none}
+@media(max-width:800px){.github-repo-grid{grid-template-columns:1fr}.github-repo-card p{min-height:0}.github-showcase{margin-top:28px}}
+@media(prefers-reduced-motion:reduce){.github-repo-card{transition:none}.github-repo-card:hover{transform:none}}
