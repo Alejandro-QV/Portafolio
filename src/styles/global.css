@@ -1270,3 +1270,11 @@ html.lenis{scroll-behavior:auto}
 .project-modal--game .project-modal-content{padding:22px clamp(22px,3vw,48px) 30px}
 @media(max-width:800px){.project-modal--game{width:100%;max-height:96dvh}.project-modal--game .project-modal-visual{padding:8px 8px 0}.project-modal--game .game-frame{height:clamp(420px,72dvh,760px);min-height:420px}.project-modal--game .project-modal-content{padding:20px 18px 26px}}
 @media(max-width:480px){.project-modal--game .game-frame{height:68dvh;min-height:390px}}
+
+/* Ilustraciones independientes para cada videojuego. */
+.project-art--boulder{background:radial-gradient(ellipse at 50% 48%,#345c39 0%,#172b20 55%,#0b1512 100%)}
+.project-art--zombie{background:radial-gradient(ellipse at 50% 45%,#29444b 0%,#101a25 55%,#080d14 100%)}
+.project-art--maze{background:radial-gradient(ellipse at 50% 48%,#263c56 0%,#151f32 58%,#0b101b 100%)}
+.project-art--boulder .project-visual-svg{filter:drop-shadow(0 0 18px rgba(201,238,120,.18))}
+.project-art--zombie .project-visual-svg{filter:drop-shadow(0 0 18px rgba(255,91,85,.2))}
+.project-art--maze .project-visual-svg{filter:drop-shadow(0 0 18px rgba(128,216,255,.18))}

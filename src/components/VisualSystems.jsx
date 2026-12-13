@@ -7,7 +7,10 @@ const palettes = {
   control: ["#72f4e5", "#5b9dff", "#b08cff"],
   eco: ["#c8ee79", "#7bd8bb", "#8da7ff"],
   synergia: ["#ffb59e", "#f2d58a", "#b9a7ff"],
-  data: ["#72f4e5", "#7b9cff", "#c49cff"]
+  data: ["#72f4e5", "#7b9cff", "#c49cff"],
+  boulder: ["#c9ee78", "#d78a4c", "#f1d49a"],
+  zombie: ["#ff5b55", "#75e0b5", "#a6b7c9"],
+  maze: ["#80d8ff", "#f2ca72", "#b9a7ff"]
 };
 
 function ControlArtwork({ c }) {
@@ -78,6 +81,61 @@ function DataArtwork({ c }) {
   </g>;
 }
 
+
+function BoulderArtwork() {
+  const trees = [55, 112, 180, 455, 520, 585];
+  return <g>
+    <path d="M0 0H640V360H0Z" fill="#10251d"/>
+    <path d="M0 0L235 360H405L640 0" fill="#17382b"/>
+    <path d="M220 0L275 360H365L420 0" fill="#5a4934" stroke="#c9a36b" strokeWidth="3"/>
+    <path d="M286 0L310 360M354 0L330 360" stroke="#e3c48b" strokeOpacity=".5" strokeWidth="2" strokeDasharray="10 14"/>
+    {trees.map((x,i)=><g key={x} opacity=".9"><path d={`M${x} 210V${70+(i%3)*25}`} stroke="#6b4930" strokeWidth="12"/><circle cx={x} cy={65+(i%3)*25} r={30+(i%2)*12} fill={i%2?"#39734b":"#285c3b"}/></g>)}
+    <g transform="translate(320 220)"><ellipse cy="48" rx="19" ry="8" fill="#07120e" opacity=".5"/><circle cy="-4" r="15" fill="#d6aa73"/><path d="M-15 12L-22 52H22L15 12Z" fill="#b78a50"/><path d="M-18 24L-35 45M18 24L35 45" stroke="#d6aa73" strokeWidth="8" strokeLinecap="round"/></g>
+    <g transform="translate(470 66)"><path d="M-44 -12L-12 -42L28 -32L48 2L24 38L-24 34L-50 8Z" fill="#87918b" stroke="#d3d8ce" strokeWidth="3"/><path d="M-22 -24L4 -30L20 -8L-2 2Z" fill="#b9c2b7" opacity=".6"/></g>
+    <g fill="#e7d4a5" fontFamily="monospace" fontSize="11"><text x="28" y="34">JUNGLE RUN / SURVIVAL</text><text x="480" y="330">DODGE · JUMP · RUN</text></g>
+    <path d="M18 294H622" stroke="#c9ee78" strokeOpacity=".4" strokeDasharray="3 8"/>
+  </g>;
+}
+
+function ZombieArtwork() {
+  return <g>
+    <defs><linearGradient id="zHall" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#253d43"/><stop offset="1" stopColor="#080f18"/></linearGradient></defs>
+    <rect x="24" y="24" width="592" height="312" rx="10" fill="#09121b" stroke="#ff5b55" strokeOpacity=".6"/>
+    <path d="M160 52H480L580 300H60Z" fill="url(#zHall)" stroke="#78949a" strokeOpacity=".5" strokeWidth="2"/>
+    <path d="M160 52L320 180L480 52M60 300L320 180L580 300M160 52V300M480 52V300" fill="none" stroke="#7b999b" strokeOpacity=".4" strokeWidth="2"/>
+    {Array.from({length:5},(_,i)=><path key={i} d={`M${190+i*65} 58V${85+i*13}`} stroke="#75e0b5" strokeWidth="3" opacity=".7"/>)}
+    <path d="M276 205Q265 174 287 154L306 147L324 154L342 181L346 230L280 230Z" fill="#60736e"/><circle cx="306" cy="143" r="22" fill="#7b8d83"/><circle cx="298" cy="142" r="4" fill="#ff5b55"/><circle cx="315" cy="142" r="4" fill="#ff5b55"/>
+    <path d="M270 225L235 274M340 225L372 272" stroke="#657871" strokeWidth="18" strokeLinecap="round"/>
+    <circle cx="320" cy="180" r="50" fill="none" stroke="#75e0b5" strokeOpacity=".8" strokeDasharray="4 8"/>
+    <path d="M305 180H335M320 165V195" stroke="#ff5b55" strokeWidth="2"/>
+    <g fontFamily="monospace" fontSize="10"><text x="44" y="48" fill="#ff7770">FACILITY 07 / ALERT</text><text x="44" y="318" fill="#75e0b5">FPS · LABORATORY · EXTRACTION</text><text x="510" y="48" fill="#ff7770">HOSTILE</text></g>
+    <path d="M38 70H90M550 70H602M38 290H90M550 290H602" stroke="#ff5b55" strokeWidth="2"/>
+  </g>;
+}
+
+function MazeArtwork() {
+  const walls = new Set(["1,1","2,1","4,1","5,1","7,1","1,2","4,2","7,2","1,3","2,3","4,3","5,3","7,3","3,4","5,4","7,4","1,5","3,5","4,5","7,5","1,6","5,6","7,6","2,7","3,7","5,7"]);
+  const route = [[0,0],[1,0],[2,0],[3,0],[3,1],[3,2],[3,3],[2,3],[2,4],[2,5],[2,6],[3,6],[4,6],[4,7],[4,8],[5,8],[6,8],[7,8],[8,8]];
+  return <g>
+    <rect x="30" y="24" width="580" height="312" rx="10" fill="#111a2a" stroke="#80d8ff" strokeOpacity=".55"/>
+    <text x="52" y="48" fill="#d9f4ff" fontFamily="monospace" fontSize="11">MAZE SOLVER / BACKTRACKING</text>
+    {Array.from({length:9},(_,y)=>Array.from({length:9},(_,x)=>{
+      const key=`${x},${y}`, px=68+x*30, py=72+y*27;
+      const isWall=walls.has(key), isRoute=route.some(([rx,ry])=>rx===x&&ry===y);
+      return <g key={key}><rect x={px} y={py} width="27" height="24" rx="2" fill={isWall?"#536174":isRoute?"#276b71":"#1b293b"} stroke="#52677d" strokeWidth=".6"/>{isRoute&&<circle cx={px+13.5} cy={py+12} r="3.4" fill="#b7f0df"/>}</g>;
+    }))}
+    <rect x="68" y="72" width="27" height="24" rx="3" fill="#f2ca72"/><text x="81.5" y="88" textAnchor="middle" fill="#18202a" fontSize="10" fontWeight="bold">S</text>
+    <rect x="308" y="288" width="27" height="24" rx="3" fill="#80d8ff"/><text x="321.5" y="304" textAnchor="middle" fill="#14212a" fontSize="10" fontWeight="bold">E</text>
+    <path d="M392 110H566M392 156H542M392 202H560" stroke="#344b62" strokeWidth="1"/>
+    <text x="400" y="94" fill="#80d8ff" fontSize="10" fontFamily="monospace">RECURSIVE SEARCH</text>
+    <text x="400" y="136" fill="#e3edf5" fontSize="12" fontFamily="monospace">9 × 9 GRID</text>
+    <text x="400" y="182" fill="#e3edf5" fontSize="12" fontFamily="monospace">VISITED / PATH</text>
+    <text x="400" y="228" fill="#f2ca72" fontSize="10" fontFamily="monospace">BACKTRACK → RETRY</text>
+    <path d="M402 266H560" stroke="#80d8ff" strokeWidth="2" strokeDasharray="5 6"><animate attributeName="stroke-dashoffset" values="0;-22" dur="1.5s" repeatCount="indefinite"/></path>
+    <text x="400" y="294" fill="#aab9cb" fontSize="9" fontFamily="monospace">FIND THE EXIT</text>
+  </g>;
+}
+
 export function ProjectVisual({ type }) {
   const c = palettes[type] || palettes.control;
   return <svg className={`project-visual-svg project-visual-${type}`} viewBox="0 0 640 360" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
@@ -85,7 +143,7 @@ export function ProjectVisual({ type }) {
     {type === "control" && <ControlArtwork c={c}/>}
     {type === "eco" && <EcoArtwork c={c}/>}
     {type === "synergia" && <SynergiaArtwork c={c}/>}
-    {type === "data" && <DataArtwork c={c}/>}
+    {type === "data" && <DataArtwork c={c}/>}\n    {type === "boulder" && <BoulderArtwork/>}\n    {type === "zombie" && <ZombieArtwork/>}\n    {type === "maze" && <MazeArtwork/>}
   </svg>;
 }
 
