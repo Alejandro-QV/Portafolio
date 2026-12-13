@@ -43,11 +43,12 @@ function EnergyFilaments() {
     if (!root.current) return;
     const progress = Number(getComputedStyle(document.documentElement).getPropertyValue("--journey-progress")) || 0;
     const t = clock.elapsedTime;
-    root.current.rotation.y = Math.sin(t * 0.12 + progress * 3.2) * 0.18;
-    root.current.rotation.x = Math.cos(t * 0.1 + progress * 4) * 0.09;
-    root.current.position.y = Math.sin(t * 0.24) * 0.13;
-    root.current.position.x = Math.sin(progress * Math.PI * 2) * 0.7;
-    root.current.scale.setScalar(0.78 + Math.sin(progress * Math.PI) * 0.25);
+    root.current.rotation.y = Math.sin(t * 0.18) * 0.12 + progress * Math.PI * 1.8;
+    root.current.rotation.x = Math.cos(t * 0.13) * 0.08 + Math.sin(progress * Math.PI * 2) * 0.22;
+    root.current.rotation.z = progress * Math.PI * 2.4;
+    root.current.position.y = -2.25 + Math.sin(progress * Math.PI * 3) * 0.72 + Math.sin(t * 0.35) * 0.08;
+    root.current.position.x = -4.8 + progress * 9.6;
+    root.current.scale.setScalar(0.34 + Math.sin(progress * Math.PI) * 0.13 + Math.sin(t * 0.7) * 0.012);
     root.current.children.forEach((child, i) => {
       if (child.material?.emissiveIntensity !== undefined && fibers[i]) {
         child.material.emissiveIntensity = 0.45 + (Math.sin(t * fibers[i].speed + fibers[i].phase) + 1) * 0.5;
@@ -74,6 +75,5 @@ export function JourneyCore() {
       <ambientLight intensity={0.35} />
       <EnergyFilaments />
     </Canvas>
-    <div className="journey-core-label"><span>CONTINUOUS SYSTEM</span><i /></div>
-  </div>;
+   </div>;
 }
