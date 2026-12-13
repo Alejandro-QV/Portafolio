@@ -24,10 +24,7 @@ const capabilities = [
 function ProjectArtwork({ type }) {
   return <div className={`project-art project-art--${type}`} aria-hidden="true">
     <div className="art-grid" /><ProjectVisual type={type}/>
-    {type === "control" && <><div className="control-orbit orbit-a" /><div className="control-orbit orbit-b" /><div className="control-core" /><div className="control-readout readout-a">LIVE / 096.8</div><div className="control-readout readout-b">ROUTE FLOW ↗</div><div className="control-bars"><i/><i/><i/><i/><i/><i/><i/></div></>}
-    {type === "eco" && <><div className="eco-terrain terrain-a"/><div className="eco-terrain terrain-b"/><div className="eco-sun"/><div className="eco-path"/></>}
-    {type === "synergia" && <><div className="synergy-disc disc-a"/><div className="synergy-disc disc-b"/><div className="synergy-disc disc-c"/><div className="synergy-word">S /</div><div className="synergy-line"/></>}
-    {type === "data" && <><div className="data-wave wave-a"/><div className="data-wave wave-b"/><div className="data-columns"><i/><i/><i/><i/><i/><i/><i/><i/><i/></div><div className="data-label">SIGNAL / 001</div></>}
+
     <span className="art-index">FIELD STUDY / {type.toUpperCase()}</span>
   </div>;
 }
