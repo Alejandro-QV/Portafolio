@@ -110,7 +110,7 @@ function ProjectModal({ project, onClose }) {
 
   if (!project) return null;
   return <div className="project-modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
-    <section data-lenis-prevent className={`project-modal project-modal--${project.visual}`} role="dialog" aria-modal="true" aria-labelledby="project-modal-title">
+    <section data-lenis-prevent className={`project-modal project-modal--${project.visual} ${project.module ? "project-modal--game" : ""}`} role="dialog" aria-modal="true" aria-labelledby="project-modal-title">
       <button className="project-modal-close" type="button" onClick={onClose} aria-label="Cerrar detalles">×</button>
       <div className="project-modal-visual">
         {project.module === "boulder" ? (

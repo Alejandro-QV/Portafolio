@@ -62,10 +62,23 @@ jobs:
         run: |
           mkdir -p dist/boulder
           cp -R vendor/boulder/. dist/boulder/
+      - name: Build Operación Extracción
+        working-directory: vendor/zombie
+        run: |
+          npm install
+          python3 - <<'PY'
+          from pathlib import Path
+          path = Path('js/config.js')
+          content = path.read_text(encoding='utf-8')
+          content = content.replace("'/assets/", "import.meta.env.BASE_URL + 'assets/")
+          content = content.replace('"/assets/', 'import.meta.env.BASE_URL + "assets/')
+          path.write_text(content, encoding='utf-8')
+          PY
+          npx vite build --base=/Portafolio/zombie/
       - name: Add Operación Extracción to portfolio build
         run: |
           mkdir -p dist/zombie
-          cp -R vendor/zombie/. dist/zombie/
+          cp -R vendor/zombie/dist/. dist/zombie/
       - name: Add Maze Solver visualization
         run: |
           mkdir -p dist/maze
