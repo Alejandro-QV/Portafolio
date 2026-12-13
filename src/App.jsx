@@ -285,35 +285,42 @@ export default function App() {
           return !parent;
         });
 
+        // Entradas y salidas ligadas al scroll (scrub): cada tipo de elemento entra y sale distinto.
+        const span = { containerAnimation: horizontalTween, start: "left 98%", end: "right 2%", scrub: .5, invalidateOnRefresh: true };
         targets.forEach((element, index) => {
           const bounds = element.getBoundingClientRect();
           const centerY = bounds.top + bounds.height / 2;
-          const fromAbove = centerY < window.innerHeight * .5 || (Math.abs(centerY - window.innerHeight * .5) < 100 && index % 2 === 0);
-          const isVisual = element.matches(VISUAL_TARGETS);
-          const offset = fromAbove ? -88 : 88;
+          const up = centerY < window.innerHeight * .5 || (Math.abs(centerY - window.innerHeight * .5) < 100 && index % 2 === 0);
+          const dir = up ? -1 : 1;
 
-          gsap.fromTo(element, {
-            y: offset,
-            opacity: 0,
-            scale: isVisual ? .94 : .985,
-            rotation: isVisual ? (fromAbove ? -2.5 : 2.5) : 0,
-            transformOrigin: "center center"
-          }, {
-            y: 0,
-            opacity: 1,
-            scale: 1,
-            rotation: 0,
-            duration: isVisual ? 1.2 : 1.0,
-            ease: "power4.out",
-            clearProps: "transform",
-            scrollTrigger: {
-              trigger: element,
-              containerAnimation: horizontalTween,
-              start: "left 88%",
-              toggleActions: "play reverse play reverse",
-              invalidateOnRefresh: true
-            }
-          });
+          // Las tarjetas de proyecto conservan su inclinación CSS: entrada por toggle y cortina (lusion.js).
+          if (element.matches(".project-art")) {
+            gsap.fromTo(element, { y: dir * 90, opacity: 0, scale: .92, rotation: dir * 2.5 }, { y: 0, opacity: 1, scale: 1, rotation: 0, duration: 1.2, ease: "power4.out", clearProps: "transform", scrollTrigger: { trigger: element, containerAnimation: horizontalTween, start: "left 88%", toggleActions: "play reverse play reverse", invalidateOnRefresh: true } });
+            return;
+          }
+
+          let from, to;
+          if (element.matches("h1,h2,h3,h4")) {
+            from = { y: dir * 120, rotationX: dir * 75, skewY: 7, opacity: 0, transformPerspective: 900, transformOrigin: up ? "50% 0%" : "50% 100%" };
+            to = { y: dir * -110, rotationX: dir * -60, skewY: -5, opacity: 0, transformPerspective: 900, transformOrigin: up ? "50% 100%" : "50% 0%" };
+          } else if (element.matches(VISUAL_TARGETS)) {
+            from = { scale: .55, rotation: dir * 10, opacity: 0, y: dir * 60 };
+            to = { scale: .6, rotation: dir * -10, opacity: 0, y: dir * -60 };
+          } else if (element.matches(".project-tags,.about-tags,.hero-tags,.project-card-top,.intro-meta,.contact-top,.contact-bottom,.panel-index,.art-index")) {
+            from = { x: 140, opacity: 0, scale: .94 };
+            to = { x: -160, opacity: 0, scale: .96 };
+          } else if (element.matches("a,button")) {
+            from = { scale: .5, y: dir * 40, opacity: 0 };
+            to = { scale: .6, y: dir * -40, opacity: 0 };
+          } else {
+            from = { y: dir * 70, x: 40, opacity: 0, skewX: -4 };
+            to = { y: dir * -55, x: -60, opacity: 0, skewX: 4 };
+          }
+
+          const tl = gsap.timeline({ defaults: { ease: "none" }, scrollTrigger: { ...span, trigger: element } });
+          tl.fromTo(element, from, { y: 0, x: 0, rotationX: 0, rotation: 0, skewX: 0, skewY: 0, scale: 1, opacity: 1, duration: .26, ease: "power3.out" })
+            .to(element, { duration: .46 })
+            .to(element, { ...to, duration: .28, ease: "power2.in" });
         });
 
         gsap.utils.toArray(".horizontal-panel").forEach((panel, index, panels) => {

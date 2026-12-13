@@ -94,3 +94,10 @@ Objetivo: más calidad visual sin perder lo ganado en rendimiento. El build comp
 - **Inclinación según la velocidad del scroll** (tarjetas, textos, filas, palabras gigantes).
 - **Menú**: el texto rueda hacia arriba al pasar el cursor.
 - Se apaga con `prefers-reduced-motion` y en móvil. Nueva dependencia: `lenis` (ejecuta `npm install`).
+
+# Entradas y salidas épicas (v3.1) — `App.jsx` + `lusion.js`
+- Cada elemento ahora **entra y sale ligado al scroll** (scrub): aparece al llegar por la derecha y se desvanece al irse por la izquierda; al retroceder, se reproduce al revés.
+- Animación según el tipo: **titulares** giran en 3D con inclinación; **textos** se deslizan y se inclinan; **gráficos** hacen zoom con giro; **etiquetas y cabeceras** entran en barrido lateral; **botones y enlaces** hacen pop.
+- Los titulares con máscara también **salen** subiendo línea por línea.
+- Las tarjetas de proyecto conservan la cortina y la inclinación con el cursor.
+- Los enlaces magnéticos de About y Contact mueven solo la flecha.

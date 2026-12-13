@@ -58,6 +58,10 @@ export function initLusion(horizontalTween) {
       yPercent: 120, rotation: 4, transformOrigin: "0% 100%", duration: 1.5, ease: "expo.out", stagger: 0.14,
       scrollTrigger: { ...link, trigger: title, start: "left 88%", toggleActions: "play none none reverse" }
     });
+    gsap.to(split.lines, {
+      yPercent: -120, rotation: -3, transformOrigin: "0% 0%", ease: "power2.in", stagger: 0.08, immediateRender: false,
+      scrollTrigger: { ...link, trigger: title, start: "right 30%", end: "right 4%", scrub: true }
+    });
   });
 
   // 3. Tarjetas de proyecto: cortina que se abre + zoom-out de la ilustración.
@@ -87,19 +91,21 @@ export function initLusion(horizontalTween) {
   }
 
   // 5. Botones magnéticos.
-  [[".navigation-links a", 0.35], [".brand", 0.4], [".contact-main-link", 0.22], [".text-link", 0.3]].forEach(([selector, strength]) => {
-    gsap.utils.toArray(selector).forEach((el) => {
+  [[".navigation-links a", 0.35], [".brand", 0.4], [".contact-main-link", 0.3, "span"], [".text-link", 0.4, "span"]].forEach(([selector, strength, inner]) => {
+    gsap.utils.toArray(selector).forEach((host) => {
+      const el = inner ? host.querySelector(inner) : host;
+      if (!el) return;
       const qx = gsap.quickTo(el, "x", { duration: 0.7, ease: "elastic.out(1,.45)" });
       const qy = gsap.quickTo(el, "y", { duration: 0.7, ease: "elastic.out(1,.45)" });
       const move = (e) => {
-        const r = el.getBoundingClientRect();
+        const r = host.getBoundingClientRect();
         qx((e.clientX - (r.left + r.width / 2)) * strength);
         qy((e.clientY - (r.top + r.height / 2)) * strength);
       };
       const leave = () => { qx(0); qy(0); };
-      el.addEventListener("mousemove", move);
-      el.addEventListener("mouseleave", leave);
-      cleanups.push(() => { el.removeEventListener("mousemove", move); el.removeEventListener("mouseleave", leave); gsap.set(el, { x: 0, y: 0 }); });
+      host.addEventListener("mousemove", move);
+      host.addEventListener("mouseleave", leave);
+      cleanups.push(() => { host.removeEventListener("mousemove", move); host.removeEventListener("mouseleave", leave); gsap.set(el, { x: 0, y: 0 }); });
     });
   });
 
