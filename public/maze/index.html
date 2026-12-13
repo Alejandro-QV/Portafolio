@@ -1,12 +1,140 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Maze Solver · Backtracking</title><style>
-*{box-sizing:border-box}body{margin:0;background:#0b1220;color:#e9f0ff;font:14px system-ui,sans-serif}main{max-width:980px;margin:auto;padding:28px 20px}.eyebrow{font:10px monospace;letter-spacing:.16em;color:#7bd8bb}h1{font-size:clamp(25px,4vw,40px);letter-spacing:-.04em;margin:10px 0 5px}p{color:#9eacc2;line-height:1.6}.layout{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(220px,.9fr);gap:18px;margin-top:22px}.panel{background:#111d30;border:1px solid #263b56;border-radius:12px;padding:18px}.grid{display:grid;grid-template-columns:repeat(9,1fr);gap:4px;aspect-ratio:1}.cell{display:grid;place-items:center;min-width:0;border-radius:4px;background:#1d3046;color:#b8c7dc;font:clamp(9px,1.5vw,13px) monospace;transition:background .2s,transform .2s}.wall{background:#070d17}.penalty{background:#55402e;color:#ffd49b}.start{background:#176d64;color:#e7fffa}.finish{background:#496a29;color:#f0ffd6}.path{background:#1d8d7e;color:white;box-shadow:0 0 12px #35c9ae66}.current{outline:2px solid #d8ff9b;transform:scale(1.06)}.legend{display:flex;flex-wrap:wrap;gap:12px;margin-top:14px;color:#9eacc2;font-size:11px}.legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px}.stats{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:14px 0}.stat{background:#0c1728;border:1px solid #253952;border-radius:8px;padding:12px}.stat b{display:block;font-size:23px}.stat span{font-size:10px;color:#93a5be}.status{padding:12px;border-radius:8px;background:#0c1728;color:#b8c7dc;line-height:1.6;font-size:12px}.status strong{color:#c6ef79}.steps{margin-top:15px;color:#9eacc2;font:11px/1.8 monospace;max-height:145px;overflow:auto}.caption{font-size:10px;color:#8092aa;margin-top:12px}.badge{display:inline-block;border:1px solid #34506c;padding:5px 8px;border-radius:30px;font:10px monospace;color:#9ed6ce}@media(max-width:700px){.layout{grid-template-columns:1fr}.panel{padding:13px}}
-</style></head><body><main><div class="eyebrow">ALGORITHMS / RECURSION / PYTHON</div><h1>Maze Solver — Backtracking</h1><p>Visualización del laberinto 9 × 9 del repositorio. El algoritmo explora caminos, aplica penalizaciones de vidas y retrocede cuando una ruta no permite llegar a la meta.</p><span class="badge">EJECUCIÓN AUTOMÁTICA · SOLO LECTURA</span><div class="layout"><section class="panel"><div id="grid" class="grid"></div><div class="legend"><span><i style="background:#176d64"></i>Inicio</span><span><i style="background:#496a29"></i>Meta</span><span><i style="background:#55402e"></i>Penalización</span><span><i style="background:#1d8d7e"></i>Ruta</span><span><i style="background:#070d17"></i>Pared</span></div><div class="caption">La ruta se ilumina paso a paso al encontrar una solución válida.</div></section><aside class="panel"><div class="eyebrow">ALGORITHM TRACE</div><div class="stats"><div class="stat"><b id="moves">0</b><span>MOVIMIENTOS</span></div><div class="stat"><b id="lives">3</b><span>VIDAS RESTANTES</span></div><div class="stat"><b id="visited">0</b><span>CASILLAS EXPLORADAS</span></div><div class="stat"><b id="length">—</b><span>LONGITUD DE RUTA</span></div></div><div class="status" id="status">Buscando una ruta desde el inicio hasta la meta…</div><div class="steps" id="steps"></div></aside></div></main><script>
-const maze=[['F',1,1,1,0,1,1,1,1],[-2,0,0,-1,0,1,0,1,0],[1,1,0,1,1,1,0,1,0],[0,1,0,-1,0,0,0,-1,0],[1,1,1,1,1,1,1,1,0],[-1,0,0,0,0,0,0,1,1],[1,1,1,1,-1,1,1,1,0],[1,0,0,1,0,1,0,1,0],['I',1,-1,1,1,1,0,1,1]];
-const start=[8,0],finish=[0,0],moves=[[1,0],[0,1],[-1,0],[0,-1]],visited=new Set(),trail=[],solution=[];let found=false,explored=0;
-function solve(x,y,lives){if(lives<=0)return false;if(x===finish[0]&&y===finish[1]){solution.push([x,y]);return true}const k=x+','+y;visited.add(k);explored++;trail.push([x,y,lives]);for(const [dx,dy] of moves){const nx=x+dx,ny=y+dy;if(nx<0||nx>=9||ny<0||ny>=9||maze[nx][ny]===0||visited.has(nx+','+ny))continue;const cost=maze[nx][ny]===-2?2:maze[nx][ny]===-1?1:0;if(lives-cost>0&&solve(nx,ny,lives-cost)){solution.unshift([x,y]);return true}}trail.pop();return false}
-found=solve(8,0,3);const route=solution.length?solution:trail.map(x=>x.slice(0,2));const grid=document.getElementById('grid');const cells=[];
-maze.forEach((row,r)=>row.forEach((v,c)=>{const el=document.createElement('div');el.className='cell'+(v===0?' wall':'')+(v===-1||v===-2?' penalty':'')+(v==='I'?' start':'')+(v==='F'?' finish':'');el.textContent=v==='I'?'I':v==='F'?'F':v===0?'':v<0?String(v):'';grid.appendChild(el);cells.push(el)}));
-document.getElementById('visited').textContent=explored;document.getElementById('length').textContent=found?solution.length:'—';document.getElementById('status').innerHTML=found?'<strong>Ruta válida encontrada.</strong><br>El recorrido respeta las vidas disponibles.':'No se encontró una ruta válida con las restricciones actuales.';
-document.getElementById('steps').textContent='Orden de búsqueda: abajo → derecha → arriba → izquierda';
-let i=0;function tick(){if(i>=route.length)return;const [r,c]=route[i];cells.forEach(el=>el.classList.remove('current'));cells[r*9+c].classList.add('path','current');document.getElementById('moves').textContent=i+1;let life=3;for(let j=0;j<=i;j++){const [rr,cc]=route[j];if(maze[rr][cc]===-1)life--;if(maze[rr][cc]===-2)life-=2}document.getElementById('lives').textContent=Math.max(0,life);i++;setTimeout(tick,found?330:500)}setTimeout(tick,500);
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Maze Solver · Backtracking</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b1220;color:#e9f0ff;font:14px system-ui,sans-serif}
+main{max-width:1050px;margin:auto;padding:24px 20px}.eyebrow{font:10px monospace;letter-spacing:.16em;color:#80d8ff}
+h1{font-size:clamp(25px,4vw,40px);letter-spacing:-.04em;margin:10px 0 5px}p{color:#9eacc2;line-height:1.6}
+.badge{display:inline-block;border:1px solid #34506c;padding:5px 8px;border-radius:30px;font:10px monospace;color:#9ed6ce}
+.layout{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(250px,.9fr);gap:18px;margin-top:20px}
+.panel{background:#111d30;border:1px solid #263b56;border-radius:12px;padding:18px;min-width:0}
+.grid{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:4px;aspect-ratio:1;width:100%}
+.cell{display:grid;place-items:center;min-width:0;border-radius:4px;background:#1d3046;color:#b8c7dc;font:clamp(9px,1.5vw,14px) monospace;transition:background .12s,transform .12s}
+.wall{background:#070d17}.penalty{background:#55402e;color:#ffd49b}.start{background:#176d64;color:#e7fffa}.finish{background:#496a29;color:#f0ffd6}
+.visited{background:#294b64}.backtracked{background:#3c344d}.path{background:#167e76;color:white}.current{outline:2px solid #d8ff9b;transform:scale(1.07);z-index:1}
+.controls{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}.controls button,.controls select{border:1px solid #45627e;border-radius:7px;background:#182b40;color:#e9f0ff;padding:10px 13px;font:600 12px system-ui;cursor:pointer}
+.controls button.primary{background:#80d8ff;color:#0b1722;border-color:#80d8ff}.controls button:disabled{opacity:.4;cursor:not-allowed}
+.legend{display:flex;flex-wrap:wrap;gap:12px;margin-top:14px;color:#9eacc2;font-size:11px}.legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:14px 0}.stat{background:#0c1728;border:1px solid #253952;border-radius:8px;padding:12px}.stat b{display:block;font-size:23px}.stat span{font-size:10px;color:#93a5be}
+.status{padding:12px;border-radius:8px;background:#0c1728;color:#b8c7dc;line-height:1.6;font-size:12px;min-height:58px}.status strong{color:#c6ef79}
+.steps{margin-top:14px;color:#9eacc2;font:11px/1.8 monospace;max-height:190px;overflow:auto}.caption{font-size:10px;color:#8092aa;margin-top:12px}
+@media(max-width:700px){main{padding:18px 12px}.layout{grid-template-columns:1fr}.panel{padding:13px}}
+</style>
+</head>
+<body><main>
+<div class="eyebrow">ALGORITHMS / RECURSION / PYTHON</div>
+<h1>Maze Solver — Backtracking</h1>
+<p>Observa cómo el algoritmo explora caminos, retrocede cuando encuentra un callejón sin salida y conserva vidas al atravesar casillas de penalización.</p>
+<span class="badge">9 × 9 GRID · BACKTRACKING EN VIVO</span>
+<div class="layout">
+<section class="panel">
+<div id="grid" class="grid" aria-label="Laberinto de nueve por nueve"></div>
+<div class="controls">
+<button class="primary" id="start">▶ Iniciar búsqueda</button>
+<button id="step">Siguiente paso</button>
+<button id="reset">↻ Reiniciar</button>
+<select id="speed" aria-label="Velocidad"><option value="650">Lento</option><option value="320" selected>Normal</option><option value="100">Rápido</option></select>
+</div>
+<div class="legend"><span><i style="background:#176d64"></i>Inicio</span><span><i style="background:#496a29"></i>Meta</span><span><i style="background:#55402e"></i>Penalización</span><span><i style="background:#294b64"></i>Explorado</span><span><i style="background:#3c344d"></i>Retroceso</span><span><i style="background:#167e76"></i>Solución</span></div>
+<div class="caption">Usa «Siguiente paso» para observar cada decisión del algoritmo.</div>
+</section>
+<aside class="panel">
+<div class="eyebrow">ALGORITHM TRACE</div>
+<div class="stats">
+<div class="stat"><b id="moves">0</b><span>PASOS EJECUTADOS</span></div>
+<div class="stat"><b id="lives">3</b><span>VIDAS RESTANTES</span></div>
+<div class="stat"><b id="visited">0</b><span>CASILLAS EXPLORADAS</span></div>
+<div class="stat"><b id="length">—</b><span>LONGITUD DE RUTA</span></div>
+</div>
+<div class="status" id="status">Pulsa «Iniciar búsqueda» o «Siguiente paso» para comenzar.</div>
+<div class="steps" id="steps">Preparado: inicio en la esquina inferior izquierda; meta en la esquina superior derecha.</div>
+</aside></div></main>
+<script>
+const N=9, START=[8,0], GOAL=[0,8];
+const maze=Array.from({length:N},()=>Array(N).fill(0));
+const open=(r,c,v=1)=>maze[r][c]=v;
+for(let c=0;c<N;c++)open(8,c);
+for(let r=0;r<=7;r++)open(r,8);
+for(let c=4;c<=7;c++)open(6,c);
+for(let r=4;r<=5;r++)open(r,4);
+for(let c=0;c<=4;c++)open(4,c);
+for(let r=2;r<=3;r++)open(r,0);
+for(let c=0;c<N;c++)open(2,c);
+for(let r=0;r<=1;r++)open(r,8);
+open(6,6,-1);open(4,2,-1);
+open(7,3,1);open(5,6,1);open(3,2,1);
+open(...START,'I');open(...GOAL,'F');
+const directions=[[0,1,'derecha'],[-1,0,'arriba'],[0,-1,'izquierda'],[1,0,'abajo']];
+let events=[],solution=[],cursor=0,timer=null,running=false,explored=0,cellEls=[];
+const key=(r,c)=>r+','+c;
+function calculate(){
+ const seen=new Set(),path=[],trace=[];let count=0;
+ function dfs(r,c,lives){
+  const k=key(r,c);seen.add(k);count++;path.push([r,c]);
+  trace.push({type:'visit',r,c,lives,depth:path.length,explored:count});
+  if(r===GOAL[0]&&c===GOAL[1])return true;
+  for(const [dr,dc,label] of directions){
+   const nr=r+dr,nc=c+dc;
+   if(nr<0||nr>=N||nc<0||nc>=N||maze[nr][nc]===0||seen.has(key(nr,nc)))continue;
+   const cost=maze[nr][nc]===-1?1:0;
+   if(lives-cost<=0){trace.push({type:'blocked',r:nr,c:nc,lives,reason:'Sin vidas para cruzar la penalización'});continue;}
+   trace.push({type:'try',r:nr,c:nc,lives,reason:'Explorando '+label});
+   if(dfs(nr,nc,lives-cost))return true;
+  }
+  path.pop();trace.push({type:'backtrack',r,c,lives,reason:'Callejón sin salida: retrocediendo'});return false;
+ }
+ const found=dfs(START[0],START[1],3);
+ if(found){solution=path.slice();trace.push({type:'solved',lives:trace.filter(e=>e.type==='visit').at(-1)?.lives||3});}
+ events=trace;
+}
+function buildGrid(){
+ const grid=document.getElementById('grid');grid.innerHTML='';cellEls=[];
+ maze.forEach((row,r)=>row.forEach((v,c)=>{
+  const el=document.createElement('div');el.className='cell';
+  if(v===0)el.classList.add('wall');if(v===-1)el.classList.add('penalty');
+  if(v==='I')el.classList.add('start');if(v==='F')el.classList.add('finish');
+  el.textContent=v==='I'?'I':v==='F'?'F':v===-1?'−1':'';
+  grid.appendChild(el);cellEls.push(el);
+ }));
+}
+function paintSolution(){
+ for(const [r,c] of solution)cellEls[r*N+c].classList.add('path');
+}
+function applyEvent(ev){
+ cursor++;document.getElementById('moves').textContent=cursor;
+ document.getElementById('visited').textContent=ev.explored??explored;
+ const idx=ev.r!==undefined?ev.r*N+ev.c:-1;
+ if(ev.type==='visit'){
+  explored=ev.explored;document.getElementById('visited').textContent=explored;
+  document.getElementById('lives').textContent=ev.lives;
+  if(idx>=0){cellEls[idx].classList.add('visited');cellEls[idx].classList.remove('current');cellEls[idx].classList.add('current');}
+  document.getElementById('status').textContent='Explorando casilla ('+(ev.r+1)+', '+(ev.c+1)+') · profundidad '+ev.depth+'.';
+ }else if(ev.type==='backtrack'){
+  if(idx>=0){cellEls[idx].classList.remove('current');cellEls[idx].classList.add('backtracked');}
+  document.getElementById('status').textContent=ev.reason+' en ('+(ev.r+1)+', '+(ev.c+1)+').';
+ }else if(ev.type==='try'){
+  document.getElementById('status').textContent=ev.reason+' hacia ('+(ev.r+1)+', '+(ev.c+1)+').';
+ }else if(ev.type==='blocked'){
+  document.getElementById('status').textContent=ev.reason+' en ('+(ev.r+1)+', '+(ev.c+1)+').';
+ }else if(ev.type==='solved'){
+  paintSolution();document.getElementById('length').textContent=solution.length;
+  document.getElementById('status').innerHTML='<strong>¡Ruta encontrada!</strong> El algoritmo llegó a la meta respetando las vidas disponibles.';
+  document.getElementById('lives').textContent=ev.lives;
+  finish();
+ }
+ const log=document.getElementById('steps');log.textContent='Paso '+cursor+'/'+events.length+' · '+(ev.reason||ev.type.toUpperCase());log.scrollTop=log.scrollHeight;
+ if(cursor>=events.length)finish();
+}
+function finish(){running=false;clearTimeout(timer);timer=null;document.getElementById('start').textContent='▶ Reanudar';}
+function advance(){if(cursor>=events.length){finish();return;}applyEvent(events[cursor]);if(running&&cursor<events.length)timer=setTimeout(advance,Number(document.getElementById('speed').value));}
+function start(){if(cursor>=events.length)return;if(running)return;running=true;document.getElementById('start').textContent='Ⅱ Pausar';advance();}
+function pause(){running=false;clearTimeout(timer);timer=null;document.getElementById('start').textContent='▶ Continuar';}
+function reset(){pause();cursor=0;explored=0;document.getElementById('moves').textContent='0';document.getElementById('lives').textContent='3';document.getElementById('visited').textContent='0';document.getElementById('length').textContent='—';document.getElementById('status').textContent='Listo. Pulsa «Iniciar búsqueda» o «Siguiente paso».';
+ document.getElementById('steps').textContent='Preparado para ejecutar backtracking.';document.getElementById('start').textContent='▶ Iniciar búsqueda';buildGrid();}
+document.getElementById('start').addEventListener('click',()=>running?pause():start());
+document.getElementById('step').addEventListener('click',()=>{pause();advance();});
+document.getElementById('reset').addEventListener('click',reset);
+calculate();reset();
 </script></body></html>
