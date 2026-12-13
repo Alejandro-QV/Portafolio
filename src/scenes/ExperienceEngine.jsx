@@ -1,18 +1,18 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import { Canvas, useFrame } from "@react-three/fiber";
 import * as THREE from "three";
-
+import { FrameDriver } from "./FrameDriver.jsx";
 
 const vertexShader = `
 varying vec2 vUv;
 void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}
 `;
 
+// 4 octavas (antes 5): el resultado es un resplandor suave y la diferencia no se nota, pero ahorra ~20% de ALU por píxel.
 const fragmentShader = `
 precision highp float;
 uniform float uTime;
 uniform float uProgress;
-uniform float uLight;
 uniform vec2 uPointer;
 varying vec2 vUv;
 float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453123);}
@@ -22,7 +22,7 @@ float noise(vec2 p){
 }
 float fbm(vec2 p){
   float v=0.0,a=0.5;
-  for(int i=0;i<5;i++){v+=noise(p)*a;p=p*2.03+17.1;a*=0.5;}
+  for(int i=0;i<4;i++){v+=noise(p)*a;p=p*2.03+17.1;a*=0.5;}
   return v;
 }
 void main(){
@@ -42,71 +42,64 @@ void main(){
   float cursor=exp(-length(p-pointer)*3.2);
   float pulse=0.72+0.28*sin(t*5.0+uProgress*12.0+field*8.0);
   vec3 cyan=vec3(0.10,0.78,0.72),blue=vec3(0.16,0.36,0.82),violet=vec3(0.48,0.25,0.76);
-  vec3 darkColor=mix(cyan,blue,smoothstep(-0.8,0.8,sin(q.x*1.7+uProgress*6.0)));
-  darkColor=mix(darkColor,violet,smoothstep(0.25,0.9,field)*0.55);
-  vec3 lightColor=mix(vec3(0.035,0.075,0.12),vec3(0.13,0.075,0.22),smoothstep(0.2,0.85,field));
-  vec3 color=mix(darkColor,lightColor,uLight);
+  vec3 color=mix(cyan,blue,smoothstep(-0.8,0.8,sin(q.x*1.7+uProgress*6.0)));
+  color=mix(color,violet,smoothstep(0.25,0.9,field)*0.55);
   float alpha=filament*edge*pulse*0.22+cursor*0.035+pow(max(0.0,filament),3.0)*0.12;
-  alpha*=mix(1.0,0.82,uLight);
   gl_FragColor=vec4(color,alpha);
 }
 `;
 
-function FluidField(){
-  const material=useRef();
-  const frame=useRef(0);
-  const {size,pointer}=useThree();
-  const [reduced,setReduced]=useState(false);
-  const uniforms=useMemo(()=>{
-    return {
-      uTime:{value:0},uProgress:{value:0},uLight:{value:0},
-      uPointer:{value:new THREE.Vector2(0.5,0.5)}
-    };
-  },[]);
-  useEffect(()=>{
-    const query=window.matchMedia("(prefers-reduced-motion: reduce)");
-    const update=()=>setReduced(query.matches);
-    update();query.addEventListener?.("change",update);
-    return ()=>query.removeEventListener?.("change",update);
-  },[]);
-  useFrame(({clock})=>{
-    if(!material.current||reduced)return;
-    frame.current++;
-    const raw=getComputedStyle(document.documentElement).getPropertyValue("--journey-progress");
-    const progress=Number.parseFloat(raw);
-    material.current.uniforms.uTime.value=clock.elapsedTime;
-    material.current.uniforms.uPointer.value.set(pointer.x*0.5+0.5,pointer.y*0.5+0.5);
-    material.current.uniforms.uProgress.value=Number.isFinite(progress)?progress:window.scrollY/Math.max(1,document.documentElement.scrollHeight-window.innerHeight);
-    if(frame.current%12===0){
-      let active=null;
-      for(const panel of document.querySelectorAll(".horizontal-panel")){
-        const rect=panel.getBoundingClientRect();
-        if(rect.left<=size.width*0.5&&rect.right>=size.width*0.5){active=panel;break;}
-      }
-      const light=!!active?.matches(".intro-band,.capabilities-section,.contact-section,.manifesto");
-      material.current.uniforms.uLight.value=light?1:0;
-    }
+function FluidField() {
+  const material = useRef();
+  const pointer = useRef(new THREE.Vector2(0.5, 0.5));
+  const uniforms = useMemo(() => ({
+    uTime: { value: 0 }, uProgress: { value: 0 }, uPointer: { value: new THREE.Vector2(0.5, 0.5) }
+  }), []);
+
+  // El puntero se lee del window (el canvas tiene pointer-events:none, así que R3F no lo recibe).
+  useEffect(() => {
+    const move = (e) => pointer.current.set(e.clientX / window.innerWidth, 1 - e.clientY / window.innerHeight);
+    window.addEventListener("pointermove", move, { passive: true });
+    return () => window.removeEventListener("pointermove", move);
+  }, []);
+
+  useFrame(({ clock }) => {
+    const m = material.current;
+    if (!m) return;
+    // style.getPropertyValue lee el valor en línea sin forzar recálculo de estilos (getComputedStyle sí lo hacía en cada cuadro).
+    const raw = Number.parseFloat(document.documentElement.style.getPropertyValue("--journey-progress"));
+    m.uniforms.uTime.value = clock.elapsedTime;
+    m.uniforms.uProgress.value = Number.isFinite(raw) ? raw : 0;
+    m.uniforms.uPointer.value.lerp(pointer.current, 0.12);
   });
+
   return <mesh>
-    <planeGeometry args={[2,2]}/>
-    <shaderMaterial ref={material} vertexShader={vertexShader} fragmentShader={fragmentShader} uniforms={uniforms} transparent depthWrite={false} blending={THREE.NormalBlending}/>
+    <planeGeometry args={[2, 2]} />
+    <shaderMaterial ref={material} vertexShader={vertexShader} fragmentShader={fragmentShader} uniforms={uniforms} transparent depthWrite={false} />
   </mesh>;
 }
 
-export function ExperienceEngine(){
-  const [enabled,setEnabled]=useState(true);
-  const [dpr,setDpr]=useState(1);
-  useEffect(()=>{
-    const query=window.matchMedia("(prefers-reduced-motion: reduce)");
-    const update=()=>setEnabled(!query.matches);
-    update();query.addEventListener?.("change",update);
-    setDpr(window.matchMedia("(max-width: 700px)").matches?0.7:Math.min(window.devicePixelRatio||1,1.25));
-    return ()=>query.removeEventListener?.("change",update);
-  },[]);
-  if(!enabled)return null;
+export function ExperienceEngine({ active = true, low = false }) {
+  const [enabled, setEnabled] = useState(true);
+  const [dpr, setDpr] = useState(0.5);
+
+  useEffect(() => {
+    const query = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const update = () => setEnabled(!query.matches);
+    update();
+    query.addEventListener?.("change", update);
+    return () => query.removeEventListener?.("change", update);
+  }, []);
+
+  // Son líneas de luz difusas: a media resolución (0.5) se ven igual y se pintan 4 veces menos píxeles que a 1.0.
+  useEffect(() => { setDpr(low ? 0.35 : window.matchMedia("(max-width: 700px)").matches ? 0.4 : 0.5); }, [low]);
+
+  if (!enabled) return null;
   return <div className="experience-engine" aria-hidden="true">
-    <Canvas orthographic camera={{position:[0,0,5],left:-1,right:1,top:1,bottom:-1,near:0.1,far:10}} dpr={dpr} gl={{alpha:true,antialias:false,powerPreference:"low-power",stencil:false,depth:false}}>
-      <FluidField/>
+    <Canvas orthographic frameloop="never" camera={{ position: [0, 0, 5], left: -1, right: 1, top: 1, bottom: -1, near: 0.1, far: 10 }} dpr={dpr}
+      gl={{ alpha: true, antialias: false, powerPreference: "low-power", stencil: false, depth: false }}>
+      <FrameDriver active={active} fps={low ? 20 : 30} />
+      <FluidField />
     </Canvas>
   </div>;
 }

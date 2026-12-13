@@ -88,9 +88,7 @@ export function ProjectVisual({ type }) {
 export function VisualPanel({ type, className = "" }) {
   const captions = {
     about: ["TECHNOLOGY AS A LANGUAGE", "IDEA → STRUCTURE → SYSTEM"],
-    manifesto: ["CURIOSITY INTO CREATION", "QUESTION → EXPERIMENT → BUILD"],
     capabilities: ["THREE WAYS TO MAKE THINGS WORK", "AUTOMATE / DESIGN / UNDERSTAND"],
-    profile: ["OPERATIONS MEET CREATIVITY", "PLAN → SOLVE → CREATE"],
     contact: ["GOOD IDEAS NEED CONNECTION", "YOU + AN IDEA + A BUILDING MINDSET"]
   };
   return <div className={`section-visual section-visual-${type} ${className}`} aria-hidden="true">
@@ -107,17 +105,6 @@ export function VisualPanel({ type, className = "" }) {
       <text x="58" y="70" fill="#3b5b40" fontSize="10" fontFamily="monospace">INPUT</text>
       <text x="496" y="342" fill="#3b5b40" fontSize="10" fontFamily="monospace">OUTPUT / REAL WORLD</text>
       <path d="M58 358H642" stroke="#78966a" strokeOpacity=".45" strokeDasharray="3 8"/>
-    </svg>}
-    {type === "manifesto" && <svg className="visual-art visual-art-manifesto" viewBox="0 0 900 500" role="presentation">
-      <defs><linearGradient id="ideaSeed" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#f7f1cf"/><stop offset="1" stopColor="#a3bd69"/></linearGradient><linearGradient id="builtForm" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#e4e8c6"/><stop offset="1" stopColor="#586f42"/></linearGradient></defs>
-      <g transform="translate(112 205)"><circle r="54" fill="#f3edcf" stroke="#344c30" strokeWidth="2"/><text x="0" y="15" textAnchor="middle" fill="#263d28" fontSize="48" fontWeight="700">?</text><text x="0" y="88" textAnchor="middle" fill="#263d28" fontSize="12" fontFamily="monospace">CURIOSITY</text></g>
-      <path d="M184 205H310" stroke="#344c30" strokeWidth="3" strokeDasharray="6 7"/><path d="M296 192L312 205L296 218" fill="none" stroke="#344c30" strokeWidth="3"/>
-      <g className="visual-shard visual-shard-one"><path d="M350 152L400 122L450 152L400 182Z" fill="#d8d9ad" stroke="#455d37" strokeWidth="2"/><path d="M350 152V212L400 242V182Z" fill="#8da45e"/><path d="M400 182L450 152V212L400 242Z" fill="#596e40"/></g>
-      <g className="visual-shard visual-shard-two"><path d="M350 260L400 230L450 260L400 290Z" fill="#c9d59d" stroke="#455d37" strokeWidth="2"/><path d="M350 260V320L400 350V290Z" fill="#879e59"/><path d="M400 290L450 260V320L400 350Z" fill="#4d653b"/></g>
-      <path d="M472 205H594" stroke="#344c30" strokeWidth="3" strokeDasharray="6 7"/><path d="M580 192L596 205L580 218" fill="none" stroke="#344c30" strokeWidth="3"/>
-      <g className="visual-float visual-float-a"><path d="M650 118L760 118L820 205L760 292H650L590 205Z" fill="url(#builtForm)" stroke="#334d32" strokeWidth="3"/><path d="M650 118V292M760 118V292M590 205H820" stroke="#f5f3dc" strokeOpacity=".7" strokeWidth="2"/><path d="M650 118L760 205L650 292M760 118L650 205L760 292" fill="none" stroke="#526b3d" strokeWidth="2"/></g>
-      <g fill="#243c29" fontFamily="monospace" fontSize="12" textAnchor="middle"><text x="400" y="395">EXPERIMENT</text><text x="705" y="335">CREATION</text></g>
-      <path d="M112 315V360H705V350" fill="none" stroke="#50683b" strokeWidth="1.5" strokeDasharray="4 7"/>
     </svg>}
     {type === "capabilities" && <svg className="visual-art visual-art-capabilities" viewBox="0 0 760 340" role="presentation">
       <defs><linearGradient id="capPanel" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#33464b"/><stop offset="1" stopColor="#101f25"/></linearGradient><linearGradient id="capLine" x1="0" y1="0" x2="1" y2="0"><stop stopColor="#43cbbb"/><stop offset=".5" stopColor="#a9cb67"/><stop offset="1" stopColor="#9b8bd2"/></linearGradient></defs>
@@ -145,17 +132,6 @@ export function VisualPanel({ type, className = "" }) {
       </g>
       <path d="M238 167H275M485 167H522" stroke="url(#capLine)" strokeWidth="3" strokeDasharray="5 5"/>
       <g fill="#435c4b" fontFamily="monospace" fontSize="9" textAnchor="middle"><text x="133" y="300">CONNECT</text><text x="380" y="300">DESIGN</text><text x="627" y="300">UNDERSTAND</text></g>
-    </svg>}
-    {type === "profile" && <svg className="visual-art visual-art-profile" viewBox="0 0 760 560" role="presentation">
-      <defs><linearGradient id="profileBlend" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#72f4e5"/><stop offset=".48" stopColor="#d5e8da"/><stop offset="1" stopColor="#b8df72"/></linearGradient></defs>
-      <text x="70" y="74" fill="#72f4e5" fontSize="12" fontFamily="monospace">OPERATIONS</text><text x="550" y="74" fill="#b8df72" fontSize="12" fontFamily="monospace">CREATIVE THINKING</text>
-      <g fill="none" stroke="#72f4e5" strokeWidth="2"><path d="M76 112H250L306 168V248L250 304H76"/><path d="M76 144H220L274 198V218L220 272H76"/><path d="M76 176H190L242 210L190 244H76"/></g>
-      <g fill="none" stroke="#b8df72" strokeWidth="2"><path d="M684 112H510L454 168V248L510 304H684"/><path d="M684 144H540L486 198V218L540 272H684"/><path d="M684 176H570L518 210L570 244H684"/></g>
-      <path d="M306 208H454" stroke="url(#profileBlend)" strokeWidth="5" strokeLinecap="round"/><path d="M438 192L456 208L438 224" fill="none" stroke="#d8f5e5" strokeWidth="3"/>
-      <g className="visual-float visual-float-a"><path d="M380 118L470 208L380 298L290 208Z" fill="#243e4b" stroke="url(#profileBlend)" strokeWidth="3"/><path d="M380 118V298M290 208H470M326 154L434 262M434 154L326 262" stroke="#d8f5e5" strokeOpacity=".65" strokeWidth="2"/><circle cx="380" cy="208" r="25" fill="#b8df72"/><circle cx="380" cy="208" r="9" fill="#17252d"/></g>
-      <g fill="#b9c9ca" fontFamily="monospace" fontSize="10"><text x="76" y="350">PLANNING / PRIORITY / FLOW</text><text x="488" y="350">IDEATION / DESIGN / BUILD</text></g>
-      <path d="M76 376H684" stroke="#9ab5b7" strokeOpacity=".3" strokeDasharray="4 8"/>
-      <g fill="#eaf5ee" fontFamily="monospace" fontSize="11" textAnchor="middle"><text x="380" y="416">ENGINEERING + CREATIVITY</text></g>
     </svg>}
     {type === "contact" && <svg className="visual-art visual-art-contact" viewBox="0 0 800 500" role="presentation">
       <defs><linearGradient id="contactBridge" x1="0" y1="0" x2="1" y2="0"><stop stopColor="#f2f5d9"/><stop offset=".5" stopColor="#9fbe64"/><stop offset="1" stopColor="#354b2b"/></linearGradient></defs>

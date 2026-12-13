@@ -8,6 +8,10 @@ import { VisualPanel, ProjectVisual } from "./components/VisualSystems.jsx";
 
 gsap.registerPlugin(ScrollTrigger);
 
+// Elementos que se revelan al hacer scroll (antes la lista estaba copiada 2 veces y citaba paneles inexistentes).
+const MOTION_TARGETS = ".horizontal-panel:not(.hero-panel) :is(h1,h2,h3,h4,p,a,button,span,small,strong,em,img,picture,video,svg,.project-art,.capability-signal,.hero-hud,.hero-index,.intro-meta,.project-card-top,.project-tags,.art-index,.contact-top,.contact-bottom,.panel-index)";
+const VISUAL_TARGETS = "img,picture,video,svg,.project-art,.capability-signal";
+
 const projects = [
   { number:"01", category:"AUTOMATION / PYTHON / SAP", title:"CONTROL TOWER", summary:"De procesos manuales a decisiones visibles.", description:"Una herramienta que conecta SAP, Python y Excel para automatizar reportes operativos, clasificar entregas y dar visibilidad a la operación TMS.", detail:"CONTROL TOWER reúne automatizaciones operativas en una aplicación de escritorio. Su objetivo es reducir tareas repetitivas de extracción y clasificación para que la información de traslados sea más rápida de consultar.", focus:"Automatización de reportes TTII y TTNN a partir de información de SAP, con procesamiento en Python y generación de archivos Excel clasificados.", components:["Extracción de información desde SAP GUI","Procesamiento y clasificación de entregas","Generación de reportes Excel","Interfaz de escritorio para ejecutar módulos"], tags:["Python","SAP S/4HANA","Excel","UNIGIS TMS"], visual:"control", year:"2026" },
   { number:"02", category:"INTERACTIVE 3D / GAME DEVELOPMENT", title:"ECORUTA 3D", summary:"Un mundo que invita a explorar.", description:"Una experiencia tridimensional construida con Three.js. Exploración, interacción y diseño de entornos se encuentran en un espacio pensado para aprender jugando.", detail:"EcoRuta 3D plantea el aprendizaje ambiental como una experiencia explorable. En lugar de limitarse a presentar información, propone un entorno tridimensional donde el espacio y la interacción forman parte del mensaje.", focus:"Diseño de un entorno 3D interactivo con Three.js, combinando composición espacial, navegación y elementos visuales asociados al cuidado del entorno.", components:["Escenario tridimensional","Elementos y recorridos explorables","Interacción desarrollada con JavaScript","Diseño visual orientado al aprendizaje"], tags:["Three.js","JavaScript","3D","Game design"], visual:"eco", year:"2026" },
@@ -203,7 +207,7 @@ export default function App() {
           }
         });
 
-        const motionTargets = ".horizontal-panel:not(.hero-panel) :is(h1,h2,h3,h4,p,a,button,span,small,strong,em,img,picture,video,svg,.project-art,.capability-signal,.profile-orbit,.hero-hud,.hero-index,.intro-meta,.project-card-top,.project-tags,.art-index,.manifesto-kicker,.manifesto-bottom,.contact-top,.contact-bottom,.panel-index)";
+        const motionTargets = MOTION_TARGETS;
         const targets = gsap.utils.toArray(motionTargets).filter((element) => {
           if (element.closest(".navigation")) return false;
           const parent = element.parentElement?.closest(motionTargets);
@@ -214,19 +218,17 @@ export default function App() {
           const bounds = element.getBoundingClientRect();
           const centerY = bounds.top + bounds.height / 2;
           const fromAbove = centerY < window.innerHeight * .5 || (Math.abs(centerY - window.innerHeight * .5) < 100 && index % 2 === 0);
-          const isVisual = element.matches("img,picture,video,svg,.project-art,.capability-signal,.profile-orbit");
+          const isVisual = element.matches(VISUAL_TARGETS);
           const offset = fromAbove ? -88 : 88;
 
           gsap.fromTo(element, {
             y: offset,
             opacity: 0,
-            filter: isVisual ? "blur(12px) saturate(.65)" : "blur(8px)",
             scale: isVisual ? .94 : .985,
             transformOrigin: "center center"
           }, {
             y: 0,
             opacity: 1,
-            filter: "blur(0px) saturate(1)",
             scale: 1,
             duration: isVisual ? 1.2 : 1.0,
             ease: "power4.out",
@@ -251,8 +253,8 @@ export default function App() {
             const layer = document.createElement("div");
             layer.className = "transition-shards";
             layer.setAttribute("aria-hidden", "true");
-            const columns = 12;
-            const rows = 7;
+            const columns = 8;
+            const rows = 5;
             const shards = [];
 
             for (let y = 0; y < rows; y++) {
@@ -348,11 +350,9 @@ export default function App() {
               }
             });
             gsap.fromTo(panel, {
-              filter: "brightness(1.7) saturate(1.8)",
               skewX: 2,
               x: 24
             }, {
-              filter: "brightness(1) saturate(1)",
               skewX: 0,
               x: 0,
               ease: "power2.out",
@@ -369,11 +369,11 @@ export default function App() {
           if (effect === "portal") {
             gsap.fromTo(panel, {
               clipPath: "circle(0% at 52% 50%)",
-              filter: "blur(14px) brightness(.55)",
+              opacity: .35,
               scale: .94
             }, {
               clipPath: "circle(155% at 52% 50%)",
-              filter: "blur(0px) brightness(1)",
+              opacity: 1,
               scale: 1,
               ease: "power2.out",
               duration: 1,
@@ -388,7 +388,7 @@ export default function App() {
 
             gsap.to(panel, {
               clipPath: "circle(0% at 48% 50%)",
-              filter: "blur(12px) brightness(.48)",
+              opacity: .35,
               scale: .94,
               ease: "power2.in",
               duration: .85,
@@ -414,7 +414,7 @@ export default function App() {
               rotationZ: -1,
               scale: .94,
               z: -130,
-              filter: "brightness(.68) blur(2px)",
+              opacity: .7,
               ease: "power2.inOut",
               duration: .8,
               scrollTrigger: {
@@ -472,7 +472,7 @@ export default function App() {
       };
     } else if (!reduce && !desktop) {
       context = gsap.context(() => {
-        const motionTargets = ".horizontal-panel:not(.hero-panel) :is(h1,h2,h3,h4,p,a,button,span,small,strong,em,img,picture,video,svg,.project-art,.capability-signal,.profile-orbit,.hero-hud,.hero-index,.intro-meta,.project-card-top,.project-tags,.art-index,.manifesto-kicker,.manifesto-bottom,.contact-top,.contact-bottom,.panel-index)";
+        const motionTargets = MOTION_TARGETS;
         const targets = gsap.utils.toArray(motionTargets).filter((element) => {
           if (element.closest(".navigation")) return false;
           return !element.parentElement?.closest(motionTargets);
@@ -481,17 +481,15 @@ export default function App() {
         targets.forEach((element, index) => {
           const bounds = element.getBoundingClientRect();
           const fromAbove = bounds.top + bounds.height / 2 < window.innerHeight * .5 || index % 2 === 0;
-          const isVisual = element.matches("img,picture,video,svg,.project-art,.capability-signal,.profile-orbit");
+          const isVisual = element.matches(VISUAL_TARGETS);
 
           gsap.fromTo(element, {
             y: fromAbove ? -64 : 64,
             opacity: 0,
-            filter: isVisual ? "blur(10px) saturate(.7)" : "blur(7px)",
             scale: isVisual ? .95 : .99
           }, {
             y: 0,
             opacity: 1,
-            filter: "blur(0px) saturate(1)",
             scale: 1,
             duration: isVisual ? 1.05 : .9,
             ease: "power3.out",
@@ -562,7 +560,7 @@ export default function App() {
               <a href="#work" className="text-link">CONOCE LO QUE CONSTRUYO <span>↘</span></a>
             </div>
           </div>
-          <span className="panel-index">01 — 06</span>
+          <span className="panel-index">01 — 04</span>
         </section>
 
         <section className="horizontal-panel work-section" id="work">
