@@ -1225,3 +1225,13 @@ html.lenis{scroll-behavior:auto}
 .project-source-link span{font-size:1rem}
 .project-source-link:hover{background:rgba(201,243,106,.1);border-color:var(--acid);transform:translateY(-2px)}
 .project-source-link:focus-visible{outline:2px solid var(--acid);outline-offset:4px}
+
+
+/* BASAV TTII: dashboard de solo lectura con resultados verificados del proyecto. */
+.project-modal--data{grid-template-columns:1fr;width:min(1420px,100%)}
+.project-modal--data .project-modal-visual{position:relative;min-height:0;padding:clamp(12px,1.6vw,22px);align-items:stretch}
+.basav-frame{display:block;width:100%;height:min(76vh,900px);min-height:620px;border:1px solid rgba(116,173,255,.24);border-radius:12px;background:#080d18}
+@media(max-width:760px){
+ .project-modal--data .project-modal-visual{padding:10px 10px 0}
+ .basav-frame{height:70vh;min-height:560px}
+}
