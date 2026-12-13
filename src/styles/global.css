@@ -250,7 +250,10 @@ a{color:inherit;text-decoration:none}
 .hero-scene>.hero-vignette{z-index:1}
 .hero-scene>.hero-content,
 .hero-scene>.hero-index,
-.hero-scene>.hero-hud{position:relative;z-index:2}
+.hero-scene>.hero-hud{z-index:2}
+.hero-scene>.hero-content{position:relative}
+.hero-scene>.hero-index,
+.hero-scene>.hero-hud{position:absolute}
 @media(max-width:800px){
   .hero-scene>.experience-engine{opacity:.68}
 }
