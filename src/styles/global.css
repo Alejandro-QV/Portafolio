@@ -447,3 +447,56 @@ a{color:inherit;text-decoration:none}
 .project-art--eco .project-visual-svg{filter:drop-shadow(0 0 14px rgba(200,238,121,.22))}
 .project-art--synergia .project-visual-svg{filter:drop-shadow(0 0 14px rgba(255,181,158,.22))}
 .project-art--data .project-visual-svg{filter:drop-shadow(0 0 14px rgba(123,156,255,.24))}
+
+
+/* LAYOUT RESET: GRAPHICS GET THEIR OWN SPACE */
+.section-visual{pointer-events:none;overflow:hidden}
+.section-visual svg{object-fit:contain}
+@media(min-width:801px){
+  .intro-band{position:relative;isolation:isolate}
+  .intro-layout{position:relative;z-index:2;display:flex;flex-direction:column;align-items:flex-start;gap:2.4vh;width:56%;max-width:780px;margin:0;padding-top:5vh}
+  .intro-layout h2{width:100%;max-width:100%;font-size:clamp(3rem,4.7vw,5.3rem);line-height:.98;text-shadow:none}
+  .intro-aside{width:100%;max-width:560px;margin:0}
+  .about-visual{position:absolute;right:3vw;top:50%;width:33vw;height:58vh;max-width:520px;transform:translateY(-50%);opacity:1;z-index:1}
+  .about-visual svg{filter:drop-shadow(0 12px 24px rgba(25,52,42,.12))}
+  
+  .manifesto{position:relative;isolation:isolate;justify-content:space-between}
+  .manifesto-word{position:relative;z-index:2;width:52%;max-width:52%;font-size:clamp(5rem,9vw,9.5rem);line-height:.86;text-shadow:none}
+  .manifesto-visual{position:absolute;inset:auto 3vw auto auto;top:50%;width:36vw;height:56vh;max-width:560px;transform:translateY(-50%);opacity:1;z-index:1}
+  
+  .capabilities-section{position:relative;isolation:isolate}
+  .capabilities-heading{position:relative;z-index:2;width:54%;min-height:23vh;margin-bottom:2vh}
+  .capabilities-heading h2{max-width:100%}
+  .capabilities-visual{position:absolute;right:4vw;top:1vh;width:32vw;height:19vh;margin:0;opacity:1;z-index:1}
+  .capability-row{position:relative;z-index:2}
+  
+  .profile-section{position:relative;isolation:isolate}
+  .profile-content{position:relative;z-index:2;width:54%;max-width:720px}
+  .profile-visual{position:absolute;right:3vw;top:50%;width:33vw;height:62vh;max-width:520px;transform:translateY(-50%);opacity:1;z-index:1}
+  .profile-orbit{display:none}
+  
+  .contact-section{position:relative;isolation:isolate}
+  .contact-section h2{position:relative;z-index:2;width:54%;max-width:54%;font-size:clamp(4.2rem,8.5vw,8.5rem);line-height:.86}
+  .contact-visual{position:absolute;right:4vw;top:50%;width:32vw;height:54vh;max-width:500px;transform:translateY(-50%);opacity:1;z-index:1}
+  .contact-section>*:not(.contact-visual){position:relative;z-index:2}
+}
+@media(max-width:800px){
+  .intro-band,.manifesto,.capabilities-section,.profile-section,.contact-section{display:flex;flex-direction:column;align-items:stretch;gap:1.5rem}
+  .about-visual,.manifesto-visual,.capabilities-visual,.profile-visual,.contact-visual{
+    position:relative!important;inset:auto!important;right:auto!important;top:auto!important;bottom:auto!important;
+    display:block;width:100%!important;height:auto!important;max-width:none!important;max-height:none!important;
+    aspect-ratio:1.65/1;margin:1.2rem 0!important;transform:none!important;opacity:1!important;z-index:0!important;flex:none
+  }
+  .section-visual svg{width:100%;height:100%;object-fit:contain}
+  .intro-layout{position:relative;z-index:1;display:flex;flex-direction:column;align-items:flex-start;width:100%;max-width:none;gap:2rem;padding-top:2vh}
+  .intro-layout h2,.intro-aside{width:100%;max-width:100%;margin:0;text-shadow:none}
+  .manifesto{gap:1.5rem}
+  .manifesto-word{position:relative;z-index:1;max-width:100%;width:100%;margin:1vh 0;font-size:clamp(4.5rem,15vw,7rem)}
+  .capabilities-heading{position:relative;width:100%;min-height:0;margin:0}
+  .capabilities-visual{margin:1rem 0!important}
+  .capability-row{position:relative;z-index:1}
+  .profile-content{position:relative;z-index:1;width:100%;max-width:none}
+  .profile-orbit{display:none}
+  .contact-section h2{position:relative;z-index:1;width:100%;max-width:100%;margin:2vh 0;font-size:clamp(4rem,14vw,7rem)}
+  .contact-section>*:not(.contact-visual){position:relative;z-index:1}
+}
