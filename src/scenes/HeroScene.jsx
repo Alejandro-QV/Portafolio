@@ -102,7 +102,7 @@ function OrbitalElectron({ radius, speed, phase, tilt, color = C.ice, size = 0.0
     ref.current.position.set(Math.cos(angle) * radius, Math.sin(angle) * radius * 0.58, Math.sin(angle) * radius * 0.34);
   });
   return <group rotation={[tilt, tilt * 0.42, tilt * 0.2]}>
-    <mesh ref={ref}><sphereGeometry args={[size, 10, 8]} /><meshBasicMaterial color={color} /><pointLight color={color} intensity={1.8} distance={1.4} /></mesh>
+    <mesh ref={ref}><sphereGeometry args={[size, 10, 8]} /><meshBasicMaterial color={color} /></mesh>
   </group>;
 }
 
@@ -134,30 +134,30 @@ function BackgroundAtom({ position, scale = 0.7, color = C.cyan, speed = 1, seed
     <group ref={group} position={position} scale={scale}>
       <mesh>
         <icosahedronGeometry args={[0.3, 2]} />
-        <meshBasicMaterial color={color} wireframe transparent opacity={0.26} />
+        <meshBasicMaterial color={color} wireframe transparent opacity={0.42} />
       </mesh>
       <mesh>
         <icosahedronGeometry args={[0.19, 1]} />
-        <meshBasicMaterial color={C.ice} transparent opacity={0.32} />
+        <meshBasicMaterial color={C.ice} transparent opacity={0.48} />
       </mesh>
       <group ref={orbitA}>
         <mesh rotation={[Math.PI / 2.8, 0.2, 0]}>
           <torusGeometry args={[1.05, 0.009, 5, 48]} />
-          <meshBasicMaterial color={color} transparent opacity={0.42} />
+          <meshBasicMaterial color={color} transparent opacity={0.62} />
         </mesh>
         <OrbitalElectron radius={1.05} speed={0.8} phase={seed * 0.7} tilt={0.48} color={C.ice} size={0.045} />
       </group>
       <group ref={orbitB}>
         <mesh rotation={[0.4, 0.2, Math.PI / 2.7]} scale={[1, 0.72, 1]}>
           <torusGeometry args={[1.25, 0.008, 5, 48]} />
-          <meshBasicMaterial color={C.violet} transparent opacity={0.34} />
+          <meshBasicMaterial color={C.violet} transparent opacity={0.52} />
         </mesh>
         <OrbitalElectron radius={1.25} speed={-0.56} phase={seed * 1.4} tilt={1.08} color={C.violet} size={0.04} />
       </group>
       <group ref={orbitC}>
         <mesh rotation={[0.2, Math.PI / 2.4, 0]} scale={[1, 0.66, 1]}>
           <torusGeometry args={[0.88, 0.007, 5, 48]} />
-          <meshBasicMaterial color={C.blue} transparent opacity={0.3} />
+          <meshBasicMaterial color={C.blue} transparent opacity={0.48} />
         </mesh>
         <OrbitalElectron radius={0.88} speed={0.94} phase={seed * 2.1} tilt={-0.72} color={color} size={0.035} />
       </group>
