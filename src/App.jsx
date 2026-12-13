@@ -109,7 +109,17 @@ function ProjectModal({ project, onClose }) {
     <section data-lenis-prevent className={`project-modal project-modal--${project.visual}`} role="dialog" aria-modal="true" aria-labelledby="project-modal-title">
       <button className="project-modal-close" type="button" onClick={onClose} aria-label="Cerrar detalles">×</button>
       <div className="project-modal-visual">
-        <div className={`project-art project-art--${project.visual}`} aria-hidden="true"><div className="art-grid"/><ProjectVisual type={project.visual}/></div>
+        {project.visual === "eco" ? (
+          <iframe
+            className="ecoruta-frame"
+            title="EcoRuta 3D — Rescate del Parque"
+            src={`${import.meta.env.BASE_URL}ecoruta/index.html`}
+            allow="fullscreen"
+            loading="lazy"
+          />
+        ) : (
+          <div className={`project-art project-art--${project.visual}`} aria-hidden="true"><div className="art-grid"/><ProjectVisual type={project.visual}/></div>
+        )}
       </div>
       <div className="project-modal-content">
         <div className="project-modal-kicker"><span>{project.number} / PROJECT DETAIL</span><span>{project.year}</span></div>

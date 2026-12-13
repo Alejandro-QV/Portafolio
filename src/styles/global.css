@@ -1198,3 +1198,13 @@ html.lenis{scroll-behavior:auto}
 .github-all-link{display:inline-flex;margin-top:17px;padding-bottom:7px;border-bottom:1px solid rgba(16,20,13,.6);font:500 .55rem "DM Mono",monospace;letter-spacing:.1em;color:#10140d;text-decoration:none}
 @media(max-width:800px){.github-repo-grid{grid-template-columns:1fr}.github-repo-card p{min-height:0}.github-showcase{margin-top:28px}}
 @media(prefers-reduced-motion:reduce){.github-repo-card{transition:none}.github-repo-card:hover{transform:none}}
+
+
+/* EcoRuta 3D embebido: aplicación aislada en un iframe para conservar su propio motor y estilos. */
+.project-modal--eco{grid-template-columns:1fr;width:min(1320px,100%)}
+.project-modal--eco .project-modal-visual{position:relative;min-height:0;padding:clamp(14px,2vw,28px);align-items:stretch}
+.ecoruta-frame{display:block;width:100%;height:min(64vh,680px);min-height:460px;border:1px solid rgba(134,239,172,.22);border-radius:10px;background:#87ceeb}
+@media(max-width:760px){
+  .project-modal--eco .project-modal-visual{padding:12px 12px 0}
+  .ecoruta-frame{height:58vh;min-height:390px}
+}

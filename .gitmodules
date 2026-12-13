@@ -1,0 +1,3 @@
+[submodule "vendor/ecoruta"]
+	path = vendor/ecoruta
+	url = https://github.com/EdinsonManuelTesenMaldonado/EF_ComputacionGrafica_Grupo03.git

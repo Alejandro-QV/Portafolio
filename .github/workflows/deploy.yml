@@ -23,6 +23,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          submodules: recursive
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
@@ -31,6 +33,23 @@ jobs:
         run: npm install
       - name: Build
         run: npm run build
+      - name: Build EcoRuta 3D
+        working-directory: vendor/ecoruta
+        run: |
+          npm install
+          python3 - <<'PY'
+          from pathlib import Path
+          for file in Path('src').rglob('*.js'):
+              content = file.read_text(encoding='utf-8')
+              content = content.replace("'/models/", "import.meta.env.BASE_URL + 'models/")
+              content = content.replace('"/models/', 'import.meta.env.BASE_URL + "models/')
+              file.write_text(content, encoding='utf-8')
+          PY
+          npm run build -- --base=/Portafolio/ecoruta/
+      - name: Add EcoRuta to portfolio build
+        run: |
+          mkdir -p dist/ecoruta
+          cp -R vendor/ecoruta/dist/. dist/ecoruta/
       - name: Setup Pages
         uses: actions/configure-pages@v5
       - name: Upload build
