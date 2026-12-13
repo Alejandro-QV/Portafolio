@@ -12,7 +12,7 @@ function ControlArtwork({ c }) {
     <rect x="34" y="34" width="572" height="292" rx="12" fill="#07131d" stroke="#72f4e5" strokeOpacity=".35"/>
     <rect x="34" y="34" width="572" height="34" rx="12" fill="#102632"/>
     <circle cx="55" cy="51" r="4" fill="#ff8d85"/><circle cx="70" cy="51" r="4" fill="#f4d27a"/><circle cx="85" cy="51" r="4" fill="#72f4e5"/>
-    <text x="108" y="55" fill="#b8d4db" fontSize="10" fontFamily="monospace">CONTROL TOWER / OPERATIONS OVERVIEW · SAMPLE UI</text>
+    <text x="108" y="55" fill="#b8d4db" fontSize="10" fontFamily="monospace">CONTROL TOWER / OPERATIONS OVERVIEW · SAMPLE VALUES</text>
     <rect x="52" y="84" width="156" height="90" rx="6" fill="#10232d" stroke="#28434d"/>
     <text x="66" y="104" fill="#9dbac4" fontSize="9" fontFamily="monospace">SERVICE LEVEL</text><text x="66" y="148" fill="#e8ffff" fontSize="34" fontWeight="600">96.8%</text>
     <path d="M66 158h118" stroke="#72f4e5" strokeWidth="3"/>
@@ -23,8 +23,8 @@ function ControlArtwork({ c }) {
     <text x="412" y="104" fill="#9dbac4" fontSize="9" fontFamily="monospace">PENDING DELIVERIES</text><text x="412" y="148" fill="#e8ffff" fontSize="34" fontWeight="600">024</text>
     <rect x="52" y="188" width="340" height="118" rx="6" fill="#0b1b25" stroke="#28434d"/><text x="64" y="202" fill="#9dbac4" fontSize="8" fontFamily="monospace">ROUTE ACTIVITY / 7 PERIODS</text>
     <g stroke="#28434d" strokeWidth="1">{Array.from({length:4},(_,i)=><path key={i} d={`M88 ${220+i*19}H380`}/>)}</g><g fill="#78939d" fontSize="7" fontFamily="monospace"><text x="64" y="223">100</text><text x="64" y="261">50</text><text x="64" y="299">0</text></g>
-    <path d="M88 274L136 260L184 268L232 226L280 242L328 212L376 216" fill="none" stroke="#72f4e5" strokeWidth="2.8"/>
-    <path d="M88 274L136 260L184 268L232 226L280 242L328 212L376 216V294H88Z" fill="#72f4e5" opacity=".1"/>
+    <path d="M88 274L136 260L184 268L232 238L280 250L328 224L376 232" fill="none" stroke="#72f4e5" strokeWidth="2.8"/>
+    <path d="M88 274L136 260L184 268L232 238L280 250L328 224L376 232V294H88Z" fill="#72f4e5" opacity=".1"/>
     <rect x="404" y="188" width="184" height="118" rx="6" fill="#0b1b25" stroke="#28434d"/>
     <text x="418" y="207" fill="#9dbac4" fontSize="9" fontFamily="monospace">DELIVERY STATUS</text>
     {["ON TIME","IN TRANSIT","AT RISK"].map((v,i)=><g key={v}><text x="418" y={232+i*23} fill="#c5d9df" fontSize="9" fontFamily="monospace">{v}</text><rect x="490" y={222+i*23} width="82" height="7" rx="3" fill="#203640"/><rect x="490" y={222+i*23} width={[68,53,18][i]} height="7" rx="3" fill={c[i]}/></g>)}
@@ -67,8 +67,8 @@ function DataArtwork({ c }) {
     <g transform="translate(374 78)"><rect width="214" height="76" rx="6" fill="#151f36"/><text x="14" y="22" fill="#92a9c9" fontSize="9" fontFamily="monospace">AVG. LEAD TIME</text><text x="14" y="57" fill="#f1f6ff" fontSize="28">18.4h</text></g>
     <rect x="50" y="170" width="328" height="140" rx="6" fill="#101b30" stroke="#293958"/><text x="64" y="188" fill="#92a9c9" fontSize="8" fontFamily="monospace">MOVEMENT TREND / 7 PERIODS</text>
     <g stroke="#293958">{Array.from({length:4},(_,i)=><path key={i} d={`M82 ${210+i*25}H364`}/>)}</g><g fill="#8ea2c0" fontSize="7" fontFamily="monospace"><text x="62" y="213">100</text><text x="62" y="263">50</text><text x="68" y="309">0</text></g>
-    <path d="M82 278L128 257L174 264L220 218L266 236L312 196L358 211" fill="none" stroke="#72f4e5" strokeWidth="3"/>
-    <g fill="#8ea2c0" fontSize="7" fontFamily="monospace"><text x="82" y="303">W1</text><text x="128" y="303">W2</text><text x="174" y="303">W3</text><text x="220" y="303">W4</text><text x="266" y="303">W5</text><text x="312" y="303">W6</text><text x="358" y="303">W7</text></g>
+    <path d="M82 270L128 252L174 258L220 230L266 242L312 218L358 232" fill="none" stroke="#72f4e5" strokeWidth="3"/>
+    <g fill="#8ea2c0" fontSize="7" fontFamily="monospace"><text x="82" y="303" textAnchor="middle">W1</text><text x="128" y="303" textAnchor="middle">W2</text><text x="174" y="303" textAnchor="middle">W3</text><text x="220" y="303" textAnchor="middle">W4</text><text x="266" y="303" textAnchor="middle">W5</text><text x="312" y="303" textAnchor="middle">W6</text><text x="358" y="303" textAnchor="middle">W7</text></g>
     <rect x="392" y="170" width="196" height="140" rx="6" fill="#101b30" stroke="#293958"/>
     <text x="408" y="192" fill="#92a9c9" fontSize="9" fontFamily="monospace">CENTER COMPARISON / INDEX</text>
     {["LIMA","PIURA","CALLAO","AREQUIPA"].map((v,i)=><g key={v}><text x="408" y={218+i*22} fill="#c8d8ef" fontSize="9" fontFamily="monospace">{v}</text><rect x="470" y={209+i*22} width="100" height="7" rx="3" fill="#263450"/><rect x="470" y={209+i*22} width={[88,58,74,42][i]} height="7" rx="3" fill={c[i%3]}/><text x="574" y={218+i*22} fill="#c8d8ef" fontSize="8" textAnchor="end" fontFamily="monospace">{[88,58,74,42][i]}</text></g>)}
@@ -95,7 +95,7 @@ export function VisualPanel({ type, className = "" }) {
       <g fill="#315c50"><rect x="94" y="332" width="76" height="10" rx="2"/><rect x="248" y="246" width="98" height="10" rx="2"/><rect x="448" y="332" width="102" height="10" rx="2"/></g>
       <g fill="#426f60"><rect x="120" y="350" width="24" height="24"/><rect x="284" y="264" width="24" height="24"/><rect x="486" y="350" width="24" height="24"/></g>
       <text x="42" y="44" fill="#314a45" fontSize="11" fontFamily="monospace">SYSTEMS THINKING / THREE CONNECTED DISCIPLINES</text>
-      <text x="88" y="310" fill="#203c35" fontSize="14">ENGINEERING</text><text x="260" y="222" fill="#203c35" fontSize="14">AUTOMATION</text><text x="454" y="310" fill="#203c35" fontSize="14">CREATIVITY</text>
+      <g fill="#203c35" fontSize="13" fontWeight="600" textAnchor="middle"><text x="132" y="310">ENGINEERING</text><text x="297" y="222">AUTOMATION</text><text x="499" y="310">CREATIVITY</text></g>
     </svg>}
     {type === "manifesto" && <svg viewBox="0 0 900 500">
       <g transform="translate(55 55)">
@@ -103,7 +103,7 @@ export function VisualPanel({ type, className = "" }) {
         <path d="M170 40L340 320L500 40Z" fill="#4b4169" fillOpacity=".13" stroke="#4b4169" strokeWidth="3"/>
         <path d="M340 320L500 40L670 320Z" fill="#40591e" fillOpacity=".12" stroke="#40591e" strokeWidth="3"/>
         <path d="M0 320H670M170 40L500 40" stroke="#304b2d" strokeOpacity=".5" strokeDasharray="5 8"/>
-        <g fill="#203c35" fontSize="13" fontFamily="monospace"><text x="90" y="355">IDEA</text><text x="300" y="355">LOGIC</text><text x="555" y="355">IMPACT</text></g>
+        <g fill="#203c35" fontSize="13" fontWeight="600" fontFamily="monospace" textAnchor="middle"><text x="165" y="355">IDEA</text><text x="335" y="355">LOGIC</text><text x="505" y="355">IMPACT</text></g>
         <g fill="#315c50"><rect x="148" y="170" width="44" height="44" transform="rotate(45 170 192)"/><rect x="478" y="170" width="44" height="44" transform="rotate(45 500 192)"/></g>
       </g>
       <text x="58" y="460" fill="#263f31" fontSize="11" fontFamily="monospace">IDEA → LOGIC → IMPACT</text>
