@@ -4,7 +4,7 @@ import * as THREE from "three";
 
 const MASK_W = 64;
 const MASK_H = 36;
-const PROTECTED = "h1,h2,h3,h4,p,a,button,img,picture,svg,canvas,.project-art,.capability-signal,.profile-orbit,.hero-hud,.hero-index,.navigation,.project-tags,.art-index,.section-kicker,.eyebrow,.scroll-cue,.intro-layout,.intro-aside,.section-heading,.project-card-copy,.capabilities-heading,.capability-copy,.profile-content,.contact-bottom,.contact-top,.manifesto-word,.manifesto-kicker,.manifesto-bottom,.hero-content,.hero-tags,.text-link";
+const PROTECTED = "h1,h2,h3,h4,p,a,button,img,picture,svg,.project-art,.capability-signal,.profile-orbit,.hero-hud,.hero-index,.navigation,.project-tags,.art-index,.section-kicker,.eyebrow,.scroll-cue,.intro-layout,.intro-aside,.section-heading,.project-card-copy,.capabilities-heading,.capability-copy,.profile-content,.contact-bottom,.contact-top,.manifesto-word,.manifesto-kicker,.manifesto-bottom,.hero-content,.hero-tags,.text-link";
 
 const vertexShader = `
 varying vec2 vUv;
