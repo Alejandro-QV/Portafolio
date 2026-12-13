@@ -53,7 +53,7 @@ export default function App() {
   useEffect(() => {
     document.body.style.overflow = "hidden";
     const started = performance.now();
-    const duration = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 900 : 3400;
+    const duration = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 700 : 2400;
     let frame;
     let exitTimer;
     let finishTimer;
@@ -67,8 +67,8 @@ export default function App() {
         frame = requestAnimationFrame(tick);
       } else {
         setLoadingProgress(100);
-        exitTimer = window.setTimeout(() => setLoadingExit(true), 520);
-        finishTimer = window.setTimeout(() => setLoadingDone(true), 1450);
+        exitTimer = window.setTimeout(() => setLoadingExit(true), 200);
+        finishTimer = window.setTimeout(() => setLoadingDone(true), 1320);
       }
     };
 
