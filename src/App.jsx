@@ -254,6 +254,12 @@ export default function App() {
           gsap.fromTo(grid, { xPercent: 9 }, { xPercent: -9, ease: "none", scrollTrigger: { trigger: grid.closest(".project-art"), containerAnimation: horizontalTween, start: "left right", end: "right left", scrub: true } });
         });
 
+        // Contact: el titular también entra palabra por palabra.
+        try {
+          const cs = new SplitText(".contact-section h2", { type: "words", wordsClass: "ct-word" });
+          if (cs.words.length) gsap.from(cs.words, { y: 70, opacity: 0, rotation: 4, duration: 1, ease: "power4.out", stagger: .09, scrollTrigger: { trigger: ".contact-section h2", containerAnimation: horizontalTween, start: "left 85%", toggleActions: "play none none reverse" } });
+        } catch { /* sin SplitText el titular se revela completo */ }
+
         // About: el titular entra palabra por palabra y "lenguaje" se subraya al terminar.
         try {
           const split = new SplitText(".intro-layout h2", { type: "words", wordsClass: "ab-word" });
@@ -660,6 +666,7 @@ export default function App() {
           <VisualPanel type="contact" className="contact-visual"/>
           <div className="contact-top"><span>04 / OPEN FOR WHAT'S NEXT</span><span>LET'S MAKE SOMETHING MATTER.</span></div>
           <h2 className="reveal">Have an idea?<br/><em>Let's build it.</em></h2>
+          <p className="contact-lead reveal">Cuéntame qué estás imaginando y lo convertimos en algo que funcione.</p>
           <div className="contact-bottom">
             <a className="contact-main-link" href="https://github.com/Alejandro-QV" target="_blank" rel="noreferrer">EXPLORE MY GITHUB <span>↗</span></a>
             <div><a href="https://github.com/Alejandro-QV/Portafolio" target="_blank" rel="noreferrer">PORTFOLIO REPOSITORY ↗</a><span>DESIGNED & BUILT BY ALEJANDRO QV · 2026</span></div>

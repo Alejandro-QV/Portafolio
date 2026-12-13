@@ -1024,3 +1024,30 @@ a{color:inherit;text-decoration:none}
   @keyframes abNode{0%,100%{fill:#dfe8d3;transform:scale(1)}8%{fill:#7fb04f;transform:scale(1.6)}30%{fill:#7fb04f;transform:scale(1)}40%{fill:#dfe8d3}}
 }
 @media (prefers-reduced-motion:reduce){.ab-caret{display:none}}
+
+/* ===== Contact ===== */
+.ct-word{display:inline-block;will-change:transform,opacity}
+.contact-section h2 em{color:#fbfcf3;text-shadow:0 .035em 0 rgba(47,80,22,.3),0 .1em .35em rgba(47,80,22,.18)}
+.contact-lead{max-width:34ch;margin:-4vh 0 0;color:rgba(16,20,13,.72);font-size:clamp(.82rem,1.05vw,1rem);line-height:1.65}
+.contact-main-link{position:relative;transition:letter-spacing .35s ease}
+.contact-main-link span{display:inline-block;transition:transform .35s cubic-bezier(.2,.7,.2,1)}
+.contact-bottom a{transition:opacity .3s ease}
+@media (hover:hover){
+  .contact-main-link:hover span{transform:translate(6px,-6px)}
+  .contact-main-link:hover{letter-spacing:.04em}
+  .contact-bottom div a:hover{opacity:.6}
+}
+@media (prefers-reduced-motion:no-preference){
+  .ab-rot-fast{animation-duration:26s}
+  .ct-l{animation:ctL 4s ease-in-out infinite}.ct-r{animation:ctR 4s ease-in-out infinite}
+  .ct-wave{transform-box:fill-box;transform-origin:center;opacity:0;animation:ctWave 2.8s ease-out infinite}
+  .ct-bubble{transform-box:fill-box;transform-origin:center;animation:ctBubble 2.4s ease-in-out infinite}
+  .ct-chip{animation:ctChip 3.2s ease-in-out infinite;animation-delay:inherit}
+  .ct-step{transform-box:fill-box;transform-origin:50% 100%;animation:ctStep 5s cubic-bezier(.2,.7,.2,1) infinite}
+  @keyframes ctL{0%,100%{transform:translateX(-10px)}50%{transform:translateX(26px)}}
+  @keyframes ctR{0%,100%{transform:translateX(10px)}50%{transform:translateX(-26px)}}
+  @keyframes ctWave{0%{opacity:.7;transform:scale(1)}100%{opacity:0;transform:scale(3.2)}}
+  @keyframes ctBubble{0%,100%{opacity:.35;transform:scale(.8)}50%{opacity:1;transform:scale(1.15)}}
+  @keyframes ctChip{0%,72%,100%{fill:#f4f5dc}84%{fill:#ffffff}}
+  @keyframes ctStep{0%{transform:scaleY(.04)}30%,86%{transform:scaleY(1)}100%{transform:scaleY(.04)}}
+}

@@ -77,3 +77,9 @@ Objetivo: más calidad visual sin perder lo ganado en rendimiento. El build comp
 - **Texto**: chips OPERATIONS / AUTOMATION / DEVELOPMENT / DIGITAL CREATIVITY; la ✳ gira lentamente; el enlace se abre al pasar el cursor.
 - **Fondo**: degradados + rejilla (ver v2.1).
 - **Corrección**: el logo y los enlaces de la barra de navegación eran blancos sobre el panel claro y no se veían; ahora la barra cambia a tinta oscura sobre los paneles claros (About, What I do, Contact).
+
+# Sección "Contact" rehecha (v2.4) — `src/components/ContactGraphic.jsx`
+- **Gráfico**: TU IDEA (chispa con rayos que giran y burbujas de pensamiento) ↔ MI TOOLKIT (4 fichas PY / JS / 3D / SQL que se encienden), unidos por un puente con dos corchetes que se acercan a un núcleo con ondas; un paquete de datos cruza el puente y debajo se levanta una escalera de bloques ("let's build something meaningful").
+- **Titular**: entra palabra por palabra; "Let's build it." tenía poco contraste sobre el verde y ahora lleva sombra suave.
+- **Texto**: línea de invitación bajo el titular (editable en `App.jsx`, clase `contact-lead`).
+- **Enlaces**: la flecha de "Explore my GitHub" se desplaza y el texto se abre al pasar el cursor.

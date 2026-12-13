@@ -1,4 +1,5 @@
 import React from "react";
+import { ContactGraphic } from "./ContactGraphic.jsx";
 import { AboutGraphic } from "./AboutGraphic.jsx";
 import { CapabilitiesOverview } from "./CapabilityGraphics.jsx";
 
@@ -98,18 +99,6 @@ export function VisualPanel({ type, className = "" }) {
     <div className="visual-caption"><span>{captions[type]?.[0]}</span><i>✳</i></div>
     {type === "about" && <AboutGraphic/>}
     {type === "capabilities" && <CapabilitiesOverview/>}
-    {type === "contact" && <svg className="visual-art visual-art-contact" viewBox="0 0 800 500" role="presentation">
-      <defs><linearGradient id="contactBridge" x1="0" y1="0" x2="1" y2="0"><stop stopColor="#f2f5d9"/><stop offset=".5" stopColor="#9fbe64"/><stop offset="1" stopColor="#354b2b"/></linearGradient></defs>
-      <g className="visual-float visual-float-a">
-        <path d="M66 142H260L350 250L260 358H66" fill="none" stroke="#425b34" strokeWidth="4"/>
-        <path d="M734 142H540L450 250L540 358H734" fill="none" stroke="#425b34" strokeWidth="4"/>
-        <path d="M66 178H244L304 250L244 322H66M734 178H556L496 250L556 322H734" fill="none" stroke="#819d59" strokeWidth="2"/>
-      </g>
-      <g fill="#253d27" fontFamily="monospace" fontSize="12" textAnchor="middle"><text x="154" y="112">YOUR IDEA</text><text x="646" y="112">MY TOOLKIT</text></g>
-      <path d="M260 250H540" stroke="url(#contactBridge)" strokeWidth="16" strokeLinecap="round"/><path className="a-dash a-dash14" d="M260 250H540" stroke="#f4f5dc" strokeWidth="2" strokeDasharray="5 9"/>
-      <g className="visual-portal-light"><path d="M360 204L406 250L360 296M440 204L394 250L440 296" fill="none" stroke="#263d27" strokeWidth="5" strokeLinecap="square"/></g>
-      <circle className="a-breathe" cx="400" cy="250" r="18" fill="#eaf1cf" stroke="#405b31" strokeWidth="3"/><circle cx="400" cy="250" r="6" fill="#789a4e"/>
-      <path className="a-dash a-dash11" d="M400 268V390" stroke="#526b3c" strokeWidth="2" strokeDasharray="4 7"/><text x="400" y="424" fill="#253d27" fontSize="13" fontFamily="monospace" textAnchor="middle">LET'S BUILD SOMETHING MEANINGFUL</text>
-    </svg>}
+    {type === "contact" && <ContactGraphic/>}
   </div>;
 }
