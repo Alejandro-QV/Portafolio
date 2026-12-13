@@ -54,7 +54,7 @@ void main() {
   float ribbonA = exp(-abs(q.y - sin(q.x * 2.4 + t + progress * 5.0) * 0.22 - (warp - 0.5) * 0.36) * 17.0);
   float ribbonB = exp(-abs(q.y - cos(q.x * 1.55 - t * 1.4 + progress * 3.0) * 0.34 + (field - 0.5) * 0.42) * 23.0);
   float filament = max(ribbonA, ribbonB * 0.72);
-  float edge = smoothstep(0.74, 0.12, length(p) + field * 0.12);
+  float edge = (1.0 - smoothstep(0.12, 0.74, length(p) + field * 0.12));
   float cursorGlow = exp(-length(p - pointer) * 3.2);
   float pulse = 0.72 + 0.28 * sin(t * 5.0 + progress * 12.0 + field * 8.0);
 
@@ -139,7 +139,7 @@ export function ExperienceEngine() {
   return <div className="experience-engine" aria-hidden="true">
     <Canvas
       orthographic
-      camera={{ position: [0, 0, 1], zoom: 1 }}
+      camera={{ position: [0, 0, 5], left: -1, right: 1, top: 1, bottom: -1, near: 0.1, far: 10 }}
       dpr={dpr}
       gl={{ alpha: true, antialias: false, powerPreference: "low-power", stencil: false, depth: false }}
     >
