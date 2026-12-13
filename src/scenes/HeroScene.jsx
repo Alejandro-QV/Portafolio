@@ -1,252 +1,187 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 
-const BLUE = "#62b8ff";
-const CYAN = "#5ce1dc";
-const ORANGE = "#ff9b5c";
+const COLORS = {
+  ink: "#050914",
+  blue: "#438dff",
+  cyan: "#65f0df",
+  violet: "#9c7cff",
+  amber: "#ffad75",
+  pale: "#d8edff",
+};
 
-function InstancedBoxes({ items, color, roughness = 0.72, metalness = 0.12 }) {
+function OrganicForm({ position, scale, color, seed = 1, speed = 0.12 }) {
   const mesh = useRef(null);
-  useLayoutEffect(() => {
+  const geometry = useMemo(() => {
+    const geo = new THREE.IcosahedronGeometry(1, 5);
+    const p = geo.attributes.position;
+    const v = new THREE.Vector3();
+    for (let i = 0; i < p.count; i++) {
+      v.fromBufferAttribute(p, i);
+      const n =
+        Math.sin(v.x * 3.1 + seed) * Math.cos(v.y * 2.4 - seed) * 0.075 +
+        Math.sin(v.z * 4.2 + seed * 2) * 0.045 +
+        Math.cos((v.x + v.y) * 5.2) * 0.025;
+      v.normalize().multiplyScalar(1 + n);
+      p.setXYZ(i, v.x, v.y, v.z);
+    }
+    geo.computeVertexNormals();
+    return geo;
+  }, [seed]);
+
+  useFrame(({ clock }) => {
     if (!mesh.current) return;
-    const dummy = new THREE.Object3D();
-    items.forEach((item, index) => {
-      dummy.position.set(...item.position);
-      dummy.rotation.set(...(item.rotation || [0, 0, 0]));
-      dummy.scale.set(...item.scale);
-      dummy.updateMatrix();
-      mesh.current.setMatrixAt(index, dummy.matrix);
-    });
-    mesh.current.instanceMatrix.needsUpdate = true;
-  }, [items]);
-  return (
-    <instancedMesh ref={mesh} args={[undefined, undefined, items.length]} castShadow receiveShadow>
-      <boxGeometry args={[1, 1, 1]} />
-      <meshStandardMaterial color={color} roughness={roughness} metalness={metalness} />
-    </instancedMesh>
-  );
-}
-
-function Warehouse({ position, scale = [1, 1, 1], accent = BLUE, label }) {
-  return (
-    <group position={position} scale={scale}>
-      <mesh position={[0, 1.45, 0]} castShadow receiveShadow>
-        <boxGeometry args={[5.8, 2.9, 4.4]} />
-        <meshStandardMaterial color="#18263a" metalness={0.42} roughness={0.58} />
-      </mesh>
-      {[-1.8, 0, 1.8].map((x) => (
-        <mesh key={x} position={[x, 1.2, 2.23]}>
-          <boxGeometry args={[1.35, 2.15, 0.035]} />
-          <meshBasicMaterial color={accent} transparent opacity={0.58} />
-        </mesh>
-      ))}
-      <mesh position={[0, 0.62, 2.27]}>
-        <boxGeometry args={[2.1, 1.22, 0.06]} />
-        <meshStandardMaterial color="#09121f" metalness={0.25} roughness={0.35} />
-      </mesh>
-      <mesh position={[0, 0.18, 2.32]}>
-        <boxGeometry args={[2.1, 0.035, 0.04]} />
-        <meshBasicMaterial color={accent} />
-      </mesh>
-      <mesh position={[0, 3.05, 0]}>
-        <boxGeometry args={[6.05, 0.12, 4.65]} />
-        <meshStandardMaterial color="#38516a" metalness={0.65} roughness={0.36} />
-      </mesh>
-      <mesh position={[0, 0.06, 0]}>
-        <boxGeometry args={[6.2, 0.12, 4.8]} />
-        <meshStandardMaterial color="#26394c" metalness={0.35} roughness={0.7} />
-      </mesh>
-    </group>
-  );
-}
-
-function ControlTower() {
-  return (
-    <group position={[5.1, 0, -2.2]}>
-      <mesh position={[0, 2.15, 0]} castShadow>
-        <boxGeometry args={[1.25, 4.3, 1.35]} />
-        <meshStandardMaterial color="#263a50" metalness={0.55} roughness={0.42} />
-      </mesh>
-      <mesh position={[0, 4.45, 0]}>
-        <boxGeometry args={[1.65, 0.48, 1.7]} />
-        <meshStandardMaterial color="#405d77" metalness={0.62} roughness={0.3} />
-      </mesh>
-      <mesh position={[0, 4.45, 0.88]}>
-        <boxGeometry args={[1.25, 0.23, 0.025]} />
-        <meshBasicMaterial color={CYAN} />
-      </mesh>
-      <mesh position={[0, 4.95, 0]}>
-        <cylinderGeometry args={[0.035, 0.035, 0.8, 8]} />
-        <meshStandardMaterial color="#9bb5ca" metalness={0.8} />
-      </mesh>
-      <pointLight position={[0, 4.6, 1.1]} color={CYAN} intensity={3} distance={5} />
-    </group>
-  );
-}
-
-function Conveyor() {
-  const belt = useRef(null);
-  useFrame(({ clock }) => {
-    if (belt.current) belt.current.position.x = Math.sin(clock.elapsedTime * 0.5) * 0.13;
-  });
-  return (
-    <group position={[-2.8, 0.42, -1.8]} rotation={[0, -0.18, 0]}>
-      <mesh position={[0, 0, 0]} castShadow>
-        <boxGeometry args={[5.2, 0.18, 0.62]} />
-        <meshStandardMaterial color="#26384a" metalness={0.55} roughness={0.5} />
-      </mesh>
-      <mesh ref={belt} position={[0, 0.12, 0]}>
-        <boxGeometry args={[4.85, 0.035, 0.48]} />
-        <meshStandardMaterial color="#0d1724" metalness={0.15} roughness={0.82} />
-      </mesh>
-      {[-2.35, 2.35].map((x) => (
-        <mesh key={x} position={[x, -0.2, 0]}>
-          <cylinderGeometry args={[0.09, 0.09, 0.78, 10]} />
-          <meshStandardMaterial color="#7790a7" metalness={0.75} roughness={0.32} />
-        </mesh>
-      ))}
-    </group>
-  );
-}
-
-function Vehicle({ lane, offset, color = ORANGE, speed = 1 }) {
-  const root = useRef(null);
-  const wheels = useRef([]);
-  useFrame(({ clock }) => {
-    const t = (clock.elapsedTime * speed * 0.22 + offset) % 1;
-    if (root.current) {
-      root.current.position.set(-10 + t * 20, 0.2, lane);
-      root.current.rotation.y = 0;
-    }
-    wheels.current.forEach((wheel) => {
-      if (wheel) wheel.rotation.x = clock.elapsedTime * speed * 2.8;
-    });
-  });
-  return (
-    <group ref={root}>
-      <mesh position={[0, 0.45, 0]} castShadow>
-        <boxGeometry args={[1.55, 0.58, 0.76]} />
-        <meshStandardMaterial color={color} metalness={0.42} roughness={0.35} />
-      </mesh>
-      <mesh position={[-0.48, 0.88, 0]} castShadow>
-        <boxGeometry args={[0.55, 0.42, 0.7]} />
-        <meshStandardMaterial color="#9bb8ca" metalness={0.45} roughness={0.22} />
-      </mesh>
-      <mesh position={[-0.48, 0.9, 0.36]}>
-        <boxGeometry args={[0.36, 0.24, 0.018]} />
-        <meshBasicMaterial color="#76d9ed" />
-      </mesh>
-      {[-0.48, 0.48].map((x, i) => [-0.4, 0.4].map((z, j) => (
-        <mesh key={`${i}-${j}`} ref={(el) => { wheels.current[i * 2 + j] = el; }} position={[x, 0.2, z]} rotation={[Math.PI / 2, 0, 0]}>
-          <cylinderGeometry args={[0.19, 0.19, 0.13, 12]} />
-          <meshStandardMaterial color="#111820" roughness={0.9} />
-        </mesh>
-      )))}
-      <mesh position={[0.79, 0.47, 0]}>
-        <boxGeometry args={[0.035, 0.13, 0.38]} />
-        <meshBasicMaterial color="#ffcf9f" />
-      </mesh>
-    </group>
-  );
-}
-
-function LogisticsEnvironment() {
-  const rackItems = useMemo(() => {
-    const items = [];
-    for (let row = 0; row < 4; row++) {
-      for (let bay = 0; bay < 5; bay++) {
-        const x = -7.2 + bay * 0.72;
-        const z = -3.1 + row * 0.82;
-        items.push({ position: [x, 0.72, z], scale: [0.08, 1.45, 0.08] });
-        items.push({ position: [x + 0.56, 0.72, z], scale: [0.08, 1.45, 0.08] });
-        for (let level = 0; level < 3; level++) {
-          items.push({ position: [x + 0.28, 0.28 + level * 0.45, z], scale: [0.64, 0.055, 0.08] });
-        }
-      }
-    }
-    return items;
-  }, []);
-  const cargoItems = useMemo(() => {
-    const items = [];
-    for (let row = 0; row < 3; row++) {
-      for (let col = 0; col < 4; col++) {
-        items.push({
-          position: [2.2 + col * 0.9, 0.48, -4.4 + row * 0.92],
-          scale: [0.82, 0.92, 0.82],
-        });
-      }
-    }
-    return items;
-  }, []);
-  const laneMarks = useMemo(() => Array.from({ length: 22 }, (_, i) => ({
-    position: [-10 + i * 0.95, 0.035, 2.55],
-    scale: [0.48, 0.012, 0.045],
-  })), []);
-  return (
-    <group>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.04, 0]} receiveShadow>
-        <planeGeometry args={[40, 24]} />
-        <meshStandardMaterial color="#0b1420" roughness={0.96} metalness={0.08} />
-      </mesh>
-      <gridHelper args={[40, 40, "#1d3850", "#122538"]} position={[0, 0.005, 0]} />
-      <mesh position={[0, 0.02, 2.35]}>
-        <boxGeometry args={[24, 0.045, 2.15]} />
-        <meshStandardMaterial color="#202b36" roughness={0.9} />
-      </mesh>
-      <InstancedBoxes items={laneMarks} color="#c5a477" roughness={0.8} />
-      <Warehouse position={[-7.8, 0, -5.2]} scale={[0.88, 0.9, 0.9]} accent={BLUE} />
-      <Warehouse position={[-0.5, 0, -6.6]} scale={[1.05, 1.08, 0.9]} accent={CYAN} />
-      <Warehouse position={[7.6, 0, -5.5]} scale={[0.82, 0.86, 0.85]} accent={ORANGE} />
-      <ControlTower />
-      <InstancedBoxes items={rackItems} color="#57748d" roughness={0.58} metalness={0.45} />
-      <InstancedBoxes items={cargoItems} color="#a66e49" roughness={0.78} />
-      <Conveyor />
-      <Vehicle lane={1.85} offset={0.04} color={ORANGE} speed={1.15} />
-      <Vehicle lane={2.95} offset={0.53} color="#4d8db7" speed={0.8} />
-      <Vehicle lane={-0.1} offset={0.78} color="#7c9c79" speed={0.65} />
-      <mesh position={[0, 0.04, -1.1]}>
-        <boxGeometry args={[0.025, 0.018, 10]} />
-        <meshBasicMaterial color={CYAN} transparent opacity={0.7} />
-      </mesh>
-    </group>
-  );
-}
-
-function CameraRig({ motionEnabled }) {
-  const { camera, pointer } = useThree();
-  useFrame(() => {
-    if (!motionEnabled) return;
-    camera.position.x = THREE.MathUtils.lerp(camera.position.x, pointer.x * 0.55, 0.025);
-    camera.position.y = THREE.MathUtils.lerp(camera.position.y, 10.4 + pointer.y * 0.28, 0.025);
-    camera.lookAt(0, 0.6, -1.4);
-  });
-  return null;
-}
-
-function Atmosphere({ motionEnabled }) {
-  const light = useRef(null);
-  useFrame(({ clock }) => {
-    if (!motionEnabled || !light.current) return;
     const t = clock.elapsedTime;
-    light.current.position.x = Math.sin(t * 0.18) * 7;
-    light.current.intensity = 18 + Math.sin(t * 0.32) * 2;
+    mesh.current.rotation.x = Math.sin(t * speed + seed) * 0.13;
+    mesh.current.rotation.y += 0.0009 + speed * 0.002;
+    mesh.current.position.y = position[1] + Math.sin(t * speed * 1.8 + seed) * 0.12;
   });
+
+  return (
+    <mesh ref={mesh} geometry={geometry} position={position} scale={scale}>
+      <meshPhysicalMaterial color={color} roughness={0.32} metalness={0.3} clearcoat={0.8} clearcoatRoughness={0.2} />
+    </mesh>
+  );
+}
+
+function FlowingRibbon({ points, color, radius = 0.025, opacity = 0.8, speed = 0.12, phase = 0 }) {
+  const ref = useRef(null);
+  const curve = useMemo(() => new THREE.CatmullRomCurve3(points.map((p) => new THREE.Vector3(...p))), [points]);
+  const geometry = useMemo(() => new THREE.TubeGeometry(curve, 180, radius, 8, false), [curve, radius]);
+  useFrame(({ clock }) => {
+    if (!ref.current) return;
+    ref.current.material.emissiveIntensity = 0.7 + Math.sin(clock.elapsedTime * speed + phase) * 0.35;
+  });
+  return (
+    <mesh ref={ref} geometry={geometry}>
+      <meshStandardMaterial color={color} emissive={color} emissiveIntensity={0.8} roughness={0.38} metalness={0.25} transparent opacity={opacity} />
+    </mesh>
+  );
+}
+
+function ShardField({ count = 150 }) {
+  const points = useRef(null);
+  const positions = useMemo(() => {
+    const values = new Float32Array(count * 3);
+    let seed = 17;
+    const random = () => {
+      seed = (seed * 16807) % 2147483647;
+      return (seed - 1) / 2147483646;
+    };
+    for (let i = 0; i < count; i++) {
+      const radius = 5 + random() * 13;
+      const angle = random() * Math.PI * 2;
+      values[i * 3] = Math.cos(angle) * radius * 1.35;
+      values[i * 3 + 1] = (random() - 0.5) * 11;
+      values[i * 3 + 2] = Math.sin(angle) * radius - 5;
+    }
+    return values;
+  }, [count]);
+  useFrame(({ clock }) => {
+    if (points.current) {
+      points.current.rotation.y = clock.elapsedTime * 0.008;
+      points.current.rotation.x = Math.sin(clock.elapsedTime * 0.04) * 0.025;
+    }
+  });
+  return (
+    <points ref={points} rotation={[0.12, 0, -0.08]}>
+      <bufferGeometry>
+        <bufferAttribute attach="attributes-position" args={[positions, 3]} />
+      </bufferGeometry>
+      <pointsMaterial color="#a9d9ff" size={0.025} sizeAttenuation transparent opacity={0.72} depthWrite={false} />
+    </points>
+  );
+}
+
+function NebulaCloud({ position, color, scale = 1 }) {
+  const ref = useRef(null);
+  useFrame(({ clock }) => {
+    if (ref.current) {
+      ref.current.rotation.z = Math.sin(clock.elapsedTime * 0.08 + position[0]) * 0.08;
+      ref.current.rotation.y += 0.00035;
+    }
+  });
+  return (
+    <group ref={ref} position={position} scale={scale}>
+      <OrganicForm position={[0, 0, 0]} scale={[1.7, 0.62, 0.82]} color={color} seed={2.3} speed={0.08} />
+      <OrganicForm position={[-1.1, 0.24, 0.3]} scale={[0.82, 0.48, 0.64]} color="#263e78" seed={5.1} speed={0.11} />
+      <OrganicForm position={[1.15, -0.16, -0.18]} scale={[0.94, 0.42, 0.72]} color="#255d78" seed={8.2} speed={0.09} />
+    </group>
+  );
+}
+
+function Landscape() {
+  const terrain = useMemo(() => {
+    const geometry = new THREE.PlaneGeometry(42, 34, 90, 72);
+    const p = geometry.attributes.position;
+    for (let i = 0; i < p.count; i++) {
+      const x = p.getX(i);
+      const y = p.getY(i);
+      const ridge = Math.sin(x * 0.18 + Math.cos(y * 0.16)) * 0.42;
+      const folds = Math.sin(x * 0.43 + y * 0.24) * 0.13 + Math.cos(y * 0.38 - x * 0.12) * 0.12;
+      p.setZ(i, ridge + folds - 1.1);
+    }
+    geometry.computeVertexNormals();
+    return geometry;
+  }, []);
+  return (
+    <mesh geometry={terrain} rotation={[-Math.PI / 2, 0, 0]} position={[0, -3.6, -6]}>
+      <meshStandardMaterial color="#0b1830" roughness={0.88} metalness={0.12} wireframe={false} />
+    </mesh>
+  );
+}
+
+function World() {
+  const drift = useRef(null);
+  useFrame(({ clock }) => {
+    if (drift.current) {
+      drift.current.rotation.y = Math.sin(clock.elapsedTime * 0.035) * 0.035;
+      drift.current.position.y = Math.sin(clock.elapsedTime * 0.12) * 0.08;
+    }
+  });
+
   return (
     <>
-      <ambientLight intensity={0.72} />
-      <directionalLight position={[-5, 10, 6]} intensity={2.1} color="#a9d5ff" />
-      <pointLight position={[-6, 4, -2]} intensity={12} distance={18} color={BLUE} />
-      <pointLight position={[6, 3, -4]} intensity={10} distance={16} color={ORANGE} />
-      <pointLight ref={light} position={[0, 5, 4]} intensity={18} distance={22} color={CYAN} />
+      <color attach="background" args={[COLORS.ink]} />
+      <fog attach="fog" args={[COLORS.ink, 13, 38]} />
+      <ambientLight intensity={0.52} />
+      <directionalLight position={[-7, 8, 5]} intensity={1.4} color="#b6d7ff" />
+      <pointLight position={[5, 2, -3]} intensity={28} distance={20} color={COLORS.violet} />
+      <pointLight position={[-6, -1, 2]} intensity={22} distance={18} color={COLORS.cyan} />
+      <pointLight position={[1, 5, -10]} intensity={24} distance={22} color={COLORS.blue} />
+      <group ref={drift}>
+        <Landscape />
+        <NebulaCloud position={[5.8, 1.5, -7]} color="#1e4774" scale={1.45} />
+        <NebulaCloud position={[-6.8, -0.6, -9]} color="#29366d" scale={1.15} />
+        <OrganicForm position={[5.6, 0.3, -3.6]} scale={[1.9, 2.6, 1.45]} color="#203f70" seed={4.4} speed={0.09} />
+        <OrganicForm position={[8.3, -1.5, -8]} scale={[1.2, 1.65, 1.05]} color="#285d73" seed={7.8} speed={0.07} />
+        <OrganicForm position={[-7.3, 1.2, -5.5]} scale={[1.2, 1.8, 1.3]} color="#273b70" seed={9.2} speed={0.1} />
+        <OrganicForm position={[1.8, -2.1, -10]} scale={[2.4, 0.75, 1.3]} color="#182b4d" seed={11.4} speed={0.06} />
+        <FlowingRibbon color={COLORS.cyan} radius={0.018} points={[[-11, -1.5, -4], [-7, -0.7, -2.4], [-3.5, 0.1, -4.3], [0, 1.4, -6], [4, 1.1, -5], [8, 2.2, -8], [12, 1.2, -10]]} speed={0.18} />
+        <FlowingRibbon color={COLORS.violet} radius={0.026} opacity={0.7} points={[[-9, 3, -11], [-5, 2.1, -8], [-1, 2.8, -7], [3, 1.5, -8], [7, 0.1, -5], [11, -0.3, -4]]} speed={0.14} phase={2} />
+        <FlowingRibbon color={COLORS.amber} radius={0.012} opacity={0.72} points={[[-10, -2.8, -9], [-6, -1.8, -6], [-2, -2.1, -5], [2, -1.2, -7], [6, -1.8, -10], [10, -0.7, -12]]} speed={0.2} phase={4} />
+      </group>
+      <ShardField count={190} />
     </>
   );
+}
+
+function CameraMotion({ enabled }) {
+  const { camera, pointer } = useThree();
+  useFrame(() => {
+    if (!enabled) return;
+    camera.position.x = THREE.MathUtils.lerp(camera.position.x, pointer.x * 0.9, 0.018);
+    camera.position.y = THREE.MathUtils.lerp(camera.position.y, 1.2 + pointer.y * 0.42, 0.018);
+    camera.lookAt(0.7, 0, -5);
+  });
+  return null;
 }
 
 export function HeroScene() {
   const [active, setActive] = useState(true);
   const [motionEnabled, setMotionEnabled] = useState(true);
-  const [pixelRatio, setPixelRatio] = useState(1.15);
+  const [pixelRatio, setPixelRatio] = useState(1.1);
   const section = useRef(null);
 
   useEffect(() => {
@@ -254,8 +189,7 @@ export function HeroScene() {
     const updateMotion = () => setMotionEnabled(!reduced.matches);
     updateMotion();
     reduced.addEventListener?.("change", updateMotion);
-    const compact = window.matchMedia("(max-width: 700px)").matches;
-    setPixelRatio(compact ? 1 : Math.min(window.devicePixelRatio || 1, 1.35));
+    setPixelRatio(window.matchMedia("(max-width: 700px)").matches ? 0.85 : Math.min(window.devicePixelRatio || 1, 1.2));
     const observer = new IntersectionObserver(([entry]) => setActive(entry.isIntersecting), { threshold: 0.01 });
     if (section.current) observer.observe(section.current);
     return () => {
@@ -268,31 +202,27 @@ export function HeroScene() {
     <section className="hero-scene" id="top" ref={section}>
       <div className="scene-canvas" aria-hidden="true">
         <Canvas
-          camera={{ position: [0, 10.4, 19], fov: 43 }}
+          camera={{ position: [0, 1.3, 15], fov: 43 }}
           dpr={pixelRatio}
-          frameloop={active ? "always" : "never"}
+          frameloop={active && motionEnabled ? "always" : "demand"}
           gl={{ antialias: false, alpha: false, powerPreference: "high-performance", stencil: false, depth: true }}
-          shadows={false}
         >
-          <color attach="background" args={["#07111d"]} />
-          <fog attach="fog" args={["#07111d", 15, 34]} />
-          <Atmosphere motionEnabled={motionEnabled} />
-          <CameraRig motionEnabled={motionEnabled} />
-          <LogisticsEnvironment />
+          <CameraMotion enabled={motionEnabled} />
+          <World />
         </Canvas>
       </div>
       <div className="hero-content">
-        <span className="eyebrow">PORTAFOLIO / 2026 · LIMA, PERÚ</span>
-        <h1>Gabriel<br /><span>Alejandro.</span></h1>
-        <p>Ingeniería de Sistemas · Supply Chain · Tecnología</p>
+        <span className="eyebrow">GABRIEL ALEJANDRO QUISPE VASQUEZ · 2026</span>
+        <h1>Ideas que<br /><span>se vuelven</span><br />sistemas.</h1>
+        <p>Ingeniería de Sistemas · Automatización · Desarrollo · Creatividad digital</p>
         <div className="hero-tags">
-          <span>PLANNER TMS</span><span>DATA & AUTOMATION</span><span>SYSTEMS ENGINEERING</span>
+          <span>AUTOMATION</span><span>WEB & 3D</span><span>DATA SYSTEMS</span><span>GAME DEV</span>
         </div>
-        <a href="#about" className="scroll-cue">EXPLORAR EL SISTEMA <span>↓</span></a>
+        <a href="#about" className="scroll-cue">EXPLORAR MI UNIVERSO <span>↓</span></a>
       </div>
-      <div className="hero-index"><span className="live-dot" /> OPERACIÓN DIGITAL / SISTEMA ACTIVO</div>
-      <div className="hero-hud hero-hud-left"><span>NETWORK STATUS</span><strong>ONLINE</strong><small>TRANSPORT · DATA · SYSTEMS</small></div>
-      <div className="hero-hud hero-hud-right"><span>CONTROL TOWER / 001</span><strong>LOGISTICS ECOSYSTEM</strong><small>INTEGRATED OPERATIONS</small></div>
+      <div className="hero-index"><span className="live-dot" /> PORTAFOLIO INTERACTIVO / LIMA, PERÚ</div>
+      <div className="hero-hud hero-hud-left"><span>CREATIVE ENGINEERING</span><strong>BUILD · TEST · EVOLVE</strong><small>CODE / DATA / EXPERIENCE</small></div>
+      <div className="hero-hud hero-hud-right"><span>PERSONAL ARCHIVE / 001</span><strong>EXPLORING POSSIBILITIES</strong><small>INDEPENDENT PROJECTS & SYSTEMS</small></div>
       <div className="hero-vignette" />
     </section>
   );
