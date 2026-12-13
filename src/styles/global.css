@@ -106,3 +106,21 @@ a { color: inherit; text-decoration: none; }
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+
+
+/* Hero visual direction: layered technology network, not a dark blob */
+.scene-canvas::after {
+  background:
+    linear-gradient(90deg, rgba(3,8,18,.97) 0%, rgba(3,8,18,.9) 29%, rgba(3,8,18,.28) 58%, rgba(3,8,18,.04) 100%),
+    linear-gradient(0deg, #050914 0%, transparent 22%, transparent 84%, rgba(3,8,18,.32) 100%);
+}
+.hero-vignette {
+  background:
+    radial-gradient(ellipse at 77% 46%, transparent 0%, rgba(3,7,16,.04) 50%, rgba(3,7,16,.28) 100%),
+    linear-gradient(180deg, transparent 75%, #050914 100%);
+}
+@media (max-width: 700px) {
+  .scene-canvas::after {
+    background: linear-gradient(90deg, rgba(3,8,18,.92), rgba(3,8,18,.5)), linear-gradient(0deg, #050914 0%, transparent 45%);
+  }
+}
