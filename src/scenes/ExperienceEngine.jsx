@@ -2,9 +2,6 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 
-const MASK_W = 64;
-const MASK_H = 36;
-const PROTECTED = "h1,h2,h3,h4,p,a,button,img,picture,svg,.project-art,.capability-signal,.profile-orbit,.hero-hud,.hero-index,.navigation,.project-tags,.art-index,.section-kicker,.eyebrow,.scroll-cue,.intro-layout,.intro-aside,.section-heading,.project-card-copy,.capabilities-heading,.capability-copy,.profile-content,.contact-bottom,.contact-top,.manifesto-word,.manifesto-kicker,.manifesto-bottom,.hero-content,.hero-tags,.text-link";
 
 const vertexShader = `
 varying vec2 vUv;
@@ -17,7 +14,6 @@ uniform float uTime;
 uniform float uProgress;
 uniform float uLight;
 uniform vec2 uPointer;
-uniform sampler2D uMask;
 varying vec2 vUv;
 float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453123);}
 float noise(vec2 p){
@@ -50,9 +46,7 @@ void main(){
   darkColor=mix(darkColor,violet,smoothstep(0.25,0.9,field)*0.55);
   vec3 lightColor=mix(vec3(0.035,0.075,0.12),vec3(0.13,0.075,0.22),smoothstep(0.2,0.85,field));
   vec3 color=mix(darkColor,lightColor,uLight);
-  float protectedArea=texture2D(uMask,uv).r;
   float alpha=filament*edge*pulse*0.22+cursor*0.035+pow(max(0.0,filament),3.0)*0.12;
-  alpha*=1.0-smoothstep(0.015,0.22,protectedArea);
   alpha*=mix(1.0,0.82,uLight);
   gl_FragColor=vec4(color,alpha);
 }
@@ -60,19 +54,12 @@ void main(){
 
 function FluidField(){
   const material=useRef();
-  const frame=useRef(0);
   const {size,pointer}=useThree();
   const [reduced,setReduced]=useState(false);
   const uniforms=useMemo(()=>{
-    const pixels=new Uint8Array(MASK_W*MASK_H*4);
-    for(let i=0;i<MASK_W*MASK_H;i++)pixels[i*4+3]=255;
-    const mask=new THREE.DataTexture(pixels,MASK_W,MASK_H,THREE.RGBAFormat);
-    mask.minFilter=THREE.LinearFilter;
-    mask.magFilter=THREE.LinearFilter;
-    mask.needsUpdate=true;
     return {
       uTime:{value:0},uProgress:{value:0},uLight:{value:0},
-      uPointer:{value:new THREE.Vector2(0.5,0.5)},uMask:{value:mask}
+      uPointer:{value:new THREE.Vector2(0.5,0.5)}
     };
   },[]);
   useEffect(()=>{
@@ -81,10 +68,8 @@ function FluidField(){
     update();query.addEventListener?.("change",update);
     return ()=>query.removeEventListener?.("change",update);
   },[]);
-  useEffect(()=>()=>uniforms.uMask.value.dispose(),[uniforms]);
   useFrame(({clock})=>{
     if(!material.current||reduced)return;
-    frame.current++;
     const raw=getComputedStyle(document.documentElement).getPropertyValue("--journey-progress");
     const progress=Number.parseFloat(raw);
     material.current.uniforms.uTime.value=clock.elapsedTime;
@@ -98,14 +83,6 @@ function FluidField(){
       }
       const light=!!active?.matches(".intro-band,.capabilities-section,.contact-section,.manifesto");
       material.current.uniforms.uLight.value=light?1:0;
-      const pixels=uniforms.uMask.value.image.data;
-      for(let y=0;y<MASK_H;y++)for(let x=0;x<MASK_W;x++){
-        const hit=document.elementFromPoint((x+0.5)*size.width/MASK_W,(y+0.5)*size.height/MASK_H);
-        const protectedArea=!!hit?.closest(PROTECTED);
-        const i=(y*MASK_W+x)*4,v=protectedArea?255:0;
-        pixels[i]=v;pixels[i+1]=v;pixels[i+2]=v;pixels[i+3]=255;
-      }
-      uniforms.uMask.value.needsUpdate=true;
     }
   });
   return <mesh>
