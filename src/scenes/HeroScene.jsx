@@ -282,15 +282,14 @@ function World() {
     <group ref={world}>
       <CircuitTerrain />
       <NeuralCore />
-      <BackgroundAtom position={[-9.2, 2.5, -5.5]} scale={1.05} color={C.blue} speed={0.72} seed={3} />
-      <BackgroundAtom position={[9.5, -2.4, -6.5]} scale={1.12} color={C.violet} speed={0.58} seed={7} />
-      <BackgroundAtom position={[-2.2, 4.5, -8]} scale={0.88} color={C.cyan} speed={0.9} seed={11} />
-      <BackgroundAtom position={[-11.2, 4.1, -7.5]} scale={0.92} color={C.violet} speed={0.64} seed={15} />
-      <BackgroundAtom position={[11.2, -4.0, -8]} scale={0.98} color={C.cyan} speed={0.76} seed={19} />
-      <BackgroundAtom position={[-10.4, -4.2, -4.8]} scale={0.82} color={C.gold} speed={0.82} seed={23} />
-      <BackgroundAtom position={[2.0, -4.8, -9]} scale={0.9} color={C.blue} speed={0.68} seed={29} />
-      <BackgroundAtom position={[8.4, 4.5, -9.5]} scale={0.84} color={C.violet} speed={0.92} seed={31} />
-      <BackgroundAtom position={[-5.8, 0.2, -10]} scale={0.76} color={C.cyan} speed={0.56} seed={37} />
+      <BackgroundAtom position={[-8.4, 4.8, -2.5]} scale={0.86} color={C.blue} speed={0.72} seed={3} />
+      <BackgroundAtom position={[9.2, 4.6, -3.2]} scale={0.94} color={C.violet} speed={0.58} seed={7} />
+      <BackgroundAtom position={[-8.8, -4.5, -2.8]} scale={0.9} color={C.cyan} speed={0.9} seed={11} />
+      <BackgroundAtom position={[9.5, -4.4, -3.5]} scale={0.96} color={C.violet} speed={0.64} seed={15} />
+      <BackgroundAtom position={[-10.2, 0.3, -5]} scale={0.82} color={C.gold} speed={0.82} seed={23} />
+      <BackgroundAtom position={[10.6, 0.6, -5.5]} scale={0.9} color={C.blue} speed={0.68} seed={29} />
+      <BackgroundAtom position={[-1.8, 5.1, -5.5]} scale={0.76} color={C.violet} speed={0.92} seed={31} />
+      <BackgroundAtom position={[1.2, -5.1, -5.8]} scale={0.8} color={C.cyan} speed={0.56} seed={37} />
       <FiberBundle seed={19} origin={[-4.5, 0.5, -7]} count={10} color={C.blue} />
       <FiberBundle seed={27} origin={[8, -0.6, -9]} count={9} color={C.violet} />
       {routes.map((points, i) => <CircuitTrace key={i} points={points} color={[C.cyan,C.blue,C.violet,C.gold,C.cyan][i]} radius={i === 3 ? 0.021 : 0.012} speed={0.55 + i * 0.12} offset={i * 1.4} pulse={0.65} />)}
