@@ -157,16 +157,27 @@ export function JourneyCore() {
           const initial = cellPoint(lastPoint, width, height);
           trail = [initial];
         } else {
+          if (blocked.has(lastPoint)) {
+            const previous = cellPoint(lastPoint, width, height);
+            let nearest = null;
+            let nearestDistance = Infinity;
+            for (let index = 0; index < COLS * ROWS; index++) {
+              if (blocked.has(index)) continue;
+              const candidate = cellPoint(index, width, height);
+              const distance = Math.hypot(candidate.x - previous.x, candidate.y - previous.y);
+              if (distance < nearestDistance) { nearestDistance = distance; nearest = index; }
+            }
+            if (nearest !== null) lastPoint = nearest;
+          }
           const target = getTarget(progress, blocked, lastPoint);
           const route = findPath(lastPoint, target, blocked);
-          if (route.length > 1) {
-            route.slice(1).forEach(index => trail.push(cellPoint(index, width, height)));
-            lastPoint = target;
-          }
+          trail = route.map(index => cellPoint(index, width, height));
+          if (route.length > 1) lastPoint = target;
         }
-        if (trail.length > 100) trail = trail.slice(-100);
+        if (svg) svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
         const points = trail.map(point => `${point.x.toFixed(1)},${point.y.toFixed(1)}`).join(" ");
         if (polyline) polyline.setAttribute("points", points);
+        if (glow) glow.setAttribute("points", points);
         const current = trail[trail.length - 1];
         if (current) {
           if (dot) { dot.setAttribute("cx", current.x); dot.setAttribute("cy", current.y); }
