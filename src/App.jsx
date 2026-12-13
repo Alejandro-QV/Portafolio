@@ -4,6 +4,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { HeroScene } from "./scenes/HeroScene.jsx";
 import { Navigation } from "./components/Navigation.jsx";
 import { ScrollProgress } from "./components/ScrollProgress.jsx";
+import { VisualPanel, ProjectVisual } from "./components/VisualSystems.jsx";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -518,6 +519,7 @@ export default function App() {
         </section>
 
         <section className="horizontal-panel intro-band" id="about">
+          <VisualPanel type="about" className="about-visual"/>
           <div className="intro-meta reveal"><span>01 / A LITTLE ABOUT ME</span><span>LIMA, PERÚ · 2026</span></div>
           <div className="intro-layout">
             <h2 className="reveal">No veo la tecnología como una herramienta. <em>La veo como un lenguaje.</em></h2>
@@ -532,6 +534,7 @@ export default function App() {
         </section>
 
         <section className="horizontal-panel manifesto">
+          <VisualPanel type="manifesto" className="manifesto-visual"/>
           <div className="manifesto-kicker"><span>02 / MY APPROACH</span><span>THINK · BUILD · REPEAT</span></div>
           <p className="manifesto-word">Curiosity<br/>into <span>creation.</span></p>
           <div className="manifesto-bottom"><span>IDEAS WITH PURPOSE.</span><span>BUILT THROUGH EXPERIMENTATION.</span></div>
@@ -549,7 +552,7 @@ export default function App() {
         </section>
 
         <section className="horizontal-panel capabilities-section" id="capabilities">
-          <div className="capabilities-heading reveal"><span className="section-kicker">04 / WHAT I DO</span><h2>Different tools.<br/><em>One mindset.</em></h2></div>
+          <div className="capabilities-heading reveal"><span className="section-kicker">04 / WHAT I DO</span><h2>Different tools.<br/><em>One mindset.</em></h2><VisualPanel type="capabilities" className="capabilities-visual"/></div>
           {capabilities.map((item,index)=><article className="capability-row" key={item.id}>
             <div className="capability-number">{item.id}</div>
             <div className="capability-copy"><span>{item.title}</span><h3>{item.headline}</h3><p>{item.copy}</p><small>{item.stack}</small></div>
@@ -560,6 +563,7 @@ export default function App() {
 
         <section className="horizontal-panel profile-section">
           <div className="profile-orbit" aria-hidden="true"><i/><i/><i/><b/></div>
+          <VisualPanel type="profile" className="profile-visual"/>
           <div className="profile-content reveal">
             <span className="section-kicker">05 / THE HUMAN BEHIND THE SCREEN</span>
             <h2>Engineering<br/>with a <em>creative</em><br/>mindset.</h2>
@@ -572,6 +576,7 @@ export default function App() {
         </section>
 
         <footer className="horizontal-panel contact-section" id="contact">
+          <VisualPanel type="contact" className="contact-visual"/>
           <div className="contact-top"><span>06 / OPEN FOR WHAT'S NEXT</span><span>LET'S MAKE SOMETHING MATTER.</span></div>
           <h2 className="reveal">Have an idea?<br/><em>Let's build it.</em></h2>
           <div className="contact-bottom">
