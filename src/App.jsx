@@ -113,7 +113,13 @@ function ProjectModal({ project, onClose }) {
     <section data-lenis-prevent className={`project-modal project-modal--${project.visual}`} role="dialog" aria-modal="true" aria-labelledby="project-modal-title">
       <button className="project-modal-close" type="button" onClick={onClose} aria-label="Cerrar detalles">×</button>
       <div className="project-modal-visual">
-        {project.visual === "eco" ? (
+        {project.module === "boulder" ? (
+          <iframe className="game-frame" title="Boulder Escape" src={`${import.meta.env.BASE_URL}boulder/index.html`} allow="fullscreen" loading="lazy" />
+        ) : project.module === "zombie" ? (
+          <iframe className="game-frame" title="Operación Extracción" src={`${import.meta.env.BASE_URL}zombie/index.html`} allow="fullscreen" loading="lazy" />
+        ) : project.module === "maze" ? (
+          <iframe className="game-frame" title="Maze Solver — Backtracking" src={`${import.meta.env.BASE_URL}maze/index.html`} loading="lazy" />
+        ) : project.visual === "eco" ? (
           <iframe
             className="ecoruta-frame"
             title="EcoRuta 3D — Rescate del Parque"
@@ -135,12 +141,6 @@ function ProjectModal({ project, onClose }) {
             src={`${import.meta.env.BASE_URL}basav/index.html`}
             loading="lazy"
           />
-        ) : project.module === "boulder" ? (
-          <iframe className="game-frame" title="Boulder Escape" src={`${import.meta.env.BASE_URL}boulder/index.html`} allow="fullscreen" loading="lazy" />
-        ) : project.module === "zombie" ? (
-          <iframe className="game-frame" title="Operación Extracción" src={`${import.meta.env.BASE_URL}zombie/index.html`} allow="fullscreen" loading="lazy" />
-        ) : project.module === "maze" ? (
-          <iframe className="game-frame" title="Maze Solver — Backtracking" src={`${import.meta.env.BASE_URL}maze/index.html`} loading="lazy" />
         ) : (
           <div className={`project-art project-art--${project.visual}`} aria-hidden="true"><div className="art-grid"/><ProjectVisual type={project.visual}/></div>
         )}
