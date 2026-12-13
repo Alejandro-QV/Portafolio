@@ -71,29 +71,38 @@ export default function App() {
           }
         });
 
-        gsap.utils.toArray(".horizontal-panel .reveal").forEach((element, revealIndex) => {
+        const motionTargets = ".horizontal-panel :is(h1,h2,h3,h4,p,a,button,span,small,strong,em,img,picture,video,svg,.project-art,.capability-signal,.profile-orbit,.hero-hud,.hero-index,.intro-meta,.project-card-top,.project-tags,.art-index,.manifesto-kicker,.manifesto-bottom,.contact-top,.contact-bottom,.panel-index)";
+        const targets = gsap.utils.toArray(motionTargets).filter((element) => {
+          if (element.closest(".navigation")) return false;
+          const parent = element.parentElement?.closest(motionTargets);
+          return !parent;
+        });
+
+        targets.forEach((element, index) => {
           const bounds = element.getBoundingClientRect();
           const centerY = bounds.top + bounds.height / 2;
-          const fromAbove = centerY < window.innerHeight * 0.48 || (Math.abs(centerY - window.innerHeight * 0.48) < 90 && revealIndex % 2 === 0);
-          const entryOffset = fromAbove ? -76 : 76;
+          const fromAbove = centerY < window.innerHeight * .5 || (Math.abs(centerY - window.innerHeight * .5) < 100 && index % 2 === 0);
+          const isVisual = element.matches("img,picture,video,svg,.project-art,.capability-signal,.profile-orbit");
+          const offset = fromAbove ? -88 : 88;
 
           gsap.fromTo(element, {
-            yPercent: entryOffset,
+            y: offset,
             opacity: 0,
-            filter: "blur(9px)",
-            scale: 0.985
+            filter: isVisual ? "blur(12px) saturate(.65)" : "blur(8px)",
+            scale: isVisual ? .94 : .985,
+            transformOrigin: "center center"
           }, {
-            yPercent: 0,
+            y: 0,
             opacity: 1,
-            filter: "blur(0px)",
+            filter: "blur(0px) saturate(1)",
             scale: 1,
-            duration: 1.05,
+            duration: isVisual ? 1.2 : 1.0,
             ease: "power4.out",
             clearProps: "transform",
             scrollTrigger: {
-              trigger: element.closest(".horizontal-panel"),
+              trigger: element,
               containerAnimation: horizontalTween,
-              start: "left 82%",
+              start: "left 88%",
               once: true,
               invalidateOnRefresh: true
             }
@@ -335,6 +344,49 @@ export default function App() {
       const timer = window.setTimeout(refresh, 250);
       return () => {
         document.removeEventListener("click", navigate);
+        window.removeEventListener("load", refresh);
+        window.clearTimeout(timer);
+        context?.revert();
+        document.documentElement.classList.remove("app-ready");
+      };
+    } else if (!reduce && !desktop) {
+      context = gsap.context(() => {
+        const motionTargets = ".horizontal-panel :is(h1,h2,h3,h4,p,a,button,span,small,strong,em,img,picture,video,svg,.project-art,.capability-signal,.profile-orbit,.hero-hud,.hero-index,.intro-meta,.project-card-top,.project-tags,.art-index,.manifesto-kicker,.manifesto-bottom,.contact-top,.contact-bottom,.panel-index)";
+        const targets = gsap.utils.toArray(motionTargets).filter((element) => {
+          if (element.closest(".navigation")) return false;
+          return !element.parentElement?.closest(motionTargets);
+        });
+
+        targets.forEach((element, index) => {
+          const bounds = element.getBoundingClientRect();
+          const fromAbove = bounds.top + bounds.height / 2 < window.innerHeight * .5 || index % 2 === 0;
+          const isVisual = element.matches("img,picture,video,svg,.project-art,.capability-signal,.profile-orbit");
+
+          gsap.fromTo(element, {
+            y: fromAbove ? -64 : 64,
+            opacity: 0,
+            filter: isVisual ? "blur(10px) saturate(.7)" : "blur(7px)",
+            scale: isVisual ? .95 : .99
+          }, {
+            y: 0,
+            opacity: 1,
+            filter: "blur(0px) saturate(1)",
+            scale: 1,
+            duration: isVisual ? 1.05 : .9,
+            ease: "power3.out",
+            clearProps: "transform",
+            scrollTrigger: {
+              trigger: element,
+              start: "top 91%",
+              once: true
+            }
+          });
+        });
+      });
+      const refresh = () => ScrollTrigger.refresh();
+      window.addEventListener("load", refresh);
+      const timer = window.setTimeout(refresh, 250);
+      return () => {
         window.removeEventListener("load", refresh);
         window.clearTimeout(timer);
         context?.revert();
