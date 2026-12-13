@@ -127,18 +127,7 @@ export default function App() {
               rotation: ((i * 13) % 2 ? 1 : -1) * (25 + (i * 11) % 100)
             }));
 
-            const shardMotion = gsap.timeline({
-              scrollTrigger: {
-                trigger: panel,
-                containerAnimation: horizontalTween,
-                start: "left 100%",
-                end: "right 0%",
-                scrub: .8,
-                invalidateOnRefresh: true
-              }
-            });
-
-            shardMotion.fromTo(shards, {
+            gsap.fromTo(shards, {
               x: (i) => scatter[i].x,
               y: (i) => scatter[i].y,
               rotation: (i) => scatter[i].rotation,
@@ -148,10 +137,17 @@ export default function App() {
               x: 0, y: 0, rotation: 0, scale: 1, opacity: 0,
               stagger: { each: .002, from: "random" },
               ease: "power2.out",
-              duration: .42
-            }, 0);
+              duration: .9,
+              scrollTrigger: {
+                trigger: panel,
+                containerAnimation: horizontalTween,
+                start: "left 96%",
+                toggleActions: "play none none reverse",
+                invalidateOnRefresh: true
+              }
+            });
 
-            shardMotion.fromTo(shards, {
+            gsap.fromTo(shards, {
               x: 0, y: 0, rotation: 0, scale: 1, opacity: 0
             }, {
               x: (i) => scatter[i].x * .82,
@@ -161,8 +157,15 @@ export default function App() {
               opacity: .95,
               stagger: { each: .0015, from: "center" },
               ease: "power2.in",
-              duration: .38
-            }, .62);
+              duration: .8,
+              scrollTrigger: {
+                trigger: panel,
+                containerAnimation: horizontalTween,
+                start: "right 62%",
+                toggleActions: "play none none reverse",
+                invalidateOnRefresh: true
+              }
+            });
           }
 
           if (effect === "glitch") {
@@ -188,12 +191,12 @@ export default function App() {
               x: 0, opacity: 0,
               stagger: .035,
               ease: "power2.out",
+              duration: .75,
               scrollTrigger: {
                 trigger: panel,
                 containerAnimation: horizontalTween,
-                start: "left 100%",
-                end: "left 43%",
-                scrub: 1
+                start: "left 96%",
+                toggleActions: "play none none reverse"
               }
             });
             gsap.fromTo(panel, {
@@ -204,30 +207,19 @@ export default function App() {
               filter: "brightness(1) saturate(1)",
               skewX: 0,
               x: 0,
-              ease: "none",
+              ease: "power2.out",
+              duration: .8,
               scrollTrigger: {
                 trigger: panel,
                 containerAnimation: horizontalTween,
-                start: "left 100%",
-                end: "left 48%",
-                scrub: 1
+                start: "left 96%",
+                toggleActions: "play none none reverse"
               }
             });
           }
 
           if (effect === "portal") {
-            const portalMotion = gsap.timeline({
-              scrollTrigger: {
-                trigger: panel,
-                containerAnimation: horizontalTween,
-                start: "left 100%",
-                end: "right 0%",
-                scrub: .85,
-                invalidateOnRefresh: true
-              }
-            });
-
-            portalMotion.fromTo(panel, {
+            gsap.fromTo(panel, {
               clipPath: "circle(0% at 52% 50%)",
               filter: "blur(14px) brightness(.55)",
               scale: .94
@@ -236,16 +228,30 @@ export default function App() {
               filter: "blur(0px) brightness(1)",
               scale: 1,
               ease: "power2.out",
-              duration: .42
-            }, 0);
+              duration: 1,
+              scrollTrigger: {
+                trigger: panel,
+                containerAnimation: horizontalTween,
+                start: "left 96%",
+                toggleActions: "play none none reverse",
+                invalidateOnRefresh: true
+              }
+            });
 
-            portalMotion.to(panel, {
+            gsap.to(panel, {
               clipPath: "circle(0% at 48% 50%)",
               filter: "blur(12px) brightness(.48)",
               scale: .94,
               ease: "power2.in",
-              duration: .38
-            }, .62);
+              duration: .85,
+              scrollTrigger: {
+                trigger: panel,
+                containerAnimation: horizontalTween,
+                start: "right 62%",
+                toggleActions: "play none none reverse",
+                invalidateOnRefresh: true
+              }
+            });
           }
 
           if (index < panels.length - 1 && effect === "shatter") {
@@ -261,13 +267,13 @@ export default function App() {
               scale: .94,
               z: -130,
               filter: "brightness(.68) blur(2px)",
-              ease: "none",
+              ease: "power2.inOut",
+              duration: .8,
               scrollTrigger: {
                 trigger: panel,
                 containerAnimation: horizontalTween,
                 start: "right 65%",
-                end: "right 0%",
-                scrub: 1
+                toggleActions: "play none none reverse"
               }
             });
           }
@@ -280,13 +286,12 @@ export default function App() {
           edge.setAttribute("aria-hidden", "true");
           panel.appendChild(edge);
           gsap.fromTo(edge, { opacity: 0, scaleX: .1 }, {
-            opacity: .72, scaleX: 1, ease: "none",
+            opacity: .72, scaleX: 1, duration: .65, ease: "power2.out",
             scrollTrigger: {
               trigger: panel,
               containerAnimation: horizontalTween,
               start: "left 92%",
-              end: "left 48%",
-              scrub: 1
+              toggleActions: "play none none reverse"
             }
           });
         });
