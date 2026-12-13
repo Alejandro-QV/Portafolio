@@ -103,7 +103,7 @@ export default function App() {
               trigger: element,
               containerAnimation: horizontalTween,
               start: "left 88%",
-              once: true,
+              toggleActions: "play reverse play reverse",
               invalidateOnRefresh: true
             }
           });
@@ -378,7 +378,7 @@ export default function App() {
             scrollTrigger: {
               trigger: element,
               start: "top 91%",
-              once: true
+              toggleActions: "play reverse play reverse"
             }
           });
         });
