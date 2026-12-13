@@ -10,6 +10,10 @@ export function JourneyCore() {
     let frame;
     const update = () => {
       const path = pathRef.current;
+      if (window.matchMedia("(max-width: 800px)").matches) {
+        const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+        document.documentElement.style.setProperty("--journey-progress", maxScroll > 0 ? (window.scrollY / maxScroll).toFixed(4) : "0");
+      }
       if (path) {
         const progress = Math.max(0, Math.min(1, Number(getComputedStyle(document.documentElement).getPropertyValue("--journey-progress")) || 0));
         const length = path.getTotalLength();
