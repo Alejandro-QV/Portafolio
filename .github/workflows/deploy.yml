@@ -66,13 +66,15 @@ jobs:
         working-directory: vendor/zombie
         run: |
           npm install
+          mkdir -p public/assets
+          cp -R assets/. public/assets/
           python3 - <<'PY'
           from pathlib import Path
-          path = Path('js/config.js')
-          content = path.read_text(encoding='utf-8')
-          content = content.replace("'/assets/", "import.meta.env.BASE_URL + 'assets/")
-          content = content.replace('"/assets/', 'import.meta.env.BASE_URL + "assets/')
-          path.write_text(content, encoding='utf-8')
+          for path in Path('js').rglob('*.js'):
+              content = path.read_text(encoding='utf-8')
+              content = content.replace("'/assets/", "import.meta.env.BASE_URL + 'assets/")
+              content = content.replace('"/assets/', 'import.meta.env.BASE_URL + "assets/')
+              path.write_text(content, encoding='utf-8')
           PY
           npx vite build --base=/Portafolio/zombie/
       - name: Add Operación Extracción to portfolio build

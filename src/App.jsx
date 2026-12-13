@@ -116,7 +116,7 @@ function ProjectModal({ project, onClose }) {
         {project.module === "boulder" ? (
           <iframe className="game-frame" title="Boulder Escape" src={`${import.meta.env.BASE_URL}boulder/index.html`} allow="fullscreen" loading="lazy" />
         ) : project.module === "zombie" ? (
-          <iframe className="game-frame" title="Operación Extracción" src={`${import.meta.env.BASE_URL}zombie/index.html`} allow="fullscreen" loading="lazy" />
+          <iframe className="game-frame" title="Operación Extracción" src={`${import.meta.env.BASE_URL}zombie/index.html`} allow="fullscreen; pointer-lock" loading="lazy" />
         ) : project.module === "maze" ? (
           <iframe className="game-frame" title="Maze Solver — Backtracking" src={`${import.meta.env.BASE_URL}maze/index.html`} loading="lazy" />
         ) : project.visual === "eco" ? (
