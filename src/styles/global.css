@@ -81,12 +81,37 @@ a{color:inherit;text-decoration:none}
 .capability-copy h3{max-width:690px;margin:14px 0;font:600 clamp(2.1rem,4.7vw,4.6rem)/.96 "Space Grotesk";letter-spacing:-.075em}
 .capability-copy p{max-width:590px;color:#62685e;font-size:.88rem;line-height:1.8}
 .capability-copy small{display:block;margin-top:22px;color:#6d795d;font:.52rem "DM Mono";letter-spacing:.13em}
-.capability-signal{position:relative;height:160px;display:flex;align-items:center;justify-content:center;overflow:hidden}
-.capability-signal i{position:absolute;width:100px;height:100px;border:1px solid rgba(77,103,56,.45);border-radius:44% 56% 63% 37%;transform:rotate(25deg);animation:morph 8s ease-in-out infinite alternate}
-.capability-signal i:nth-child(2){width:135px;height:85px;transform:rotate(-35deg);animation-delay:-2s}.capability-signal i:nth-child(3){width:70px;height:145px;transform:rotate(55deg);animation-delay:-4s}.capability-signal i:nth-child(4){width:155px;height:50px;transform:rotate(12deg);animation-delay:-6s}
-.capability-signal b{width:9px;height:9px;border-radius:50%;background:#829b65;box-shadow:0 0 25px #829b65}
-.signal-2 i{border-color:rgba(89,111,145,.55);border-radius:30% 70% 45% 55%}.signal-2 b{background:#758bb7;box-shadow:0 0 25px #758bb7}
-.signal-3 i{border-color:rgba(146,112,160,.55);border-radius:65% 35% 42% 58%}.signal-3 b{background:#a27db0;box-shadow:0 0 25px #a27db0}
+.capability-graphic{position:relative;width:100%;height:170px;min-width:0;display:flex;align-items:center;justify-content:center;overflow:hidden;isolation:isolate}
+.capability-graphic svg{display:block;width:100%;height:100%;max-width:340px;overflow:hidden}
+.capability-graphic text{font-family:"DM Mono",monospace;font-size:9px;letter-spacing:1px;fill:#56634e}
+.capability-graphic .graphic-caption{font-size:7px;letter-spacing:1.5px;fill:#7c886d}
+.capability-graphic-1 .flow-line{fill:none;stroke:rgba(91,122,65,.45);stroke-width:1.5}
+.capability-graphic-1 .flow-line-dash{stroke:#769b50;stroke-dasharray:4 7;animation:workflowDash 4s linear infinite}
+.capability-graphic-1 .flow-node rect{fill:#f0f2e8;stroke:#8b9d72;stroke-width:1}
+.capability-graphic-1 .flow-node circle{fill:#9ab86b}
+.capability-graphic-1 .flow-node text{font-size:10px;font-weight:600;fill:#43533b;letter-spacing:.5px}
+.capability-graphic-1 .flow-node .node-index{font-size:7px;font-weight:400;fill:#87917b}
+.capability-graphic-1 .flow-pulse{fill:#c1df79;filter:drop-shadow(0 0 4px rgba(121,160,76,.8));animation:workflowPulse 4s linear infinite}
+.capability-graphic-2 .design-window{fill:#edf0e8;stroke:#8292a5;stroke-width:1.2}
+.capability-graphic-2 .design-line{stroke:#9ba9b7;stroke-width:1}
+.capability-graphic-2 circle{fill:#8b9bb2}
+.capability-graphic-2 .design-block{fill:#d8e1e7;stroke:#8292a5;stroke-width:1}
+.capability-graphic-2 .design-shape{fill:#9baed1;stroke:#627ba5;stroke-width:1.2}
+.capability-graphic-2 .design-chip{fill:#e5eaf1;stroke:#8499b7}
+.capability-graphic-2 .design-cube{fill:none;stroke:#687fa8;stroke-width:1.5;stroke-linejoin:round}
+.capability-graphic-2 .design-connector{stroke:#8a9db8;stroke-dasharray:3 3}
+.capability-graphic-3 .chart-gridline{fill:none;stroke:rgba(113,102,143,.24);stroke-width:1;stroke-dasharray:2 4}
+.capability-graphic-3 .chart-axis{fill:none;stroke:#8a829e;stroke-width:1}
+.capability-graphic-3 .chart-bar{fill:#b6a4ca;opacity:.8;transform-box:fill-box;transform-origin:bottom;animation:dataRise 1.1s cubic-bezier(.2,.7,.2,1) both}
+.capability-graphic-3 .chart-bar:nth-of-type(2){animation-delay:.12s}.capability-graphic-3 .chart-bar:nth-of-type(3){animation-delay:.24s}.capability-graphic-3 .chart-bar:nth-of-type(4){animation-delay:.36s}
+.capability-graphic-3 .chart-trend{fill:none;stroke:#806b9e;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:260;stroke-dashoffset:260;animation:trendDraw 2s .3s ease forwards}
+.capability-graphic-3 .chart-point{fill:#806b9e;stroke:#f3eef6;stroke-width:2}
+@keyframes workflowDash{to{stroke-dashoffset:-44}}
+@keyframes workflowPulse{0%{transform:translateX(0)}100%{transform:translateX(256px)}}
+@keyframes dataRise{from{transform:scaleY(.08);opacity:.2}to{transform:scaleY(1);opacity:.8}}
+@keyframes trendDraw{to{stroke-dashoffset:0}}
+@media(max-width:800px){.capability-graphic{height:130px;max-width:100%}.capability-graphic svg{max-width:300px}}
+@media(prefers-reduced-motion:reduce){.capability-graphic *{animation:none!important;stroke-dashoffset:0!important}}
 .profile-section{position:relative;min-height:95vh;padding:16vh 12vw;display:flex;align-items:center;overflow:hidden;background:#10141c}
 .profile-content{position:relative;z-index:2}.profile-content h2{margin:28px 0;font:600 clamp(4rem,9vw,9rem)/.83 "Space Grotesk";letter-spacing:-.1em}
 .profile-content h2 em{color:#b8df72}.profile-content>p{color:#b3bbc1;font-size:.9rem;line-height:1.7}
