@@ -83,3 +83,14 @@ Objetivo: más calidad visual sin perder lo ganado en rendimiento. El build comp
 - **Titular**: entra palabra por palabra; "Let's build it." tenía poco contraste sobre el verde y ahora lleva sombra suave.
 - **Texto**: línea de invitación bajo el titular (editable en `App.jsx`, clase `contact-lead`).
 - **Enlaces**: la flecha de "Explore my GitHub" se desplaza y el texto se abre al pasar el cursor.
+
+# Capa estilo Lusion (v3) — `src/animations/lusion.js`
+- **Scroll con inercia** (Lenis) sincronizado con ScrollTrigger; los enlaces del menú viajan con animación suave. Solo escritorio.
+- **Cursor propio**: punto + anillo que crece sobre enlaces y muestra "VER" sobre los proyectos; cambia de color en paneles claros.
+- **Botones magnéticos** (menú, logo, enlaces de About y Contact).
+- **Palabras gigantes de fondo** (ABOUT / SELECTED WORK / CRAFT / HELLO) con parallax a otra velocidad que el panel.
+- **Titulares con máscara por línea** en "Ideas en movimiento" y "Different tools".
+- **Cortina** que se abre en cada tarjeta de proyecto + zoom-out de la ilustración.
+- **Inclinación según la velocidad del scroll** (tarjetas, textos, filas, palabras gigantes).
+- **Menú**: el texto rueda hacia arriba al pasar el cursor.
+- Se apaga con `prefers-reduced-motion` y en móvil. Nueva dependencia: `lenis` (ejecuta `npm install`).

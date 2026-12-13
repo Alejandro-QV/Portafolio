@@ -1,0 +1,146 @@
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { SplitText } from "gsap/SplitText";
+import Lenis from "lenis";
+
+/**
+ * Capa de animación "estilo Lusion": scroll con inercia (Lenis), cursor propio,
+ * botones magnéticos, palabras gigantes con parallax, titulares con máscara,
+ * cortina en las tarjetas de proyecto e inclinación según la velocidad del scroll.
+ * Todo se apaga con prefers-reduced-motion y en móvil (App.jsx solo la llama en escritorio).
+ */
+
+export function createSmoothScroll() {
+  const lenis = new Lenis({
+    duration: 1.25,
+    easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+    smoothWheel: true,
+    wheelMultiplier: 0.9
+  });
+  lenis.stop(); // se activa cuando termina el loader
+  lenis.on("scroll", ScrollTrigger.update);
+  const tick = (time) => lenis.raf(time * 1000);
+  gsap.ticker.add(tick);
+  gsap.ticker.lagSmoothing(0);
+  window.__lenis = lenis;
+  return () => {
+    gsap.ticker.remove(tick);
+    gsap.ticker.lagSmoothing(500, 33);
+    lenis.destroy();
+    delete window.__lenis;
+  };
+}
+
+export function initLusion(horizontalTween) {
+  const cleanups = [];
+  const link = { trigger: null, containerAnimation: horizontalTween };
+
+  // 1. Palabras gigantes de fondo: se deslizan a otra velocidad que el panel (profundidad).
+  gsap.utils.toArray(".ghost-word").forEach((word) => {
+    const panel = word.closest(".horizontal-panel");
+    gsap.fromTo(word, { xPercent: Number(word.dataset.from ?? 14) }, {
+      xPercent: Number(word.dataset.to ?? -26), ease: "none",
+      scrollTrigger: { ...link, trigger: panel, start: "left right", end: "right left", scrub: true }
+    });
+  });
+
+  // 2. Titulares con máscara: cada línea sube desde debajo de una "ranura".
+  gsap.utils.toArray(".mask-title").forEach((title) => {
+    let split;
+    try { split = new SplitText(title, { type: "lines", linesClass: "lx-line" }); } catch { return; }
+    split.lines.forEach((line) => {
+      const mask = document.createElement("span");
+      mask.className = "lx-mask";
+      line.parentNode.insertBefore(mask, line);
+      mask.appendChild(line);
+    });
+    gsap.from(split.lines, {
+      yPercent: 120, rotation: 4, transformOrigin: "0% 100%", duration: 1.5, ease: "expo.out", stagger: 0.14,
+      scrollTrigger: { ...link, trigger: title, start: "left 88%", toggleActions: "play none none reverse" }
+    });
+  });
+
+  // 3. Tarjetas de proyecto: cortina que se abre + zoom-out de la ilustración.
+  gsap.utils.toArray(".project-art-trigger").forEach((art) => {
+    const trigger = { ...link, trigger: art, start: "left 92%", toggleActions: "play none none reverse" };
+    gsap.fromTo(art, { clipPath: "inset(0% 0% 100% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 1.5, ease: "expo.inOut", clearProps: "clipPath", scrollTrigger: trigger });
+    const svg = art.querySelector(".project-visual-svg");
+    if (svg) gsap.fromTo(svg, { scale: 1.45 }, { scale: 1, duration: 2, ease: "expo.out", scrollTrigger: trigger });
+  });
+
+  // 4. El contenido se inclina según la velocidad del scroll (inercia visible).
+  const lenis = window.__lenis;
+  if (lenis) {
+    const els = gsap.utils.toArray(".project-grid,.intro-layout,.capability-row,.ghost-word");
+    const setters = els.map((el) => gsap.quickSetter(el, "skewX", "deg"));
+    let current = 0;
+    const tick = () => {
+      const target = gsap.utils.clamp(-7, 7, -lenis.velocity * 0.22);
+      const next = current + (target - current) * 0.12;
+      const value = Math.abs(next) < 0.01 ? 0 : next;
+      if (value === current) return;
+      current = value;
+      setters.forEach((set) => set(current));
+    };
+    gsap.ticker.add(tick);
+    cleanups.push(() => { gsap.ticker.remove(tick); els.forEach((el) => gsap.set(el, { skewX: 0 })); });
+  }
+
+  // 5. Botones magnéticos.
+  [[".navigation-links a", 0.35], [".brand", 0.4], [".contact-main-link", 0.22], [".text-link", 0.3]].forEach(([selector, strength]) => {
+    gsap.utils.toArray(selector).forEach((el) => {
+      const qx = gsap.quickTo(el, "x", { duration: 0.7, ease: "elastic.out(1,.45)" });
+      const qy = gsap.quickTo(el, "y", { duration: 0.7, ease: "elastic.out(1,.45)" });
+      const move = (e) => {
+        const r = el.getBoundingClientRect();
+        qx((e.clientX - (r.left + r.width / 2)) * strength);
+        qy((e.clientY - (r.top + r.height / 2)) * strength);
+      };
+      const leave = () => { qx(0); qy(0); };
+      el.addEventListener("mousemove", move);
+      el.addEventListener("mouseleave", leave);
+      cleanups.push(() => { el.removeEventListener("mousemove", move); el.removeEventListener("mouseleave", leave); gsap.set(el, { x: 0, y: 0 }); });
+    });
+  });
+
+  // 6. Cursor propio: punto + anillo que crece sobre enlaces y muestra "VER" sobre los proyectos.
+  if (window.matchMedia("(pointer:fine)").matches) {
+    const root = document.createElement("div");
+    root.className = "lx-cursor";
+    root.setAttribute("aria-hidden", "true");
+    root.innerHTML = '<i class="lx-ring"><b class="lx-label">VER</b></i><i class="lx-dot"></i>';
+    document.body.appendChild(root);
+    document.documentElement.classList.add("lx-cursor-on");
+    const ring = root.querySelector(".lx-ring"), dot = root.querySelector(".lx-dot");
+    gsap.set([ring, dot], { xPercent: -50, yPercent: -50 });
+    const rx = gsap.quickTo(ring, "x", { duration: 0.55, ease: "power3" }), ry = gsap.quickTo(ring, "y", { duration: 0.55, ease: "power3" });
+    const dx = gsap.quickTo(dot, "x", { duration: 0.12, ease: "power3" }), dy = gsap.quickTo(dot, "y", { duration: 0.12, ease: "power3" });
+    let shown = false, last = null;
+    const move = (e) => {
+      if (!shown) { shown = true; gsap.set([ring, dot], { x: e.clientX, y: e.clientY }); root.classList.add("is-visible"); }
+      rx(e.clientX); ry(e.clientY); dx(e.clientX); dy(e.clientY);
+      if (e.target === last) return;
+      last = e.target;
+      const t = e.target instanceof Element ? e.target : null;
+      root.classList.toggle("is-art", !!t?.closest(".project-art-trigger"));
+      root.classList.toggle("is-link", !!t?.closest("a,button"));
+      root.classList.toggle("on-light", !!t?.closest(".intro-band,.capabilities-section,.contact-section"));
+    };
+    const down = () => root.classList.add("is-down"), up = () => root.classList.remove("is-down");
+    const out = (e) => { if (!e.relatedTarget) { shown = false; root.classList.remove("is-visible"); } };
+    window.addEventListener("pointermove", move, { passive: true });
+    window.addEventListener("pointerdown", down);
+    window.addEventListener("pointerup", up);
+    document.documentElement.addEventListener("mouseout", out);
+    cleanups.push(() => {
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerdown", down);
+      window.removeEventListener("pointerup", up);
+      document.documentElement.removeEventListener("mouseout", out);
+      document.documentElement.classList.remove("lx-cursor-on");
+      root.remove();
+    });
+  }
+
+  return () => cleanups.forEach((fn) => fn());
+}

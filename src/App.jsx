@@ -7,6 +7,7 @@ import { Navigation } from "./components/Navigation.jsx";
 import { ScrollProgress } from "./components/ScrollProgress.jsx";
 import { VisualPanel, ProjectVisual } from "./components/VisualSystems.jsx";
 import { CapabilityGraphic } from "./components/CapabilityGraphics.jsx";
+import { createSmoothScroll, initLusion } from "./animations/lusion.js";
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
 
@@ -74,17 +75,19 @@ function ProjectModal({ project, onClose }) {
     if (!project) return;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+    window.__lenis?.stop();
     const closeOnEscape = (event) => { if (event.key === "Escape") onClose(); };
     window.addEventListener("keydown", closeOnEscape);
     return () => {
       document.body.style.overflow = previousOverflow;
+      window.__lenis?.start();
       window.removeEventListener("keydown", closeOnEscape);
     };
   }, [project, onClose]);
 
   if (!project) return null;
   return <div className="project-modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
-    <section className={`project-modal project-modal--${project.visual}`} role="dialog" aria-modal="true" aria-labelledby="project-modal-title">
+    <section data-lenis-prevent className={`project-modal project-modal--${project.visual}`} role="dialog" aria-modal="true" aria-labelledby="project-modal-title">
       <button className="project-modal-close" type="button" onClick={onClose} aria-label="Cerrar detalles">×</button>
       <div className="project-modal-visual">
         <div className={`project-art project-art--${project.visual}`} aria-hidden="true"><div className="art-grid"/><ProjectVisual type={project.visual}/></div>
@@ -147,6 +150,7 @@ export default function App() {
   useEffect(() => {
     if (!loadingDone) return;
     document.body.style.overflow = "";
+    window.__lenis?.start();
     const shell = document.querySelector(".site-shell");
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const contentItems = gsap.utils.toArray(".hero-content > *");
@@ -222,8 +226,10 @@ export default function App() {
     const viewport = document.querySelector(".horizontal-viewport");
     const track = document.querySelector(".horizontal-track");
     let context;
+    let stopSmooth, stopLusion;
 
     if (!reduce && desktop && viewport && track) {
+      stopSmooth = createSmoothScroll();
       context = gsap.context(() => {
         const horizontalTween = gsap.to(track, {
           x: () => -(track.scrollWidth - window.innerWidth),
@@ -231,7 +237,7 @@ export default function App() {
           scrollTrigger: {
             trigger: viewport,
             pin: true,
-            scrub: 1,
+            scrub: .6,
             onUpdate: (self) => {
               document.documentElement.style.setProperty("--journey-progress", self.progress.toFixed(4));
               // La barra de navegación cambia a tinta oscura cuando está sobre un panel claro (antes se perdía en blanco sobre blanco).
@@ -270,9 +276,11 @@ export default function App() {
           }
         } catch { /* sin SplitText el titular simplemente se revela completo */ }
 
+        stopLusion = initLusion(horizontalTween);
+
         const motionTargets = MOTION_TARGETS;
         const targets = gsap.utils.toArray(motionTargets).filter((element) => {
-          if (element.closest(".navigation")) return false;
+          if (element.closest(".navigation") || element.matches(".mask-title")) return false;
           const parent = element.parentElement?.closest(motionTargets);
           return !parent;
         });
@@ -532,7 +540,11 @@ export default function App() {
         const maxX = Math.max(1, track.scrollWidth - window.innerWidth);
         const progress = Math.min(1, Math.max(0, panel.offsetLeft / maxX));
         const trigger = ScrollTrigger.getAll().find(item => item.trigger === viewport);
-        if (trigger) window.scrollTo({ top: trigger.start + progress * (trigger.end - trigger.start), behavior: "smooth" });
+        if (trigger) {
+          const top = trigger.start + progress * (trigger.end - trigger.start);
+          if (window.__lenis) window.__lenis.scrollTo(top, { duration: 2, easing: (t) => 1 - Math.pow(1 - t, 4) });
+          else window.scrollTo({ top, behavior: "smooth" });
+        }
       };
       document.addEventListener("click", navigate);
       const refresh = () => ScrollTrigger.refresh();
@@ -542,7 +554,9 @@ export default function App() {
         document.removeEventListener("click", navigate);
         window.removeEventListener("load", refresh);
         window.clearTimeout(timer);
+        stopLusion?.();
         context?.revert();
+        stopSmooth?.();
         document.querySelector(".navigation")?.classList.remove("on-light");
         document.documentElement.classList.remove("app-ready");
       };
@@ -625,6 +639,7 @@ export default function App() {
         </section>
 
         <section className="horizontal-panel intro-band" id="about">
+          <div className="ghost-word on-light" aria-hidden="true" data-from="30" data-to="-30">ABOUT</div>
           <VisualPanel type="about" className="about-visual"/>
           <div className="intro-meta reveal"><span>01 / A LITTLE ABOUT ME</span><span>LIMA, PERÚ · 2026</span></div>
           <div className="intro-layout">
@@ -641,8 +656,9 @@ export default function App() {
         </section>
 
         <section className="horizontal-panel work-section" id="work">
+          <div className="ghost-word on-dark" aria-hidden="true" data-from="4" data-to="-40">SELECTED WORK</div>
           <div className="section-heading reveal">
-            <div><span className="section-kicker">02 / SELECTED WORK</span><h2>Ideas en<br/><em>movimiento.</em></h2></div>
+            <div><span className="section-kicker">02 / SELECTED WORK</span><h2 className="mask-title">Ideas en<br/><em>movimiento.</em></h2></div>
             <p>Una selección de proyectos donde la ingeniería, el diseño y la curiosidad se convierten en algo tangible.</p>
           </div>
           <div className="project-grid">{projects.map(project=><ProjectCard key={project.number} project={project} onOpen={setActiveProject}/>)}</div>
@@ -651,7 +667,8 @@ export default function App() {
         </section>
 
         <section className="horizontal-panel capabilities-section" id="capabilities">
-          <div className="capabilities-heading reveal"><span className="section-kicker">03 / WHAT I DO</span><h2>Different tools.<br/><em>One mindset.</em></h2><VisualPanel type="capabilities" className="capabilities-visual"/></div>
+          <div className="ghost-word on-light" aria-hidden="true" data-from="30" data-to="-30">CRAFT</div>
+          <div className="capabilities-heading reveal"><span className="section-kicker">03 / WHAT I DO</span><h2 className="mask-title">Different tools.<br/><em>One mindset.</em></h2><VisualPanel type="capabilities" className="capabilities-visual"/></div>
           {capabilities.map((item,index)=><article className="capability-row" key={item.id}>
             <div className="capability-number">{item.id}</div>
             <div className="capability-copy"><span>{item.title}</span><h3>{item.headline}</h3><p>{item.copy}</p><small>{item.stack}</small></div>
@@ -663,6 +680,7 @@ export default function App() {
         </section>
 
         <footer className="horizontal-panel contact-section" id="contact">
+          <div className="ghost-word on-light" aria-hidden="true" data-from="34" data-to="-20">HELLO</div>
           <VisualPanel type="contact" className="contact-visual"/>
           <div className="contact-top"><span>04 / OPEN FOR WHAT'S NEXT</span><span>LET'S MAKE SOMETHING MATTER.</span></div>
           <h2 className="reveal">Have an idea?<br/><em>Let's build it.</em></h2>
