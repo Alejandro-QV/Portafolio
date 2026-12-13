@@ -71,14 +71,31 @@ export default function App() {
           }
         });
 
-        gsap.utils.toArray(".horizontal-panel .reveal").forEach((element) => {
-          gsap.fromTo(element, { y: 38, opacity: 0 }, {
-            y: 0, opacity: 1, duration: 0.8, ease: "power3.out",
+        gsap.utils.toArray(".horizontal-panel .reveal").forEach((element, revealIndex) => {
+          const bounds = element.getBoundingClientRect();
+          const centerY = bounds.top + bounds.height / 2;
+          const fromAbove = centerY < window.innerHeight * 0.48 || (Math.abs(centerY - window.innerHeight * 0.48) < 90 && revealIndex % 2 === 0);
+          const entryOffset = fromAbove ? -76 : 76;
+
+          gsap.fromTo(element, {
+            yPercent: entryOffset,
+            opacity: 0,
+            filter: "blur(9px)",
+            scale: 0.985
+          }, {
+            yPercent: 0,
+            opacity: 1,
+            filter: "blur(0px)",
+            scale: 1,
+            duration: 1.05,
+            ease: "power4.out",
+            clearProps: "transform",
             scrollTrigger: {
               trigger: element.closest(".horizontal-panel"),
               containerAnimation: horizontalTween,
               start: "left 82%",
-              once: true
+              once: true,
+              invalidateOnRefresh: true
             }
           });
         });
