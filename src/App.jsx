@@ -85,18 +85,22 @@ export default function App() {
 
   useEffect(() => {
     document.body.style.overflow = "hidden";
-    const started = performance.now();
-    const duration = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 700 : 2400;
+    const duration = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 1400 : 4200;
     let frame;
     let exitTimer;
     let finishTimer;
+    let progress = 0;
+    let previousFrame = 0;
 
     const tick = (now) => {
-      const raw = Math.min(1, (now - started) / duration);
-      const eased = 1 - Math.pow(1 - raw, 2.2);
-      setLoadingProgress(Math.min(100, Math.round(eased * 100)));
+      if (!previousFrame) previousFrame = now;
+      const elapsed = Math.min(now - previousFrame, 32);
+      previousFrame = now;
 
-      if (raw < 1) {
+      progress = Math.min(100, progress + (elapsed / duration) * 100);
+      setLoadingProgress(progress);
+
+      if (progress < 100) {
         frame = requestAnimationFrame(tick);
       } else {
         setLoadingProgress(100);
@@ -524,7 +528,7 @@ export default function App() {
         <div className="loader-orbit loader-orbit-a" />
         <div className="loader-orbit loader-orbit-b" />
         <span className="loader-kicker">PREPARANDO EL UNIVERSO</span>
-        <div className="loader-number"><span>{String(loadingProgress).padStart(2, "0")}</span><i>%</i></div>
+        <div className="loader-number"><span>{String(Math.floor(loadingProgress)).padStart(2, "0")}</span><i>%</i></div>
         <div className="loader-track"><span style={{ width: `${loadingProgress}%` }} /></div>
         <div className="loader-status">{loadingProgress < 32 ? "INICIALIZANDO SISTEMAS" : loadingProgress < 68 ? "CONECTANDO IDEAS" : loadingProgress < 100 ? "CONSTRUYENDO EXPERIENCIA" : "EXPERIENCIA LISTA"}</div>
       </div>
