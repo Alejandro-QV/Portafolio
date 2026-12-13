@@ -17,7 +17,7 @@ function CircuitTrace({ points, color = C.cyan, radius = 0.012, pulse = 0.8, spe
   const line = useRef();
   const bead = useRef();
   const curve = useMemo(() => new THREE.CatmullRomCurve3(points.map(p => new THREE.Vector3(...p)), false, "catmullrom", 0.35), [points]);
-  const tube = useMemo(() => new THREE.TubeGeometry(curve, 96, radius, 5, false), [curve, radius]);
+  const tube = useMemo(() => new THREE.TubeGeometry(curve, 36, radius, 4, false), [curve, radius]);
   useFrame(({ clock }) => {
     const t = clock.elapsedTime * speed + offset;
     if (line.current) line.current.material.emissiveIntensity = pulse + (Math.sin(t * 2) + 1) * 0.35;
@@ -40,7 +40,7 @@ function CircuitTrace({ points, color = C.cyan, radius = 0.012, pulse = 0.8, spe
   );
 }
 
-function FiberBundle({ seed = 1, origin = [0, 0, -4], count = 22, color = C.blue }) {
+function FiberBundle({ seed = 1, origin = [0, 0, -4], count = 12, color = C.blue }) {
   const group = useRef();
   const paths = useMemo(() => {
     const rand = seeded(seed);
@@ -72,7 +72,7 @@ function DataSpines() {
   const group = useRef();
   const nodes = useMemo(() => {
     const rand = seeded(32);
-    return Array.from({ length: 48 }, (_, i) => ({
+    return Array.from({ length: 24 }, (_, i) => ({
       position: [(rand() - 0.5) * 18, (rand() - 0.5) * 9, -2 - rand() * 12],
       scale: 0.025 + rand() * 0.055,
       phase: rand() * Math.PI * 2
@@ -102,7 +102,7 @@ function OrbitalElectron({ radius, speed, phase, tilt, color = C.ice, size = 0.0
     ref.current.position.set(Math.cos(angle) * radius, Math.sin(angle) * radius * 0.58, Math.sin(angle) * radius * 0.34);
   });
   return <group rotation={[tilt, tilt * 0.42, tilt * 0.2]}>
-    <mesh ref={ref}><sphereGeometry args={[size, 18, 18]} /><meshBasicMaterial color={color} /><pointLight color={color} intensity={1.8} distance={1.4} /></mesh>
+    <mesh ref={ref}><sphereGeometry args={[size, 10, 8]} /><meshBasicMaterial color={color} /><pointLight color={color} intensity={1.8} distance={1.4} /></mesh>
   </group>;
 }
 
@@ -113,7 +113,7 @@ function BackgroundAtom({ position, scale = 0.7, color = C.cyan, speed = 1, seed
   const orbitC = useRef();
   const particles = useMemo(() => {
     const rand = seeded(seed * 91 + 17);
-    return Array.from({ length: 14 }, () => {
+    return Array.from({ length: 8 }, () => {
       const a = rand() * Math.PI * 2;
       const r = 0.9 + rand() * 0.8;
       return [Math.cos(a) * r, (rand() - 0.5) * 1.25, Math.sin(a) * r * 0.55];
@@ -142,21 +142,21 @@ function BackgroundAtom({ position, scale = 0.7, color = C.cyan, speed = 1, seed
       </mesh>
       <group ref={orbitA}>
         <mesh rotation={[Math.PI / 2.8, 0.2, 0]}>
-          <torusGeometry args={[1.05, 0.009, 6, 100]} />
+          <torusGeometry args={[1.05, 0.009, 5, 48]} />
           <meshBasicMaterial color={color} transparent opacity={0.42} />
         </mesh>
         <OrbitalElectron radius={1.05} speed={0.8} phase={seed * 0.7} tilt={0.48} color={C.ice} size={0.045} />
       </group>
       <group ref={orbitB}>
         <mesh rotation={[0.4, 0.2, Math.PI / 2.7]} scale={[1, 0.72, 1]}>
-          <torusGeometry args={[1.25, 0.008, 6, 100]} />
+          <torusGeometry args={[1.25, 0.008, 5, 48]} />
           <meshBasicMaterial color={C.violet} transparent opacity={0.34} />
         </mesh>
         <OrbitalElectron radius={1.25} speed={-0.56} phase={seed * 1.4} tilt={1.08} color={C.violet} size={0.04} />
       </group>
       <group ref={orbitC}>
         <mesh rotation={[0.2, Math.PI / 2.4, 0]} scale={[1, 0.66, 1]}>
-          <torusGeometry args={[0.88, 0.007, 6, 100]} />
+          <torusGeometry args={[0.88, 0.007, 5, 48]} />
           <meshBasicMaterial color={C.blue} transparent opacity={0.3} />
         </mesh>
         <OrbitalElectron radius={0.88} speed={0.94} phase={seed * 2.1} tilt={-0.72} color={color} size={0.035} />
@@ -206,7 +206,7 @@ function NeuralCore() {
       <OrbitalElectron radius={2.25} speed={0.9} phase={3.5} tilt={-0.72} color={C.cyan} size={0.065} />
     </group>
     {particles.map((p, i) => <mesh key={i} position={p.position}><sphereGeometry args={[p.size, 8, 8]} /><meshBasicMaterial color={p.color} transparent opacity={0.58} /></mesh>)}
-    <FiberBundle seed={8} origin={[0, 0, 0]} count={22} />
+    <FiberBundle seed={8} origin={[0, 0, 0]} count={12} />
   </group>;
 }
 function InterfaceSlab({ position, rotation, scale, accent = C.cyan, seed = 1 }) {
@@ -282,17 +282,17 @@ function World() {
     <group ref={world}>
       <CircuitTerrain />
       <NeuralCore />
-      <BackgroundAtom position={[-9.2, -1.8, -10.5]} scale={0.72} color={C.blue} speed={0.72} seed={3} />
-      <BackgroundAtom position={[10.2, 2.7, -12.5]} scale={0.82} color={C.violet} speed={0.58} seed={7} />
-      <BackgroundAtom position={[-1.8, 4.4, -16]} scale={0.48} color={C.cyan} speed={0.9} seed={11} />
-      <BackgroundAtom position={[-15.2, 4.1, -13]} scale={0.62} color={C.violet} speed={0.64} seed={15} />
-      <BackgroundAtom position={[15.1, -3.5, -14]} scale={0.68} color={C.cyan} speed={0.76} seed={19} />
-      <BackgroundAtom position={[-13.2, -4.2, -8.5]} scale={0.46} color={C.gold} speed={0.82} seed={23} />
-      <BackgroundAtom position={[2.5, -5.1, -17]} scale={0.58} color={C.blue} speed={0.68} seed={29} />
-      <BackgroundAtom position={[13.3, 5.1, -18]} scale={0.5} color={C.violet} speed={0.92} seed={31} />
-      <BackgroundAtom position={[-5.8, 0.2, -20]} scale={0.38} color={C.cyan} speed={0.56} seed={37} />
-      <FiberBundle seed={19} origin={[-4.5, 0.5, -7]} count={25} color={C.blue} />
-      <FiberBundle seed={27} origin={[8, -0.6, -9]} count={18} color={C.violet} />
+      <BackgroundAtom position={[-9.2, 2.5, -5.5]} scale={1.05} color={C.blue} speed={0.72} seed={3} />
+      <BackgroundAtom position={[9.5, -2.4, -6.5]} scale={1.12} color={C.violet} speed={0.58} seed={7} />
+      <BackgroundAtom position={[-2.2, 4.5, -8]} scale={0.88} color={C.cyan} speed={0.9} seed={11} />
+      <BackgroundAtom position={[-11.2, 4.1, -7.5]} scale={0.92} color={C.violet} speed={0.64} seed={15} />
+      <BackgroundAtom position={[11.2, -4.0, -8]} scale={0.98} color={C.cyan} speed={0.76} seed={19} />
+      <BackgroundAtom position={[-10.4, -4.2, -4.8]} scale={0.82} color={C.gold} speed={0.82} seed={23} />
+      <BackgroundAtom position={[2.0, -4.8, -9]} scale={0.9} color={C.blue} speed={0.68} seed={29} />
+      <BackgroundAtom position={[8.4, 4.5, -9.5]} scale={0.84} color={C.violet} speed={0.92} seed={31} />
+      <BackgroundAtom position={[-5.8, 0.2, -10]} scale={0.76} color={C.cyan} speed={0.56} seed={37} />
+      <FiberBundle seed={19} origin={[-4.5, 0.5, -7]} count={10} color={C.blue} />
+      <FiberBundle seed={27} origin={[8, -0.6, -9]} count={9} color={C.violet} />
       {routes.map((points, i) => <CircuitTrace key={i} points={points} color={[C.cyan,C.blue,C.violet,C.gold,C.cyan][i]} radius={i === 3 ? 0.021 : 0.012} speed={0.55 + i * 0.12} offset={i * 1.4} pulse={0.65} />)}
       <InterfaceSlab position={[7.3, 2.3, -4.8]} rotation={[0.1, -0.42, 0.08]} scale={[1.1, 1.1, 1]} seed={4} />
       <InterfaceSlab position={[-3.7, 2.5, -8]} rotation={[-0.12, 0.34, -0.08]} scale={[0.8, 0.8, 1]} accent={C.violet} seed={9} />
@@ -323,7 +323,7 @@ export function HeroScene() {
     const updateMotion = () => setMotionEnabled(!reduced.matches);
     updateMotion();
     reduced.addEventListener?.("change", updateMotion);
-    setPixelRatio(window.matchMedia("(max-width: 700px)").matches ? 0.8 : Math.min(window.devicePixelRatio || 1, 1.15));
+    setPixelRatio(window.matchMedia("(max-width: 700px)").matches ? 0.8 : Math.min(window.devicePixelRatio || 1, 1));
     const observer = new IntersectionObserver(([entry]) => setActive(entry.isIntersecting), { threshold: 0.01 });
     if (section.current) observer.observe(section.current);
     return () => { observer.disconnect(); reduced.removeEventListener?.("change", updateMotion); };
