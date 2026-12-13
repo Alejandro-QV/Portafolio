@@ -1,6 +1,6 @@
 const links = [
   ["Sobre mí", "#about"],
-  ["Experiencia", "#experience"],
+  ["Automatización", "#automation"],
   ["Proyectos", "#projects"],
   ["Contacto", "#contact"],
 ];
