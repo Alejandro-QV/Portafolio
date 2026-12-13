@@ -54,6 +54,7 @@ void main(){
 
 function FluidField(){
   const material=useRef();
+  const frame=useRef(0);
   const {size,pointer}=useThree();
   const [reduced,setReduced]=useState(false);
   const uniforms=useMemo(()=>{
@@ -70,6 +71,7 @@ function FluidField(){
   },[]);
   useFrame(({clock})=>{
     if(!material.current||reduced)return;
+    frame.current++;
     const raw=getComputedStyle(document.documentElement).getPropertyValue("--journey-progress");
     const progress=Number.parseFloat(raw);
     material.current.uniforms.uTime.value=clock.elapsedTime;
