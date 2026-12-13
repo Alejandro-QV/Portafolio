@@ -395,3 +395,55 @@ a{color:inherit;text-decoration:none}
  .contact-visual{width:100vw;height:70vw;right:-28vw;opacity:.2}
  .project-visual-svg{opacity:.9}
 }
+
+
+/* VISUAL PLACEMENT: DEDICATED NEGATIVE SPACE + BACKGROUND CONTRAST */
+@media (min-width:801px) and (prefers-reduced-motion:no-preference){
+  .intro-band{position:relative}
+  .intro-layout{position:relative;z-index:2;display:flex;flex-direction:column;align-items:flex-start;gap:3vh;width:58%;max-width:850px;margin-right:auto}
+  .intro-layout h2{max-width:100%;font-size:clamp(3rem,4.9vw,5.6rem)}
+  .intro-aside{max-width:500px;margin:0}
+  .about-visual{right:3.5vw;top:17%;width:34vw;height:62vh;transform:none;opacity:.96;z-index:1}
+  .about-visual .visual-caption{color:rgba(20,30,26,.65)}
+  .about-visual svg{filter:drop-shadow(0 12px 24px rgba(25,52,42,.12))}
+  
+  .manifesto{position:relative}
+  .manifesto-word{position:relative;z-index:2;max-width:58%;font-size:clamp(5.4rem,10vw,10.5rem)}
+  .manifesto-visual{inset:auto;right:3vw;top:18%;width:39vw;height:62vh;z-index:1;opacity:1}
+  .manifesto-visual .visual-caption{color:rgba(18,35,23,.65)}
+  
+  .capabilities-section{position:relative}
+  .capabilities-heading{position:static;width:58%;z-index:2}
+  .capabilities-visual{position:absolute;right:5vw;top:12vh;width:34vw;height:30vh;margin:0;opacity:1;z-index:1}
+  .capabilities-visual .visual-caption{color:rgba(25,35,30,.65)}
+  .capability-row{position:relative;z-index:2}
+  
+  .profile-section{position:relative}
+  .profile-content{width:56%;max-width:760px}
+  .profile-visual{right:3vw;top:50%;width:36vw;height:66vh;transform:translateY(-50%);opacity:1;z-index:1}
+  .profile-visual .visual-caption{color:rgba(190,222,230,.72)}
+  .profile-orbit{display:none}
+  
+  .contact-section{position:relative}
+  .contact-section h2{position:relative;z-index:2;max-width:60%;font-size:clamp(4.5rem,9vw,9rem)}
+  .contact-visual{right:4vw;top:18%;width:34vw;height:58vh;transform:none;opacity:.9;z-index:1}
+  .contact-visual .visual-caption{color:rgba(16,20,13,.7)}
+}
+@media (max-width:800px){
+  .about-visual{right:-12vw;top:7%;width:72vw;height:48vw;max-height:300px;opacity:.3;transform:none}
+  .manifesto{position:relative}
+  .manifesto-visual{inset:auto;right:-18vw;top:18%;width:78vw;height:48vw;opacity:.28;z-index:0}
+  .manifesto-word{position:relative;z-index:1;max-width:100%}
+  .capabilities-heading{position:relative}
+  .capabilities-visual{position:absolute;right:-10vw;top:0;width:58vw;height:28vw;margin:0;opacity:.32}
+  .profile-visual{right:-28vw;top:48%;width:85vw;height:85vw;opacity:.32}
+  .profile-orbit{display:none}
+  .contact-visual{right:-18vw;top:16%;width:78vw;height:58vw;opacity:.28;transform:none}
+  .contact-section h2{position:relative;z-index:2;max-width:100%}
+}
+/* Keep artwork crisp on each section's actual surface */
+.project-visual-svg{opacity:1;filter:drop-shadow(0 4px 18px rgba(0,0,0,.22))}
+.project-art--control .project-visual-svg{filter:drop-shadow(0 0 14px rgba(114,244,229,.18))}
+.project-art--eco .project-visual-svg{filter:drop-shadow(0 0 14px rgba(200,238,121,.22))}
+.project-art--synergia .project-visual-svg{filter:drop-shadow(0 0 14px rgba(255,181,158,.22))}
+.project-art--data .project-visual-svg{filter:drop-shadow(0 0 14px rgba(123,156,255,.24))}
