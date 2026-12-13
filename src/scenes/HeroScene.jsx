@@ -242,7 +242,7 @@ export function HeroScene() {
       </Canvas>
     </div>
     <ExperienceEngine/>
-    <div className="hero-content">
+    <div className="hero-content reveal">
       <span className="eyebrow">GABRIEL ALEJANDRO QUISPE VASQUEZ · 2026</span>
       <h1>Ideas que<br /><span>se vuelven</span><br />sistemas.</h1>
       <p>Ingeniería de Sistemas · Automatización · Desarrollo · Creatividad digital</p>
