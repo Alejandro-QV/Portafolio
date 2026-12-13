@@ -524,6 +524,13 @@ export default function App() {
   return <>
     {!loadingDone && <div className={`intro-loader${loadingExit ? " is-exiting" : ""}`} aria-label="Cargando experiencia" aria-live="polite">
       <div className="loader-topline"><span>GAQV / DIGITAL EXPERIENCE</span><span>PORTFOLIO · 2026</span></div>
+      <div className="loader-field" aria-hidden="true">
+        <i className="loader-beam loader-beam-a" />
+        <i className="loader-beam loader-beam-b" />
+        <i className="loader-node loader-node-a" />
+        <i className="loader-node loader-node-b" />
+        <i className="loader-node loader-node-c" />
+      </div>
       <div className="loader-center">
         <div className="loader-orbit loader-orbit-a" />
         <div className="loader-orbit loader-orbit-b" />
