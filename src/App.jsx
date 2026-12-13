@@ -7,6 +7,7 @@ import { Navigation } from "./components/Navigation.jsx";
 import { ScrollProgress } from "./components/ScrollProgress.jsx";
 import { VisualPanel, ProjectVisual } from "./components/VisualSystems.jsx";
 import { CapabilityGraphic } from "./components/CapabilityGraphics.jsx";
+import { Terminal } from "./components/Terminal.jsx";
 import { createSmoothScroll, initLusion } from "./animations/lusion.js";
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
@@ -111,10 +112,11 @@ export default function App() {
   const [loadingExit, setLoadingExit] = useState(false);
   const [loadingDone, setLoadingDone] = useState(false);
   const [activeProject, setActiveProject] = useState(null);
+  const [terminalOpen, setTerminalOpen] = useState(false);
 
   useEffect(() => {
     document.body.style.overflow = "hidden";
-    const duration = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 900 : 2800;
+    const duration = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 250 : 850;
     let frame;
     let exitTimer;
     let finishTimer;
@@ -617,6 +619,7 @@ export default function App() {
   }, []);
 
   return <>
+    <a className="skip-link" href="#about">Saltar al contenido</a>
     {!loadingDone && <div className={`intro-loader${loadingExit ? " is-exiting" : ""}`} aria-label="Cargando experiencia" aria-live="polite">
       <div className="loader-topline"><span>GAQV / DIGITAL EXPERIENCE</span><span>PORTFOLIO · 2026</span></div>
       <div className="loader-field" aria-hidden="true">
@@ -633,12 +636,14 @@ export default function App() {
         <div className="loader-number"><span>{String(Math.floor(loadingProgress)).padStart(2, "0")}</span><i>%</i></div>
         <div className="loader-track"><span style={{ width: `${loadingProgress}%` }} /></div>
         <div className="loader-status">{loadingProgress < 32 ? "INICIALIZANDO SISTEMAS" : loadingProgress < 68 ? "CONECTANDO IDEAS" : loadingProgress < 100 ? "CONSTRUYENDO EXPERIENCIA" : "EXPERIENCIA LISTA"}</div>
+        <button className="loader-skip" type="button" onClick={() => { setLoadingExit(true); setLoadingDone(true); }}>SALTAR INTRO ↗</button>
       </div>
       <div className="loader-bottomline"><span>CODE · DATA · EXPERIENCE</span><span>DESIGNED TO EXPLORE</span></div>
     </div>}
     <main className="site-shell" id="top">
     <ScrollProgress/>
     <Navigation/>
+    <button className="terminal-launch" type="button" onClick={() => setTerminalOpen(true)} aria-haspopup="dialog" aria-label="Abrir terminal interactiva">TERMINAL <span>⌘</span></button>
     <div className="horizontal-viewport">
       <div className="horizontal-track">
         <section className="horizontal-panel hero-panel" aria-label="Inicio">
@@ -702,5 +707,6 @@ export default function App() {
     </div>
   </main>
     <ProjectModal project={activeProject} onClose={() => setActiveProject(null)}/>
+    <Terminal open={terminalOpen} onClose={() => setTerminalOpen(false)}/>
   </>;
 }

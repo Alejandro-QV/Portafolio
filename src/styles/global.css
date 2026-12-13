@@ -1083,3 +1083,43 @@ html.lenis{scroll-behavior:auto}
 .lx-cursor.on-light.is-art .lx-ring{background:#18200f}
 .lx-cursor.on-light .lx-label{color:var(--acid)}
 @media (pointer:coarse){.lx-cursor{display:none}}
+
+
+/* ===== Accesibilidad, terminal y pulido responsive ===== */
+.skip-link{position:fixed;z-index:10020;top:12px;left:12px;padding:12px 16px;background:#c9f36a;color:#10140b;font:600 .72rem "DM Mono",monospace;transform:translateY(-160%);transition:transform .2s}
+.skip-link:focus{transform:translateY(0)}
+:where(a,button,input,textarea,select,[tabindex]):focus-visible{outline:2px solid #9bdc58;outline-offset:4px}
+.loader-skip{margin-top:22px;border:1px solid rgba(220,240,220,.4);background:transparent;color:#dcebdc;padding:10px 14px;font:500 .58rem "DM Mono",monospace;letter-spacing:.12em;cursor:pointer}
+.loader-skip:hover{background:rgba(220,240,220,.1)}
+.terminal-launch{position:fixed;z-index:90;right:28px;bottom:26px;display:flex;align-items:center;gap:12px;padding:12px 15px;border:1px solid rgba(201,243,106,.55);border-radius:3px;background:rgba(7,12,17,.88);backdrop-filter:blur(14px);color:#d8f0c1;font:500 .62rem "DM Mono",monospace;letter-spacing:.12em;cursor:pointer;transition:background .25s,border-color .25s,transform .25s}
+.terminal-launch span{color:#c9f36a;font-size:.85rem}
+.terminal-launch:hover{background:#17231a;border-color:#c9f36a;transform:translateY(-3px)}
+.terminal-backdrop{position:fixed;inset:0;z-index:10010;display:grid;place-items:center;padding:22px;background:rgba(1,5,9,.78);backdrop-filter:blur(12px)}
+.terminal-window{width:min(720px,100%);max-height:min(680px,85vh);display:flex;flex-direction:column;overflow:hidden;border:1px solid rgba(153,221,147,.34);border-radius:12px;background:#07100f;box-shadow:0 30px 100px rgba(0,0,0,.55);color:#d7e8d6}
+.terminal-header{display:flex;align-items:center;gap:14px;padding:14px 18px;border-bottom:1px solid rgba(153,221,147,.18);background:#0c1916}
+.terminal-header h2{flex:1;margin:0;color:#b9d9b2;font:500 .65rem "DM Mono",monospace;letter-spacing:.13em}
+.terminal-header>button{width:30px;height:30px;border:1px solid rgba(200,230,200,.25);border-radius:6px;background:transparent;color:#d7e8d6;font-size:1.25rem;cursor:pointer}
+.terminal-lights{display:flex;gap:6px}.terminal-lights i{width:8px;height:8px;border-radius:50%;background:#d98b72}.terminal-lights i:nth-child(2){background:#d7c477}.terminal-lights i:nth-child(3){background:#8ebd7c}
+.terminal-output{min-height:220px;overflow:auto;padding:22px 22px 12px}
+.terminal-line{margin:0 0 12px;white-space:pre-wrap;overflow-wrap:anywhere;font:400 .78rem/1.7 "DM Mono",monospace}
+.terminal-system{color:#8fae87}.terminal-command{color:#c9f36a}.terminal-response{color:#d7e8d6}
+.terminal-input-row{display:flex;align-items:center;gap:10px;padding:12px 18px;border-top:1px solid rgba(153,221,147,.18)}
+.terminal-input-row label{flex:none;color:#c9f36a;font:500 .7rem "DM Mono",monospace}
+.terminal-input-row input{min-width:0;flex:1;border:0;outline:0;background:transparent;color:#fff;font:400 .78rem "DM Mono",monospace}
+.terminal-input-row input:focus-visible{outline:0}
+.terminal-input-row button{border:1px solid rgba(201,243,106,.4);border-radius:4px;padding:8px 12px;background:rgba(201,243,106,.1);color:#c9f36a;font:500 .62rem "DM Mono",monospace;cursor:pointer}
+.terminal-hint{margin:0;padding:0 18px 14px;color:#779078;font:400 .55rem "DM Mono",monospace;letter-spacing:.08em}
+@media(max-width:700px){
+ .terminal-launch{right:14px;bottom:14px;padding:10px 12px;font-size:.56rem}
+ .terminal-backdrop{padding:12px}
+ .terminal-window{max-height:88vh}
+ .terminal-output{min-height:180px;padding:16px 14px 8px}
+ .terminal-input-row{gap:7px;padding:11px 12px}
+ .terminal-input-row label{font-size:.58rem}
+ .terminal-input-row input{font-size:.7rem}
+ .terminal-hint{padding:0 12px 12px}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+ .terminal-launch:hover{transform:none}
+}
