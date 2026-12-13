@@ -85,7 +85,7 @@ export default function App() {
 
   useEffect(() => {
     document.body.style.overflow = "hidden";
-    const duration = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 1400 : 4200;
+    const duration = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 900 : 2800;
     let frame;
     let exitTimer;
     let finishTimer;
