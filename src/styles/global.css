@@ -739,3 +739,143 @@ a{color:inherit;text-decoration:none}
   .capability-graphic{height:165px;min-height:165px}
   .capability-graphic .graphic-caption{font-size:8px}
 }
+
+
+/* WHAT I DO: keep every row, label and diagram inside its own grid cell */
+@media (min-width:801px) and (prefers-reduced-motion:no-preference){
+  .capabilities-section{
+    box-sizing:border-box;
+    justify-content:flex-start;
+    padding:4.5vh 5.5vw 4vh;
+    overflow:hidden;
+  }
+  .capabilities-heading{
+    flex:0 0 auto;
+    width:100%;
+    min-height:0;
+    margin:0 0 1.5vh;
+    display:grid;
+    grid-template-columns:minmax(0,1fr) auto;
+    align-items:end;
+    column-gap:2vw;
+  }
+  .capabilities-heading h2{
+    max-width:100%;
+    margin:0;
+    font-size:clamp(2.8rem,4.2vw,4.8rem);
+    line-height:.9;
+  }
+  .capabilities-heading .capabilities-visual{
+    width:min(22vw,260px);
+    height:7vh;
+    max-height:64px;
+    margin:0;
+    overflow:hidden;
+  }
+  .capability-row{
+    box-sizing:border-box;
+    flex:0 0 17.2vh;
+    height:17.2vh;
+    min-height:0;
+    max-height:17.2vh;
+    width:100%;
+    grid-template-columns:42px minmax(0,1.08fr) minmax(230px,.92fr);
+    gap:clamp(16px,2vw,30px);
+    align-items:center;
+    padding:1vh 0;
+    border-top:1px solid rgba(15,20,12,.22);
+    overflow:hidden;
+  }
+  .capability-number{padding-top:0;align-self:start}
+  .capability-copy{min-width:0;width:100%;overflow:hidden}
+  .capability-copy>span{display:block;max-width:100%;font-size:.54rem;line-height:1.35;overflow-wrap:anywhere}
+  .capability-copy h3{
+    max-width:100%;
+    margin:6px 0;
+    font-size:clamp(1.45rem,2.35vw,2.55rem);
+    line-height:.98;
+    letter-spacing:-.055em;
+    overflow-wrap:anywhere;
+    hyphens:auto;
+  }
+  .capability-copy p{
+    max-width:100%;
+    margin:5px 0;
+    font-size:clamp(.65rem,.78vw,.76rem);
+    line-height:1.42;
+    overflow-wrap:anywhere;
+  }
+  .capability-copy small{
+    max-width:100%;
+    margin-top:6px;
+    font-size:clamp(.4rem,.48vw,.48rem);
+    line-height:1.35;
+    letter-spacing:.08em;
+    overflow-wrap:anywhere;
+  }
+  .capability-graphic{
+    box-sizing:border-box;
+    width:100%;
+    max-width:100%;
+    min-width:0;
+    height:15vh;
+    min-height:0;
+    max-height:100%;
+    margin:0;
+    padding:0 4px;
+    overflow:hidden;
+  }
+  .capability-graphic svg{
+    width:100%;
+    height:100%;
+    max-width:100%;
+    max-height:100%;
+    overflow:hidden;
+  }
+  .capability-graphic text{font-size:11px;letter-spacing:.8px}
+  .capability-graphic .graphic-caption{font-size:9px;letter-spacing:1px}
+  .capability-graphic-1 .flow-node text{font-size:12px}
+  .capability-graphic-1 .flow-node .node-index{font-size:9px}
+}
+@media (min-width:801px) and (max-width:1050px) and (prefers-reduced-motion:no-preference){
+  .capabilities-section{padding-left:4vw;padding-right:4vw}
+  .capability-row{grid-template-columns:34px minmax(0,1fr) minmax(205px,.85fr);gap:14px}
+  .capability-copy h3{font-size:clamp(1.35rem,2.3vw,2rem)}
+  .capability-copy p{font-size:.64rem}
+  .capability-graphic text{font-size:10px}
+}
+@media (max-width:800px){
+  .capabilities-section{overflow:visible}
+  .capabilities-heading{width:100%;min-height:0;margin:0 0 1rem}
+  .capability-row{
+    box-sizing:border-box;
+    grid-template-columns:34px minmax(0,1fr);
+    align-items:start;
+    width:100%;
+    min-height:0;
+    height:auto;
+    max-height:none;
+    gap:10px 12px;
+    padding:26px 0;
+    overflow:visible;
+  }
+  .capability-number{grid-column:1;grid-row:1;padding-top:4px}
+  .capability-copy{grid-column:2;grid-row:1;min-width:0;width:100%;overflow-wrap:anywhere}
+  .capability-copy h3{max-width:100%;font-size:clamp(1.8rem,7vw,2.8rem);line-height:.98;overflow-wrap:anywhere}
+  .capability-copy p,.capability-copy small{max-width:100%;overflow-wrap:anywhere}
+  .capability-graphic{
+    grid-column:2;
+    grid-row:2;
+    box-sizing:border-box;
+    width:100%;
+    max-width:100%;
+    min-width:0;
+    height:clamp(145px,42vw,190px);
+    min-height:0;
+    max-height:none;
+    margin:10px 0 0;
+    padding:0;
+    overflow:hidden;
+  }
+  .capability-graphic svg{width:100%;height:100%;max-width:100%;max-height:100%;overflow:hidden}
+}
