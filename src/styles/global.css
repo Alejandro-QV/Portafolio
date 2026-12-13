@@ -941,3 +941,54 @@ a{color:inherit;text-decoration:none}
 @keyframes cubeSpin{0%,100%{transform:rotate(0) scale(1)}50%{transform:rotate(12deg) scale(1.12)}}
 @keyframes nodePop{0%,18%,100%{transform:scale(1)}8%{transform:scale(1.1)}}
 @media (prefers-reduced-motion:no-preference){.a-dash14{animation-name:aDash14}.a-dash11{animation-name:aDash11}}
+
+/* ===== "What I do": gráficas rehechas (ver CapabilityGraphics.jsx) ===== */
+.capability-graphic svg{max-width:380px}
+.capability-graphic .cg-march{animation:none}
+@media (min-width:801px){
+  .capabilities-section .capabilities-heading .capabilities-visual{width:min(33vw,540px);height:clamp(110px,17vh,175px);max-height:none;overflow:visible}
+  .capabilities-section .capabilities-heading .capabilities-visual .visual-caption{display:none}
+}
+@media (prefers-reduced-motion:no-preference){
+  .capability-graphic .cg-march{animation:workflowDash 2.4s linear infinite}
+  /* 1 · workflow */
+  .cg-node{transform-box:fill-box;transform-origin:center;animation:cgNode 4s ease-in-out infinite}
+  .cg-node .cg-nrect{animation:cgGlow 4s ease-in-out infinite;animation-delay:inherit}
+  .cg-check{transform-box:fill-box;transform-origin:center;animation:cgCheck 4s ease-in-out infinite}
+  .cg-mini{animation:cgMini 2s ease-in-out infinite}
+  /* 2 · craft */
+  .cg-tri{transform-box:fill-box;transform-origin:50% 100%;animation:cgTri 5s ease-in-out infinite alternate}
+  .cg-draw{stroke-dasharray:1;animation:cgDraw 6s ease-in-out infinite}
+  .cg-press{transform-box:fill-box;transform-origin:center;animation:cgPress 6s ease-in-out infinite}
+  .cg-ripple{transform-box:fill-box;transform-origin:center;opacity:0;animation:cgRipple 6s ease-out infinite}
+  .cg-cursor{animation:cgCursor 6s ease-in-out infinite}
+  .cg-cursor-sm{animation:cgCursorSm 5s ease-in-out infinite}
+  .cg-cube{transform-box:fill-box;transform-origin:center;animation:cubeSpin 6s ease-in-out infinite}
+  /* 3 · data */
+  .cg-dot{animation:cgJitter 3.2s ease-in-out infinite alternate}
+  .cg-raw{animation:cgRaw 6s ease-in-out infinite}
+  .cg-bar{transform-box:fill-box;transform-origin:50% 100%;animation:cgBar 6s cubic-bezier(.2,.7,.2,1) infinite}
+  .cg-trendline{stroke-dasharray:1;animation:cgTrend 6s ease-in-out infinite}
+  .cg-pt{transform-box:fill-box;transform-origin:center;animation:cgPt 6s ease-out infinite}
+  .cg-ring{transform-box:fill-box;transform-origin:center;animation:aPing 1.6s ease-in-out infinite}
+  .cg-tag{transform-box:fill-box;transform-origin:center;animation:cgTag 6s ease-out infinite}
+  .cg-sweep{animation:cgSweep 6s cubic-bezier(.5,0,.4,1) infinite}
+  @keyframes cgNode{0%,16%,100%{transform:scale(1)}6%{transform:scale(1.1)}}
+  @keyframes cgGlow{0%,16%,100%{fill:#f0f2e8}6%{fill:#d6ee9c}}
+  @keyframes cgCheck{0%,70%{opacity:0;transform:scale(.3)}80%{opacity:1;transform:scale(1.2)}88%,96%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(.3)}}
+  @keyframes cgMini{0%,100%{fill:#244a4c}50%{fill:#2f6a66}}
+  @keyframes cgTri{from{transform:rotate(-4deg) scale(.97)}to{transform:rotate(4deg) scale(1.04)}}
+  @keyframes cgDraw{0%{stroke-dashoffset:1}18%,80%{stroke-dashoffset:0}100%{stroke-dashoffset:-1}}
+  @keyframes cgCursor{0%,6%{transform:translate(70px,134px)}34%,70%{transform:translate(178px,126px)}100%{transform:translate(70px,134px)}}
+  @keyframes cgCursorSm{0%,100%{transform:translate(240px,126px)}45%,60%{transform:translate(322px,92px)}}
+  @keyframes cgPress{0%,42%,52%,100%{transform:scale(1)}46%{transform:scale(.92)}}
+  @keyframes cgRipple{0%,44%{opacity:0;transform:scale(.3)}46%{opacity:.8}62%{opacity:0;transform:scale(2.6)}100%{opacity:0}}
+  @keyframes cgJitter{from{transform:translate(0,0)}to{transform:translate(3px,-4px)}}
+  @keyframes cgRaw{0%,24%{opacity:1}44%,88%{opacity:.22}100%{opacity:1}}
+  @keyframes cgBar{0%,26%{transform:scaleY(.04)}52%,90%{transform:scaleY(1)}100%{transform:scaleY(.04)}}
+  @keyframes cgTrend{0%,40%{stroke-dashoffset:1}66%,90%{stroke-dashoffset:0}100%{stroke-dashoffset:-1}}
+  @keyframes cgPt{0%,52%{opacity:0;transform:scale(.2)}64%,90%{opacity:1;transform:scale(1)}100%{opacity:0}}
+  @keyframes cgTag{0%,62%{opacity:0;transform:translateY(5px)}74%,90%{opacity:1;transform:translateY(0)}100%{opacity:0}}
+  @keyframes cgSweep{0%{transform:translateX(0);opacity:0}6%{opacity:.8}34%{transform:translateX(266px);opacity:.8}40%,100%{transform:translateX(266px);opacity:0}}
+}
+@media (prefers-reduced-motion:reduce){.cg-cursor,.cg-cursor-sm,.cg-ripple,.cg-sweep{display:none}}

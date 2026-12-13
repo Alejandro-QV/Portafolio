@@ -64,3 +64,9 @@ Objetivo: más calidad visual sin perder lo ganado en rendimiento. El build comp
 - Fondos de cada panel (About, Work, What I do, Contact): degradados de luz + rejilla fina, en lugar de color plano.
 - Distribución: tarjetas de proyecto escalonadas (las pares bajan 1.8vh); filas de capacidades con hover (resaltado + número desplazado).
 - Ilustraciones de About, capacidades y Contact: líneas con flujo continuo; gráficas de "What I do" en bucle (barras, tendencia, cubo, nodos que se encienden al paso del pulso).
+
+# Gráficas de "What I do" rehechas (v2.2) — `src/components/CapabilityGraphics.jsx`
+- **Automation**: nodos SAP → PY → XLS → TMS con icono propio y etapa (EXTRACT / PROCESS / REPORT / DELIVER); un paquete de datos recorre el flujo, cada nodo se ilumina cuando llega y al final aparece un check de "entregado".
+- **Digital craft**: ventana con líneas que se dibujan, un cursor que se mueve y hace clic en un botón (ondulación), y un cubo 3D que gira con un satélite en órbita.
+- **Data systems**: datos sueltos que vibran, un barrido los convierte en barras + línea de tendencia y se enciende la etiqueta INSIGHT.
+- **Cabecera**: el mini-resumen era diminuto (≈76 px); ahora es ~3 veces más grande, con tres tarjetas (CONNECT / DESIGN / UNDERSTAND) unidas por un flujo animado.

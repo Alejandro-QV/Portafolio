@@ -1,4 +1,5 @@
 import React from "react";
+import { CapabilitiesOverview } from "./CapabilityGraphics.jsx";
 
 const palettes = {
   control: ["#72f4e5", "#5b9dff", "#b08cff"],
@@ -107,33 +108,7 @@ export function VisualPanel({ type, className = "" }) {
       <text x="496" y="342" fill="#3b5b40" fontSize="10" fontFamily="monospace">OUTPUT / REAL WORLD</text>
       <path d="M58 358H642" stroke="#78966a" strokeOpacity=".45" strokeDasharray="3 8"/>
     </svg>}
-    {type === "capabilities" && <svg className="visual-art visual-art-capabilities" viewBox="0 0 760 340" role="presentation">
-      <defs><linearGradient id="capPanel" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#33464b"/><stop offset="1" stopColor="#101f25"/></linearGradient><linearGradient id="capLine" x1="0" y1="0" x2="1" y2="0"><stop stopColor="#43cbbb"/><stop offset=".5" stopColor="#a9cb67"/><stop offset="1" stopColor="#9b8bd2"/></linearGradient></defs>
-      <g className="visual-float visual-float-a">
-        <rect x="28" y="66" width="210" height="202" rx="10" fill="url(#capPanel)" stroke="#4a7771" strokeWidth="2"/>
-        <text x="48" y="96" fill="#8ce6d8" fontSize="11" fontFamily="monospace">01 / AUTOMATION</text>
-        <rect x="52" y="126" width="58" height="36" rx="5" fill="#274b4d" stroke="#63c8b5"/><text x="81" y="149" textAnchor="middle" fill="#e6fff8" fontSize="12" fontFamily="monospace">SAP</text>
-        <path d="M112 144H142M134 136L144 144L134 152" stroke="#8ce6d8" strokeWidth="2" fill="none"/>
-        <rect x="148" y="126" width="66" height="36" rx="5" fill="#274b4d" stroke="#63c8b5"/><text x="181" y="149" textAnchor="middle" fill="#e6fff8" fontSize="12" fontFamily="monospace">PY</text>
-        <path d="M81 180V205H181V180" fill="none" stroke="#8ce6d8" strokeWidth="2"/><text x="133" y="238" textAnchor="middle" fill="#d7e9df" fontSize="10" fontFamily="monospace">PROCESS FLOW</text>
-      </g>
-      <g className="visual-float visual-float-b">
-        <rect x="275" y="66" width="210" height="202" rx="10" fill="url(#capPanel)" stroke="#9cae6b" strokeWidth="2"/>
-        <text x="295" y="96" fill="#c4df86" fontSize="11" fontFamily="monospace">02 / DIGITAL CRAFT</text>
-        <rect x="309" y="119" width="142" height="94" rx="5" fill="#10191d" stroke="#c4df86" strokeWidth="2"/><rect x="319" y="130" width="122" height="72" rx="2" fill="#263d36"/>
-        <path d="M331 185L353 155L371 171L390 143L429 185Z" fill="#83a96d"/><circle cx="416" cy="144" r="7" fill="#dce9a8"/><path d="M360 214V230M340 231H420" stroke="#d3e5c4" strokeWidth="3" strokeLinecap="round"/>
-        <text x="380" y="250" textAnchor="middle" fill="#d7e9df" fontSize="10" fontFamily="monospace">INTERFACE / 3D</text>
-      </g>
-      <g className="visual-float visual-float-a">
-        <rect x="522" y="66" width="210" height="202" rx="10" fill="url(#capPanel)" stroke="#a18bd1" strokeWidth="2"/>
-        <text x="542" y="96" fill="#c6b6ed" fontSize="11" fontFamily="monospace">03 / DATA SYSTEMS</text>
-        <path d="M548 209V133M548 209H707" stroke="#9eb3b4" strokeWidth="1.5"/>
-        <g fill="#9c8bd0"><rect x="565" y="178" width="18" height="31" rx="2"/><rect x="596" y="157" width="18" height="52" rx="2"/><rect x="627" y="144" width="18" height="65" rx="2"/><rect x="658" y="123" width="18" height="86" rx="2"/></g>
-        <path d="M565 166L605 145L636 151L682 116" fill="none" stroke="#e0d6ff" strokeWidth="2.5"/><text x="627" y="240" textAnchor="middle" fill="#d7e9df" fontSize="10" fontFamily="monospace">SIGNAL / INSIGHT</text>
-      </g>
-      <path className="a-dash" d="M238 167H275M485 167H522" stroke="url(#capLine)" strokeWidth="3" strokeDasharray="5 5"/>
-      <g fill="#435c4b" fontFamily="monospace" fontSize="9" textAnchor="middle"><text x="133" y="300">CONNECT</text><text x="380" y="300">DESIGN</text><text x="627" y="300">UNDERSTAND</text></g>
-    </svg>}
+    {type === "capabilities" && <CapabilitiesOverview/>}
     {type === "contact" && <svg className="visual-art visual-art-contact" viewBox="0 0 800 500" role="presentation">
       <defs><linearGradient id="contactBridge" x1="0" y1="0" x2="1" y2="0"><stop stopColor="#f2f5d9"/><stop offset=".5" stopColor="#9fbe64"/><stop offset="1" stopColor="#354b2b"/></linearGradient></defs>
       <g className="visual-float visual-float-a">

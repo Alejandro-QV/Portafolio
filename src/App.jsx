@@ -6,6 +6,7 @@ import { HeroScene } from "./scenes/HeroScene.jsx";
 import { Navigation } from "./components/Navigation.jsx";
 import { ScrollProgress } from "./components/ScrollProgress.jsx";
 import { VisualPanel, ProjectVisual } from "./components/VisualSystems.jsx";
+import { CapabilityGraphic } from "./components/CapabilityGraphics.jsx";
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
 
@@ -629,29 +630,7 @@ export default function App() {
             <div className="capability-number">{item.id}</div>
             <div className="capability-copy"><span>{item.title}</span><h3>{item.headline}</h3><p>{item.copy}</p><small>{item.stack}</small></div>
             <div className={`capability-graphic capability-graphic-${index+1}`} aria-hidden="true">
-              {index === 0 && <svg viewBox="0 0 340 170" role="presentation">
-                <path className="flow-line" d="M42 85 H298"/><path className="flow-line flow-line-dash" d="M42 85 H298"/>
-                {[[42,"SAP"],[127,"PY"],[212,"XLS"],[298,"TMS"]].map(([x,label],i)=><g key={label} className={`flow-node flow-node-${i}`} transform={`translate(${x} 85)`}>
-                  <rect x="-27" y="-25" width="54" height="50" rx="7"/><circle cx="0" cy="-25" r="3"/><text x="0" y="4" textAnchor="middle">{label}</text><text className="node-index" x="0" y="40" textAnchor="middle">0{i+1}</text>
-                </g>)}
-                <text className="graphic-caption" x="170" y="18" textAnchor="middle">CONNECTED WORKFLOW</text>
-                <circle className="flow-pulse" cx="42" cy="85" r="4"/>
-              </svg>}
-              {index === 1 && <svg viewBox="0 0 340 170" role="presentation">
-                <rect className="design-window" x="38" y="25" width="196" height="120" rx="8"/>
-                <path className="design-line" d="M38 47 H234"/><circle cx="51" cy="36" r="2.5"/><circle cx="61" cy="36" r="2.5"/><circle cx="71" cy="36" r="2.5"/>
-                <rect className="design-block" x="52" y="59" width="72" height="72" rx="4"/><path className="design-shape" d="M88 72 L111 111 H65 Z"/>
-                <path className="design-line" d="M137 64 H217 M137 76 H205 M137 98 H217 M137 110 H194"/>
-                <rect className="design-chip" x="250" y="49" width="48" height="48" rx="6"/><path className="design-cube" d="M274 59 L289 68 V85 L274 94 L259 85 V68 Z M274 59 V77 M259 68 L274 77 L289 68 M274 77 V94"/>
-                <path className="design-connector" d="M234 85 H250"/><text className="graphic-caption" x="170" y="160" textAnchor="middle">INTERFACE + INTERACTION + 3D</text>
-              </svg>}
-              {index === 2 && <svg viewBox="0 0 340 170" role="presentation">
-                <path className="chart-gridline" d="M38 35 H304 M38 75 H304 M38 115 H304"/>
-                <path className="chart-axis" d="M38 20 V135 H306"/>
-                <rect className="chart-bar" x="65" y="87" width="24" height="48" rx="3"/><rect className="chart-bar" x="111" y="65" width="24" height="70" rx="3"/><rect className="chart-bar" x="157" y="48" width="24" height="87" rx="3"/><rect className="chart-bar" x="203" y="72" width="24" height="63" rx="3"/>
-                <path className="chart-trend" d="M77 79 L123 58 L169 39 L215 52 L270 24"/><circle className="chart-point" cx="77" cy="79" r="4"/><circle className="chart-point" cx="123" cy="58" r="4"/><circle className="chart-point" cx="169" cy="39" r="4"/><circle className="chart-point" cx="215" cy="52" r="4"/><circle className="chart-point" cx="270" cy="24" r="4"/>
-                <text className="graphic-caption" x="38" y="157">RAW DATA</text><text className="graphic-caption" x="304" y="157" textAnchor="end">INSIGHT ↗</text>
-              </svg>}
+              <CapabilityGraphic index={index}/>
             </div>
           </article>)}
           <span className="panel-index">03 — 04</span>
