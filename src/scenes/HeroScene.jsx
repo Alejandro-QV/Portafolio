@@ -94,36 +94,56 @@ function DataSpines() {
   </group>;
 }
 
-function NeuralCore() {
-  const bloom = useRef();
-  const branches = useMemo(() => {
-    const rand = seeded(82);
-    return Array.from({ length: 34 }, (_, i) => {
-      const angle = (i / 34) * Math.PI * 2 + (rand() - 0.5) * 0.42;
-      const reach = 1.8 + rand() * 3.4;
-      const lift = (rand() - 0.5) * 3.4;
-      const curl = (rand() - 0.5) * 1.7;
-      return [
-        [0, 0, 0],
-        [Math.cos(angle) * 0.65, lift * 0.2, Math.sin(angle) * 0.55],
-        [Math.cos(angle) * reach * 0.58 + curl, lift, Math.sin(angle) * reach * 0.58],
-        [Math.cos(angle) * reach + curl * 0.35, lift * 0.72, Math.sin(angle) * reach - 0.6]
-      ];
-    });
-  }, []);
+function OrbitalElectron({ radius, speed, phase, tilt, color = C.ice, size = 0.075 }) {
+  const ref = useRef();
   useFrame(({ clock }) => {
-    if (!bloom.current) return;
-    bloom.current.rotation.y = Math.sin(clock.elapsedTime * 0.12) * 0.12;
-    bloom.current.rotation.x = Math.cos(clock.elapsedTime * 0.09) * 0.055;
-    bloom.current.scale.setScalar(1 + Math.sin(clock.elapsedTime * 0.7) * 0.018);
+    if (!ref.current) return;
+    const angle = clock.elapsedTime * speed + phase;
+    ref.current.position.set(Math.cos(angle) * radius, Math.sin(angle) * radius * 0.58, Math.sin(angle) * radius * 0.34);
   });
-  return <group ref={bloom} position={[4.4, 0.15, -5]}>
-    <pointLight color={C.cyan} intensity={22} distance={10} />
-    {branches.map((points, i) => <CircuitTrace key={i} points={points} color={i % 6 === 0 ? C.gold : i % 3 === 0 ? C.cyan : C.blue} radius={i % 5 === 0 ? 0.016 : 0.008} speed={0.5 + (i % 7) * 0.11} offset={i * 0.47} pulse={0.42} />)}
-    <FiberBundle seed={8} origin={[0, 0, 0]} count={18} />
+  return <group rotation={[tilt, tilt * 0.42, tilt * 0.2]}>
+    <mesh ref={ref}><sphereGeometry args={[size, 18, 18]} /><meshBasicMaterial color={color} /><pointLight color={color} intensity={1.8} distance={1.4} /></mesh>
   </group>;
 }
 
+function NeuralCore() {
+  const core = useRef(), orbitA = useRef(), orbitB = useRef(), orbitC = useRef();
+  const particles = useMemo(() => {
+    const rand = seeded(820);
+    return Array.from({ length: 64 }, (_, i) => {
+      const angle = rand() * Math.PI * 2, radius = 2.25 + rand() * 1.35;
+      return { position: [Math.cos(angle) * radius, (rand() - 0.5) * 2.4, Math.sin(angle) * radius * 0.48], size: 0.018 + rand() * 0.035, color: i % 9 === 0 ? C.gold : i % 3 === 0 ? C.violet : C.cyan };
+    });
+  }, []);
+  useFrame(({ clock }) => {
+    const t = clock.elapsedTime;
+    if (core.current) { core.current.rotation.y = t * 0.18; core.current.rotation.x = Math.sin(t * 0.24) * 0.12; core.current.scale.setScalar(1 + Math.sin(t * 1.4) * 0.035); }
+    if (orbitA.current) orbitA.current.rotation.z = t * 0.16;
+    if (orbitB.current) orbitB.current.rotation.x = 0.9 + Math.sin(t * 0.22) * 0.16;
+    if (orbitC.current) orbitC.current.rotation.y = t * -0.12;
+  });
+  return <group position={[4.8, 0.15, -6]} scale={1.24}>
+    <pointLight color={C.cyan} intensity={34} distance={13} /><pointLight color={C.violet} intensity={18} distance={10} position={[0, 1.2, -1]} />
+    <mesh><sphereGeometry args={[1.28, 32, 32]} /><meshBasicMaterial color={C.blue} transparent opacity={0.055} /></mesh>
+    <mesh ref={core}><icosahedronGeometry args={[0.72, 3]} /><meshPhysicalMaterial color="#b8faff" emissive="#36d9d2" emissiveIntensity={2.4} roughness={0.12} metalness={0.28} transmission={0.12} thickness={1.1} clearcoat={1} /></mesh>
+    <mesh scale={1.13}><icosahedronGeometry args={[0.72, 2]} /><meshBasicMaterial color={C.cyan} wireframe transparent opacity={0.3} /></mesh>
+    <group ref={orbitA}>
+      <mesh rotation={[Math.PI / 2.8, 0.18, 0]}><torusGeometry args={[2.55, 0.012, 8, 180]} /><meshBasicMaterial color={C.cyan} transparent opacity={0.72} /></mesh>
+      <OrbitalElectron radius={2.55} speed={0.72} phase={0.2} tilt={0.48} color={C.ice} size={0.105} />
+      <OrbitalElectron radius={2.55} speed={0.72} phase={Math.PI} tilt={0.48} color={C.gold} size={0.07} />
+    </group>
+    <group ref={orbitB}>
+      <mesh rotation={[0.4, 0.2, Math.PI / 2.7]} scale={[1, 0.72, 1]}><torusGeometry args={[2.95, 0.01, 8, 180]} /><meshBasicMaterial color={C.violet} transparent opacity={0.68} /></mesh>
+      <OrbitalElectron radius={2.95} speed={-0.48} phase={1.8} tilt={1.08} color={C.violet} size={0.09} />
+    </group>
+    <group ref={orbitC}>
+      <mesh rotation={[0.2, Math.PI / 2.4, 0]} scale={[1, 0.66, 1]}><torusGeometry args={[2.25, 0.009, 8, 180]} /><meshBasicMaterial color={C.blue} transparent opacity={0.58} /></mesh>
+      <OrbitalElectron radius={2.25} speed={0.9} phase={3.5} tilt={-0.72} color={C.cyan} size={0.065} />
+    </group>
+    {particles.map((p, i) => <mesh key={i} position={p.position}><sphereGeometry args={[p.size, 8, 8]} /><meshBasicMaterial color={p.color} transparent opacity={0.58} /></mesh>)}
+    <FiberBundle seed={8} origin={[0, 0, 0]} count={22} />
+  </group>;
+}
 function InterfaceSlab({ position, rotation, scale, accent = C.cyan, seed = 1 }) {
   const ref = useRef();
   const rand = useMemo(() => seeded(seed), [seed]);
@@ -243,9 +263,10 @@ export function HeroScene() {
     </div>
     <ExperienceEngine/>
     <div className="hero-content reveal">
-      <span className="eyebrow">GABRIEL ALEJANDRO QUISPE VASQUEZ · 2026</span>
-      <h1>Ideas que<br /><span>se vuelven</span><br />sistemas.</h1>
-      <p>Ingeniería de Sistemas · Automatización · Desarrollo · Creatividad digital</p>
+      <span className="eyebrow">PORTAFOLIO PERSONAL · 2026</span>
+      <h1 className="hero-name"><span>GABRIEL ALEJANDRO</span><span>QUISPE <em>VASQUEZ</em></span></h1>
+      <h2 className="hero-statement">Ideas que se vuelven sistemas.</h2>
+      <p>Estudiante de Ingeniería de Sistemas · Planner TMS · Automatización y experiencias digitales.</p>
       <div className="hero-tags"><span>AUTOMATION</span><span>WEB & 3D</span><span>DATA SYSTEMS</span><span>GAME DEV</span></div>
       <a href="#about" className="scroll-cue">EXPLORAR MI UNIVERSO <span>↓</span></a>
     </div>
