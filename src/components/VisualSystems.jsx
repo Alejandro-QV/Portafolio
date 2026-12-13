@@ -92,10 +92,10 @@ export function VisualPanel({ type, className = "" }) {
       <path d="M40 400L210 90L380 400Z" fill="#72f4e5" fillOpacity=".08" stroke="#72f4e5" strokeOpacity=".5"/>
       <path d="M210 90L490 90L660 400H380Z" fill="#9e8cff" fillOpacity=".08" stroke="#9e8cff" strokeOpacity=".45"/>
       <path d="M210 90L380 400L490 90M40 400L490 90M210 90L660 400" stroke="#d5f6f4" strokeOpacity=".24"/>
-      <g fill="#dffdfa"><rect x="94" y="332" width="76" height="10" rx="2"/><rect x="248" y="246" width="98" height="10" rx="2"/><rect x="448" y="332" width="102" height="10" rx="2"/></g>
-      <g fill="#72f4e5"><rect x="120" y="350" width="24" height="24"/><rect x="284" y="264" width="24" height="24"/><rect x="486" y="350" width="24" height="24"/></g>
-      <text x="42" y="44" fill="#b6d9de" fontSize="11" fontFamily="monospace">SYSTEMS THINKING / CONNECTED DISCIPLINES</text>
-      <text x="88" y="310" fill="#dffdfa" fontSize="14">ENGINEERING</text><text x="260" y="222" fill="#dffdfa" fontSize="14">AUTOMATION</text><text x="454" y="310" fill="#dffdfa" fontSize="14">CREATIVITY</text>
+      <g fill="#315c50"><rect x="94" y="332" width="76" height="10" rx="2"/><rect x="248" y="246" width="98" height="10" rx="2"/><rect x="448" y="332" width="102" height="10" rx="2"/></g>
+      <g fill="#426f60"><rect x="120" y="350" width="24" height="24"/><rect x="284" y="264" width="24" height="24"/><rect x="486" y="350" width="24" height="24"/></g>
+      <text x="42" y="44" fill="#314a45" fontSize="11" fontFamily="monospace">SYSTEMS THINKING / CONNECTED DISCIPLINES</text>
+      <text x="88" y="310" fill="#203c35" fontSize="14">ENGINEERING</text><text x="260" y="222" fill="#203c35" fontSize="14">AUTOMATION</text><text x="454" y="310" fill="#203c35" fontSize="14">CREATIVITY</text>
     </svg>}
     {type === "manifesto" && <svg viewBox="0 0 900 500">
       <g transform="translate(55 55)">
@@ -103,8 +103,8 @@ export function VisualPanel({ type, className = "" }) {
         <path d="M170 40L340 320L500 40Z" fill="#a78bfa" fillOpacity=".12" stroke="#a78bfa" strokeWidth="2"/>
         <path d="M340 320L500 40L670 320Z" fill="#c8ee79" fillOpacity=".1" stroke="#c8ee79" strokeWidth="2"/>
         <path d="M0 320H670M170 40L500 40" stroke="#e5ffff" strokeOpacity=".35" strokeDasharray="5 8"/>
-        <g fill="#e5ffff" fontSize="13" fontFamily="monospace"><text x="90" y="355">IDEA</text><text x="300" y="355">LOGIC</text><text x="555" y="355">IMPACT</text></g>
-        <g fill="#72f4e5"><rect x="148" y="170" width="44" height="44" transform="rotate(45 170 192)"/><rect x="478" y="170" width="44" height="44" transform="rotate(45 500 192)"/></g>
+        <g fill="#203c35" fontSize="13" fontFamily="monospace"><text x="90" y="355">IDEA</text><text x="300" y="355">LOGIC</text><text x="555" y="355">IMPACT</text></g>
+        <g fill="#315c50"><rect x="148" y="170" width="44" height="44" transform="rotate(45 170 192)"/><rect x="478" y="170" width="44" height="44" transform="rotate(45 500 192)"/></g>
       </g>
       <text x="58" y="460" fill="#b8d8dc" fontSize="11" fontFamily="monospace">FROM CONCEPT TO SOMETHING THAT WORKS.</text>
     </svg>}
@@ -112,13 +112,13 @@ export function VisualPanel({ type, className = "" }) {
       <g transform="translate(38 40)">
         {["PY","JS","SQL","3D","BI"].map((v,i)=><g key={v} transform={`translate(${i*126} 0)`}>
           <path d="M0 18L22 0H92L114 18V174L92 192H22L0 174Z" fill={["#72f4e5","#8baaff","#c49cff","#c8ee79","#72f4e5"][i]} fillOpacity=".09" stroke={["#72f4e5","#8baaff","#c49cff","#c8ee79","#72f4e5"][i]} strokeOpacity=".6"/>
-          <text x="57" y="94" textAnchor="middle" fill="#e9fbff" fontSize="30" fontWeight="600">{v}</text>
-          <path d="M20 118H94" stroke="#d9f8f5" strokeOpacity=".3"/><text x="57" y="145" textAnchor="middle" fill="#a9c9d1" fontSize="9" fontFamily="monospace">{["AUTOMATE","DEVELOP","QUERY","CREATE","ANALYZE"][i]}</text>
+          <text x="57" y="94" textAnchor="middle" fill="#26352d" fontSize="30" fontWeight="600">{v}</text>
+          <path d="M20 118H94" stroke="#52685b" strokeOpacity=".65"/><text x="57" y="145" textAnchor="middle" fill="#53675a" fontSize="9" fontFamily="monospace">{["AUTOMATE","DEVELOP","QUERY","CREATE","ANALYZE"][i]}</text>
         </g>)}
       </g>
     </svg>}
     {type === "profile" && <svg viewBox="0 0 760 620">
-      <path d="M110 80H650V540H110Z" fill="#0b1723" fillOpacity=".3" stroke="#72f4e5" strokeOpacity=".3"/>
+      <path d="M110 80H650V540H110Z" fill="#0b1723" fillOpacity=".3" stroke="#72f4e5" strokeOpacity=".55"/>
       <path d="M110 160H650M110 240H650M110 320H650M110 400H650M110 480H650" stroke="#a6cbd2" strokeOpacity=".18"/>
       <g fill="#72f4e5" fontFamily="monospace" fontSize="12"><text x="138" y="128">01 / ENGINEERING</text><text x="138" y="208">02 / SUPPLY CHAIN</text><text x="138" y="288">03 / AUTOMATION</text><text x="138" y="368">04 / DATA & BI</text><text x="138" y="448">05 / DIGITAL EXPERIENCE</text></g>
       <g fill="#e9faff" fontSize="24" fontWeight="600"><text x="470" y="132">UPN</text><text x="470" y="212">TMS</text><text x="470" y="292">PY / SAP</text><text x="470" y="372">SQL</text><text x="470" y="452">WEB / 3D</text></g>
