@@ -49,91 +49,157 @@ export default function App() {
   useEffect(() => {
     document.documentElement.classList.add("app-ready");
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (!reduce) {
-      const ctx = gsap.context(() => {
-        gsap.utils.toArray(".reveal").forEach((element) => {
-          gsap.fromTo(element, { y: 54, opacity: 0 }, {
-            y: 0, opacity: 1, duration: 1.05, ease: "power3.out",
-            scrollTrigger: { trigger: element, start: "top 88%", once: true }
+    const desktop = window.matchMedia("(min-width: 801px)").matches;
+    const viewport = document.querySelector(".horizontal-viewport");
+    const track = document.querySelector(".horizontal-track");
+    let context;
+
+    if (!reduce && desktop && viewport && track) {
+      context = gsap.context(() => {
+        const horizontalTween = gsap.to(track, {
+          x: () => -(track.scrollWidth - window.innerWidth),
+          ease: "none",
+          scrollTrigger: {
+            trigger: viewport,
+            pin: true,
+            scrub: 1,
+            start: "top top",
+            end: () => `+=${Math.max(1, track.scrollWidth - window.innerWidth)}`,
+            invalidateOnRefresh: true,
+            anticipatePin: 1
+          }
+        });
+
+        gsap.utils.toArray(".horizontal-panel .reveal").forEach((element) => {
+          gsap.fromTo(element, { y: 38, opacity: 0 }, {
+            y: 0, opacity: 1, duration: 0.8, ease: "power3.out",
+            scrollTrigger: {
+              trigger: element.closest(".horizontal-panel"),
+              containerAnimation: horizontalTween,
+              start: "left 82%",
+              once: true
+            }
           });
         });
-        gsap.utils.toArray(".capability-row").forEach((element, index) => {
-          gsap.fromTo(element.querySelector(".capability-copy"), { x: index % 2 ? 42 : -42, opacity: 0 }, {
-            x: 0, opacity: 1, duration: 1, ease: "power3.out",
-            scrollTrigger: { trigger: element, start: "top 78%", once: true }
-          });
-        });
+
         gsap.to(".manifesto-word", {
           backgroundPositionX: "100%", ease: "none",
-          scrollTrigger: { trigger: ".manifesto", start: "top bottom", end: "bottom top", scrub: 1 }
+          scrollTrigger: {
+            trigger: ".manifesto",
+            containerAnimation: horizontalTween,
+            start: "left right",
+            end: "right left",
+            scrub: 1
+          }
         });
-      });
-      return () => { ctx.revert(); document.documentElement.classList.remove("app-ready"); };
+      }, viewport);
+
+      const navigate = (event) => {
+        const anchor = event.target.closest('a[href^="#"]');
+        if (!anchor) return;
+        const id = anchor.getAttribute("href").slice(1);
+        const target = document.getElementById(id);
+        if (!target) return;
+        const panel = target.classList.contains("horizontal-panel") ? target : target.closest(".horizontal-panel");
+        if (!panel) return;
+        event.preventDefault();
+        const maxX = Math.max(1, track.scrollWidth - window.innerWidth);
+        const progress = Math.min(1, Math.max(0, panel.offsetLeft / maxX));
+        const trigger = ScrollTrigger.getAll().find(item => item.trigger === viewport);
+        if (trigger) window.scrollTo({ top: trigger.start + progress * (trigger.end - trigger.start), behavior: "smooth" });
+      };
+      document.addEventListener("click", navigate);
+      const refresh = () => ScrollTrigger.refresh();
+      window.addEventListener("load", refresh);
+      const timer = window.setTimeout(refresh, 250);
+      return () => {
+        document.removeEventListener("click", navigate);
+        window.removeEventListener("load", refresh);
+        window.clearTimeout(timer);
+        context?.revert();
+        document.documentElement.classList.remove("app-ready");
+      };
     }
-    return () => document.documentElement.classList.remove("app-ready");
+
+    return () => {
+      context?.revert();
+      document.documentElement.classList.remove("app-ready");
+    };
   }, []);
 
-  return <main className="site-shell">
+  return <main className="site-shell" id="top">
     <ScrollProgress/>
     <Navigation/>
-    <HeroScene/>
+    <div className="horizontal-viewport">
+      <div className="horizontal-track">
+        <section className="horizontal-panel hero-panel" aria-label="Inicio">
+          <HeroScene/>
+        </section>
 
-    <section className="intro-band" id="about">
-      <div className="intro-meta reveal"><span>01 / A LITTLE ABOUT ME</span><span>LIMA, PERÚ · 2026</span></div>
-      <div className="intro-layout">
-        <h2 className="reveal">No veo la tecnología como una herramienta. <em>La veo como un lenguaje.</em></h2>
-        <div className="intro-aside reveal">
-          <span className="tiny-cross">✳</span>
-          <p>Soy estudiante de Ingeniería de Sistemas en UPN y Planner TMS. Me muevo entre operaciones, automatización, desarrollo y creatividad digital.</p>
-          <p>Me interesa entender problemas complejos y convertirlos en experiencias, sistemas y soluciones que tengan sentido.</p>
-          <a href="#work" className="text-link">CONOCE LO QUE CONSTRUYO <span>↘</span></a>
-        </div>
+        <section className="horizontal-panel intro-band" id="about">
+          <div className="intro-meta reveal"><span>01 / A LITTLE ABOUT ME</span><span>LIMA, PERÚ · 2026</span></div>
+          <div className="intro-layout">
+            <h2 className="reveal">No veo la tecnología como una herramienta. <em>La veo como un lenguaje.</em></h2>
+            <div className="intro-aside reveal">
+              <span className="tiny-cross">✳</span>
+              <p>Soy estudiante de Ingeniería de Sistemas en UPN y Planner TMS. Me muevo entre operaciones, automatización, desarrollo y creatividad digital.</p>
+              <p>Me interesa entender problemas complejos y convertirlos en experiencias, sistemas y soluciones que tengan sentido.</p>
+              <a href="#work" className="text-link">CONOCE LO QUE CONSTRUYO <span>↘</span></a>
+            </div>
+          </div>
+          <span className="panel-index">01 — 06</span>
+        </section>
+
+        <section className="horizontal-panel manifesto">
+          <div className="manifesto-kicker"><span>02 / MY APPROACH</span><span>THINK · BUILD · REPEAT</span></div>
+          <p className="manifesto-word">Curiosity<br/>into <span>creation.</span></p>
+          <div className="manifesto-bottom"><span>IDEAS WITH PURPOSE.</span><span>BUILT THROUGH EXPERIMENTATION.</span></div>
+          <span className="panel-index">02 — 06</span>
+        </section>
+
+        <section className="horizontal-panel work-section" id="work">
+          <div className="section-heading reveal">
+            <div><span className="section-kicker">03 / SELECTED WORK</span><h2>Ideas en<br/><em>movimiento.</em></h2></div>
+            <p>Una selección de proyectos donde la ingeniería, el diseño y la curiosidad se convierten en algo tangible.</p>
+          </div>
+          <div className="project-grid">{projects.map(project=><ProjectCard key={project.number} project={project}/>)}</div>
+          <div className="work-footnote"><span>FOUR EXPERIMENTS. ONE CURIOSITY.</span><span>KEEP MOVING →</span></div>
+          <span className="panel-index">03 — 06</span>
+        </section>
+
+        <section className="horizontal-panel capabilities-section" id="capabilities">
+          <div className="capabilities-heading reveal"><span className="section-kicker">04 / WHAT I DO</span><h2>Different tools.<br/><em>One mindset.</em></h2></div>
+          {capabilities.map((item,index)=><article className="capability-row" key={item.id}>
+            <div className="capability-number">{item.id}</div>
+            <div className="capability-copy"><span>{item.title}</span><h3>{item.headline}</h3><p>{item.copy}</p><small>{item.stack}</small></div>
+            <div className={`capability-signal signal-${index+1}`} aria-hidden="true"><i/><i/><i/><i/><b/></div>
+          </article>)}
+          <span className="panel-index">04 — 06</span>
+        </section>
+
+        <section className="horizontal-panel profile-section">
+          <div className="profile-orbit" aria-hidden="true"><i/><i/><i/><b/></div>
+          <div className="profile-content reveal">
+            <span className="section-kicker">05 / THE HUMAN BEHIND THE SCREEN</span>
+            <h2>Engineering<br/>with a <em>creative</em><br/>mindset.</h2>
+            <p>Estudiante de Ingeniería de Sistemas · UPN</p>
+            <p>Planner TMS · Supply Chain · Control Tower</p>
+            <div className="profile-skills"><span>PROBLEM SOLVING</span><span>CREATIVE DEVELOPMENT</span><span>CONTINUOUS LEARNING</span></div>
+          </div>
+          <span className="profile-coordinate">12°02' S / 77°02' W</span>
+          <span className="panel-index">05 — 06</span>
+        </section>
+
+        <footer className="horizontal-panel contact-section" id="contact">
+          <div className="contact-top"><span>06 / OPEN FOR WHAT'S NEXT</span><span>LET'S MAKE SOMETHING MATTER.</span></div>
+          <h2 className="reveal">Have an idea?<br/><em>Let's build it.</em></h2>
+          <div className="contact-bottom">
+            <a className="contact-main-link" href="https://github.com/Alejandro-QV" target="_blank" rel="noreferrer">EXPLORE MY GITHUB <span>↗</span></a>
+            <div><a href="https://github.com/Alejandro-QV/Portafolio" target="_blank" rel="noreferrer">PORTFOLIO REPOSITORY ↗</a><span>DESIGNED & BUILT BY ALEJANDRO QV · 2026</span></div>
+          </div>
+          <span className="panel-index">06 — 06</span>
+        </footer>
       </div>
-    </section>
-
-    <section className="manifesto">
-      <div className="manifesto-kicker"><span>02 / MY APPROACH</span><span>THINK · BUILD · REPEAT</span></div>
-      <p className="manifesto-word">Curiosity<br/>into <span>creation.</span></p>
-      <div className="manifesto-bottom"><span>IDEAS WITH PURPOSE.</span><span>BUILT THROUGH EXPERIMENTATION.</span></div>
-    </section>
-
-    <section className="work-section" id="work">
-      <div className="section-heading reveal">
-        <div><span className="section-kicker">03 / SELECTED WORK</span><h2>Ideas en<br/><em>movimiento.</em></h2></div>
-        <p>Una selección de proyectos donde la ingeniería, el diseño y la curiosidad se convierten en algo tangible.</p>
-      </div>
-      <div className="project-grid">{projects.map(project=><ProjectCard key={project.number} project={project}/>)}</div>
-      <div className="work-footnote"><span>FOUR EXPERIMENTS. ONE CURIOSITY.</span><span>SCROLL TO EXPLORE ↓</span></div>
-    </section>
-
-    <section className="capabilities-section" id="capabilities">
-      <div className="capabilities-heading reveal"><span className="section-kicker">04 / WHAT I DO</span><h2>Different tools.<br/><em>One mindset.</em></h2></div>
-      {capabilities.map((item,index)=><article className="capability-row" key={item.id}>
-        <div className="capability-number">{item.id}</div>
-        <div className="capability-copy"><span>{item.title}</span><h3>{item.headline}</h3><p>{item.copy}</p><small>{item.stack}</small></div>
-        <div className={`capability-signal signal-${index+1}`} aria-hidden="true"><i/><i/><i/><i/><b/></div>
-      </article>)}
-    </section>
-
-    <section className="profile-section">
-      <div className="profile-orbit" aria-hidden="true"><i/><i/><i/><b/></div>
-      <div className="profile-content reveal">
-        <span className="section-kicker">05 / THE HUMAN BEHIND THE SCREEN</span>
-        <h2>Engineering<br/>with a <em>creative</em><br/>mindset.</h2>
-        <p>Estudiante de Ingeniería de Sistemas · UPN</p>
-        <p>Planner TMS · Supply Chain · Control Tower</p>
-        <div className="profile-skills"><span>PROBLEM SOLVING</span><span>CREATIVE DEVELOPMENT</span><span>CONTINUOUS LEARNING</span></div>
-      </div>
-      <span className="profile-coordinate">12°02' S / 77°02' W</span>
-    </section>
-
-    <footer className="contact-section" id="contact">
-      <div className="contact-top"><span>06 / OPEN FOR WHAT'S NEXT</span><span>LET'S MAKE SOMETHING MATTER.</span></div>
-      <h2 className="reveal">Have an idea?<br/><em>Let's build it.</em></h2>
-      <div className="contact-bottom">
-        <a className="contact-main-link" href="https://github.com/Alejandro-QV" target="_blank" rel="noreferrer">EXPLORE MY GITHUB <span>↗</span></a>
-        <div><a href="https://github.com/Alejandro-QV/Portafolio" target="_blank" rel="noreferrer">PORTFOLIO REPOSITORY ↗</a><span>DESIGNED & BUILT BY ALEJANDRO QV · 2026</span></div>
-      </div>
-    </footer>
+    </div>
   </main>;
 }
