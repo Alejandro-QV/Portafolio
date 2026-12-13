@@ -326,7 +326,7 @@ export default function App() {
         gsap.utils.toArray(".horizontal-panel").forEach((panel, index, panels) => {
           if (index === 0) return;
 
-          const effect = "journey"; // las transiciones por panel las hace initLusion (profundidad 3D)
+          const effect = panel.matches(".intro-band, .capabilities-section") ? "portal" : ["shatter", "glitch", "portal"][(index - 1) % 3];
           panel.dataset.transition = effect;
 
           if (effect === "shatter") {

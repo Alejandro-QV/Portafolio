@@ -35,58 +35,6 @@ export function initLusion(horizontalTween) {
   const cleanups = [];
   const link = { trigger: null, containerAnimation: horizontalTween };
 
-  // 0. Viaje 3D entre paneles: cada página entra "abriéndose" desde el fondo y sale plegándose hacia atrás.
-  const panels = gsap.utils.toArray(".horizontal-panel");
-  panels.forEach((panel, i) => {
-    if (i > 0) {
-      gsap.fromTo(panel, { rotationY: 48, z: -380, scale: .9, opacity: .45, transformOrigin: "0% 50%" }, {
-        rotationY: 0, z: 0, scale: 1, opacity: 1, ease: "power2.out", immediateRender: true,
-        scrollTrigger: { ...link, trigger: panel, start: "left 100%", end: "left 30%", scrub: .6, invalidateOnRefresh: true }
-      });
-    }
-    if (i < panels.length - 1) {
-      gsap.fromTo(panel, { rotationY: 0, z: 0, scale: 1 }, {
-        rotationY: -44, z: -420, scale: .9, opacity: .4, transformOrigin: "100% 50%", ease: "power2.in", immediateRender: false,
-        scrollTrigger: { ...link, trigger: panel, start: "right 68%", end: "right 0%", scrub: .6, invalidateOnRefresh: true }
-      });
-    }
-  });
-
-  // Capas con profundidad dentro de cada panel (se mueven a distinta velocidad).
-  const layer = (selector, from, to, prop = "xPercent") => gsap.utils.toArray(selector).forEach((el, n) => {
-    const flip = n % 2 ? -1 : 1;
-    gsap.fromTo(el, { [prop]: from * flip }, { [prop]: to * flip, ease: "none",
-      scrollTrigger: { ...link, trigger: el.closest(".horizontal-panel"), start: "left right", end: "right left", scrub: true } });
-  });
-  layer(".section-heading", 12, -12);
-  layer(".capabilities-heading", 10, -10);
-  layer(".intro-aside", 26, -26);
-  layer(".contact-lead", 30, -30);
-  layer(".work-section .project-card", 9, -9, "yPercent");
-  layer(".capability-row", 6, -6);
-
-  // Líneas de velocidad: aparecen al acelerar el scroll (sensación de viaje/warp).
-  const warp = document.createElement("div");
-  warp.className = "lx-warp";
-  warp.setAttribute("aria-hidden", "true");
-  for (let k = 0; k < 14; k++) {
-    const line = document.createElement("i");
-    line.style.top = `${4 + k * 7 + (k * 37) % 5}%`;
-    line.style.height = `${1 + (k % 3)}px`;
-    line.style.width = `${28 + (k * 13) % 40}vw`;
-    line.style.right = `${-(k * 17) % 30}vw`;
-    warp.appendChild(line);
-  }
-  document.body.appendChild(warp);
-  const lenisW = window.__lenis;
-  const warpTick = () => {
-    const v = lenisW ? Math.min(1, Math.abs(lenisW.velocity) / 55) : 0;
-    warp.style.opacity = v < .03 ? 0 : (v * .9).toFixed(3);
-    warp.style.setProperty("--warp", (.5 + v * 1.6).toFixed(3));
-  };
-  gsap.ticker.add(warpTick);
-  cleanups.push(() => { gsap.ticker.remove(warpTick); warp.remove(); });
-
   // 1. Palabras gigantes de fondo: se deslizan a otra velocidad que el panel (profundidad).
   gsap.utils.toArray(".ghost-word").forEach((word) => {
     const panel = word.closest(".horizontal-panel");

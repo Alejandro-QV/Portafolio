@@ -101,9 +101,3 @@ Objetivo: más calidad visual sin perder lo ganado en rendimiento. El build comp
 - Los titulares con máscara también **salen** subiendo línea por línea.
 - Las tarjetas de proyecto conservan la cortina y la inclinación con el cursor.
 - Los enlaces magnéticos de About y Contact mueven solo la flecha.
-
-# Viaje 3D entre páginas (v3.2) — `lusion.js` + CSS
-- Las secciones ya no se deslizan como diapositivas: cada página **se abre en 3D desde el fondo** al entrar y **se pliega hacia atrás** al salir (bisagra en el borde, perspectiva en el viewport).
-- **Capas con profundidad** dentro de cada panel (titulares, textos, tarjetas y filas se mueven a distinta velocidad).
-- **Líneas de velocidad** (efecto warp) que aparecen al acelerar el scroll.
-- Se reemplazan las transiciones shatter/glitch/portal anteriores.

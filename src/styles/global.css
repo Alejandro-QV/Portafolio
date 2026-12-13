@@ -1083,14 +1083,3 @@ html.lenis{scroll-behavior:auto}
 .lx-cursor.on-light.is-art .lx-ring{background:#18200f}
 .lx-cursor.on-light .lx-label{color:var(--acid)}
 @media (pointer:coarse){.lx-cursor{display:none}}
-
-/* ===== v3.2 · Viaje 3D entre paneles ===== */
-@media (min-width:801px) and (prefers-reduced-motion:no-preference){
-  .horizontal-viewport{perspective:1700px;perspective-origin:50% 50%}
-  .horizontal-track{perspective:none;transform-style:preserve-3d}
-  .lx-warp{position:fixed;inset:0;z-index:45;pointer-events:none;overflow:hidden;opacity:0;--warp:.5}
-  .lx-warp i{position:absolute;display:block;transform-origin:100% 50%;transform:scaleX(var(--warp));
-    background:linear-gradient(90deg,transparent,rgba(201,243,106,.0) 10%,rgba(201,243,106,.55) 70%,rgba(255,255,255,.9));}
-  .lx-warp i:nth-child(3n){background:linear-gradient(90deg,transparent,rgba(117,233,220,.55) 75%,rgba(255,255,255,.85))}
-  .lx-warp i:nth-child(4n){background:linear-gradient(90deg,transparent,rgba(160,140,255,.5) 75%,rgba(255,255,255,.8))}
-}
