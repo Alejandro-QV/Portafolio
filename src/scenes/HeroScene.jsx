@@ -35,10 +35,6 @@ function Warehouse({ position, scale = [1, 1, 1], accent = BLUE, label }) {
         <boxGeometry args={[5.8, 2.9, 4.4]} />
         <meshStandardMaterial color="#18263a" metalness={0.42} roughness={0.58} />
       </mesh>
-      <mesh position={[0, 2.95, 0]} rotation={[0, 0, Math.PI / 2]}>
-        <boxGeometry args={[4.6, 5.95, 0.12]} />
-        <meshStandardMaterial color="#263d56" metalness={0.5} roughness={0.45} />
-      </mesh>
       {[-1.8, 0, 1.8].map((x) => (
         <mesh key={x} position={[x, 1.2, 2.23]}>
           <boxGeometry args={[1.35, 2.15, 0.035]} />
