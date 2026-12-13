@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
+import { ExperienceEngine } from "./ExperienceEngine.jsx";
 
 const C = { cyan: "#72f4e5", blue: "#4b9cff", ice: "#d9f4ff", violet: "#9d83ff", gold: "#ffbd7b" };
 
@@ -240,6 +241,7 @@ export function HeroScene() {
         <World />
       </Canvas>
     </div>
+    <ExperienceEngine/>
     <div className="hero-content">
       <span className="eyebrow">GABRIEL ALEJANDRO QUISPE VASQUEZ · 2026</span>
       <h1>Ideas que<br /><span>se vuelven</span><br />sistemas.</h1>
