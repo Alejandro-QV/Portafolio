@@ -57,3 +57,10 @@ Objetivo: más calidad visual sin perder lo ganado en rendimiento. El build comp
 - Intro del hero: el nombre entra letra por letra (SplitText, se revierte al terminar) y las etiquetas rebotan en cascada.
 - Parallax: el texto del hero se queda atrás y se desvanece al avanzar; la rejilla de cada tarjeta se desliza más lento que la tarjeta.
 - Tarjetas de proyecto: inclinación 3D y destello que siguen al cursor (variables CSS + rAF, sin re-render de React).
+
+# Mejora de transiciones, fondos y distribución (v2.1)
+- Transiciones: *shatter* con onda desde el centro y rotación 3D; *glitch* con movimiento escalonado y bandas cian/magenta/blancas; *portal* con anillo de energía sincronizado al círculo; línea de luz nítida en el borde de cada panel.
+- Revelado de elementos con ligera rotación en las ilustraciones.
+- Fondos de cada panel (About, Work, What I do, Contact): degradados de luz + rejilla fina, en lugar de color plano.
+- Distribución: tarjetas de proyecto escalonadas (las pares bajan 1.8vh); filas de capacidades con hover (resaltado + número desplazado).
+- Ilustraciones de About, capacidades y Contact: líneas con flujo continuo; gráficas de "What I do" en bucle (barras, tendencia, cubo, nodos que se encienden al paso del pulso).

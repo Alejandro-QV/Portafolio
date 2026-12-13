@@ -263,11 +263,13 @@ export default function App() {
             y: offset,
             opacity: 0,
             scale: isVisual ? .94 : .985,
+            rotation: isVisual ? (fromAbove ? -2.5 : 2.5) : 0,
             transformOrigin: "center center"
           }, {
             y: 0,
             opacity: 1,
             scale: 1,
+            rotation: 0,
             duration: isVisual ? 1.2 : 1.0,
             ease: "power4.out",
             clearProps: "transform",
@@ -319,13 +321,15 @@ export default function App() {
               x: (i) => scatter[i].x,
               y: (i) => scatter[i].y,
               rotation: (i) => scatter[i].rotation,
+              rotationY: (i) => scatter[i].rotation * 1.3,
               scale: .18,
               opacity: .95
             }, {
-              x: 0, y: 0, rotation: 0, scale: 1, opacity: 0,
-              stagger: { each: .002, from: "random" },
-              ease: "power2.out",
-              duration: .9,
+              x: 0, y: 0, rotation: 0, rotationY: 0, scale: 1, opacity: 0,
+              rotationY: (i) => scatter[i].rotation * 1.3,
+              stagger: { amount: .5, grid: [rows, columns], from: "center" },
+              ease: "expo.out",
+              duration: 1,
               scrollTrigger: {
                 trigger: panel,
                 containerAnimation: horizontalTween,
@@ -343,9 +347,9 @@ export default function App() {
               rotation: (i) => scatter[i].rotation,
               scale: .16,
               opacity: .95,
-              stagger: { each: .0015, from: "center" },
-              ease: "power2.in",
-              duration: .8,
+              stagger: { amount: .42, grid: [rows, columns], from: "edges" },
+              ease: "power3.in",
+              duration: .85,
               scrollTrigger: {
                 trigger: panel,
                 containerAnimation: horizontalTween,
@@ -377,9 +381,9 @@ export default function App() {
               opacity: .9
             }, {
               x: 0, opacity: 0,
-              stagger: .035,
-              ease: "power2.out",
-              duration: .75,
+              stagger: .03,
+              ease: "steps(7)",
+              duration: .7,
               scrollTrigger: {
                 trigger: panel,
                 containerAnimation: horizontalTween,
@@ -393,8 +397,8 @@ export default function App() {
             }, {
               skewX: 0,
               x: 0,
-              ease: "power2.out",
-              duration: .8,
+              ease: "steps(5)",
+              duration: .6,
               scrollTrigger: {
                 trigger: panel,
                 containerAnimation: horizontalTween,
@@ -405,6 +409,14 @@ export default function App() {
           }
 
           if (effect === "portal") {
+            const ring = document.createElement("div");
+            ring.className = "transition-ring";
+            ring.setAttribute("aria-hidden", "true");
+            panel.appendChild(ring);
+            gsap.fromTo(ring, { scale: .02, opacity: .95 }, {
+              scale: 22, opacity: 0, ease: "power2.out", duration: 1,
+              scrollTrigger: { trigger: panel, containerAnimation: horizontalTween, start: "left 96%", toggleActions: "play none none reverse", invalidateOnRefresh: true }
+            });
             gsap.fromTo(panel, {
               clipPath: "circle(0% at 52% 50%)",
               opacity: .35,

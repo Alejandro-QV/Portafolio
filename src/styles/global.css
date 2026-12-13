@@ -313,8 +313,15 @@ a{color:inherit;text-decoration:none}
 }
 
 
-/* El contenido principal permanece visible aunque falle la secuencia de entrada.
-   El loader cubre el hero mientras carga; esta regla evita ocultarlo indefinidamente. */
+/* KEEP THE HERO EMPTY UNTIL ITS ENTRY SEQUENCE IS READY */
+.site-shell:not(.intro-sequence-active) .hero-content,
+.site-shell:not(.intro-sequence-active) .hero-content>*,
+.site-shell:not(.intro-sequence-active) .hero-index,
+.site-shell:not(.intro-sequence-active) .hero-hud,
+.site-shell:not(.intro-sequence-active) .navigation{
+  visibility:hidden!important;
+  opacity:0!important;
+}
 .site-shell.intro-sequence-active .hero-content,
 .site-shell.intro-sequence-active .hero-index,
 .site-shell.intro-sequence-active .hero-hud,
@@ -897,3 +904,40 @@ a{color:inherit;text-decoration:none}
   @keyframes aTwinkle{0%,100%{opacity:.15}50%{opacity:1}}
   @keyframes aDash{to{stroke-dashoffset:-30}}
 }
+
+/* ===== Mejora de las demás secciones: fondos, distribución y transiciones ===== */
+.v-march{stroke-dasharray:6 8}
+.intro-band{background:radial-gradient(60% 55% at 88% 12%,rgba(168,200,140,.38),transparent 70%),radial-gradient(45% 45% at 4% 96%,rgba(182,164,213,.3),transparent 70%),linear-gradient(rgba(16,17,20,.05) 1px,transparent 1px) 0 0/72px 72px,linear-gradient(90deg,rgba(16,17,20,.05) 1px,transparent 1px) 0 0/72px 72px,var(--paper)}
+.work-section{background:radial-gradient(50% 60% at 8% 0%,rgba(75,156,255,.13),transparent 70%),radial-gradient(40% 55% at 55% 100%,rgba(114,244,229,.07),transparent 70%),radial-gradient(40% 55% at 96% 90%,rgba(157,131,255,.14),transparent 70%),#0a0c10}
+.capabilities-section{background:radial-gradient(55% 50% at 100% 0%,rgba(155,139,210,.24),transparent 70%),radial-gradient(50% 55% at 0% 100%,rgba(67,203,187,.2),transparent 70%),linear-gradient(rgba(18,21,16,.04) 1px,transparent 1px) 0 0/64px 64px,linear-gradient(90deg,rgba(18,21,16,.04) 1px,transparent 1px) 0 0/64px 64px,#e7e8e1}
+.contact-section{background:radial-gradient(70% 80% at 18% 8%,rgba(255,255,255,.42),transparent 60%),radial-gradient(60% 70% at 100% 100%,rgba(52,80,28,.34),transparent 65%),#c8ee79}
+.capability-row{transition:background .45s ease,border-color .45s ease}
+.capability-number{transition:transform .45s cubic-bezier(.2,.7,.2,1),color .45s ease}
+@media (hover:hover){
+  .capability-row:hover{background:linear-gradient(90deg,rgba(130,155,101,.13),transparent 72%);border-top-color:rgba(70,100,45,.55)}
+  .capability-row:hover .capability-number{transform:translateX(8px);color:#2f4a22}
+}
+@media (min-width:801px) and (prefers-reduced-motion:no-preference){
+  /* ritmo escalonado: las tarjetas pares bajan un poco, la fila deja de verse como una cuadrícula rígida */
+  .work-section .project-card:nth-child(even){transform:translateY(1.8vh)}
+  /* línea de luz nítida en el borde de cada panel al entrar */
+  .panel-fold-light{background:linear-gradient(90deg,rgba(255,255,255,.6) 0,rgba(255,255,255,.6) 1px,transparent 2px),linear-gradient(90deg,rgba(114,244,229,0),rgba(114,244,229,.14) 18%,rgba(157,131,255,.16) 48%,rgba(255,255,255,.04) 70%,transparent)}
+  .transition-ring{position:absolute;z-index:18;pointer-events:none;left:52%;top:50%;width:20vmin;height:20vmin;margin:-10vmin 0 0 -10vmin;border-radius:50%;background:radial-gradient(circle,transparent 60%,rgba(114,244,229,.5) 66%,rgba(157,131,255,.32) 71%,transparent 78%);will-change:transform,opacity}
+  .transition-glitch i:nth-child(even){background:linear-gradient(90deg,transparent,rgba(255,90,170,.3) 22%,rgba(114,244,229,.22) 60%,transparent)}
+  .transition-glitch i:nth-child(3n){height:1.2%!important;background:rgba(255,255,255,.35)}
+  /* bucles continuos en las gráficas de "What I do" */
+  .capability-graphic-3 .chart-bar{animation:dataRise 3.4s cubic-bezier(.2,.7,.2,1) infinite alternate}
+  .capability-graphic-3 .chart-trend{animation:trendLoop 5s ease-in-out infinite}
+  .capability-graphic-3 .chart-point{transform-box:fill-box;transform-origin:center;animation:aPing 2.4s ease-in-out infinite}
+  .capability-graphic-2 .design-cube{transform-box:fill-box;transform-origin:center;animation:cubeSpin 6s ease-in-out infinite}
+  .capability-graphic-2 .design-shape{animation:visualFloat 4s ease-in-out infinite}
+  .capability-graphic-2 .design-connector{animation:workflowDash 2s linear infinite}
+  .capability-graphic-1 .flow-node rect{transform-box:fill-box;transform-origin:center;animation:nodePop 4s ease-in-out infinite}
+  .capability-graphic-1 .flow-node-1 rect{animation-delay:1.33s}.capability-graphic-1 .flow-node-2 rect{animation-delay:2.67s}.capability-graphic-1 .flow-node-3 rect{animation-delay:4s}
+}
+@keyframes aDash14{to{stroke-dashoffset:-28}}
+@keyframes aDash11{to{stroke-dashoffset:-22}}
+@keyframes trendLoop{0%{stroke-dashoffset:260}45%,85%{stroke-dashoffset:0}100%{stroke-dashoffset:-260}}
+@keyframes cubeSpin{0%,100%{transform:rotate(0) scale(1)}50%{transform:rotate(12deg) scale(1.12)}}
+@keyframes nodePop{0%,18%,100%{transform:scale(1)}8%{transform:scale(1.1)}}
+@media (prefers-reduced-motion:no-preference){.a-dash14{animation-name:aDash14}.a-dash11{animation-name:aDash11}}

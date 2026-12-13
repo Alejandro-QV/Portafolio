@@ -96,12 +96,12 @@ export function VisualPanel({ type, className = "" }) {
     <div className="visual-caption"><span>{captions[type]?.[0]}</span><i>✳</i></div>
     {type === "about" && <svg className="visual-art visual-art-about" viewBox="0 0 700 500" role="presentation">
       <defs><linearGradient id="langBlock" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#d7e7c8"/><stop offset="1" stopColor="#789c7c"/></linearGradient><linearGradient id="langSystem" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#b6a4d5"/><stop offset="1" stopColor="#51436c"/></linearGradient></defs>
-      <g fill="none" stroke="#526f50" strokeWidth="2"><path d="M112 136H252L300 184H404"/><path d="M112 250H252L300 298H404"/><path d="M404 184L470 250L404 316"/></g>
+      <g className="v-march a-dash a-dash14" fill="none" stroke="#526f50" strokeWidth="2"><path d="M112 136H252L300 184H404"/><path d="M112 250H252L300 298H404"/><path d="M404 184L470 250L404 316"/></g>
       <g className="visual-float visual-float-a"><rect x="58" y="102" width="154" height="68" rx="9" fill="#f7f5e9" stroke="#78966a" strokeWidth="2"/><text x="78" y="128" fill="#3b5b40" fontSize="10" fontFamily="monospace">01 / IDEA</text><text x="78" y="151" fill="#1d3326" fontSize="19" fontWeight="700" fontFamily="monospace">{'{ }'}</text></g>
       <g className="visual-float visual-float-b"><rect x="58" y="216" width="154" height="68" rx="9" fill="#e6edda" stroke="#78966a" strokeWidth="2"/><text x="78" y="242" fill="#3b5b40" fontSize="10" fontFamily="monospace">02 / LOGIC</text><path d="M80 261H186M80 270H160" stroke="#557b59" strokeWidth="3" strokeLinecap="round"/></g>
       <path d="M300 126L390 178V282L300 334L210 282V178Z" fill="url(#langBlock)" stroke="#365c43" strokeWidth="2"/>
       <path d="M300 126V334M210 178L390 282M390 178L210 282" stroke="#f3f4df" strokeOpacity=".8" strokeWidth="2"/>
-      <path d="M390 230H478" stroke="#526f50" strokeWidth="3"/><path d="M466 218L480 230L466 242" fill="none" stroke="#526f50" strokeWidth="3"/>
+      <path className="v-march a-dash a-dash14" d="M390 230H478" stroke="#526f50" strokeWidth="3"/><path d="M466 218L480 230L466 242" fill="none" stroke="#526f50" strokeWidth="3"/>
       <g className="visual-float visual-float-b"><path d="M478 164L588 164L642 230L588 296H478L424 230Z" fill="url(#langSystem)" stroke="#4c4165" strokeWidth="2"/><path d="M502 198H566M502 218H566M502 238H548" stroke="#f0eaf8" strokeWidth="4" strokeLinecap="round"/><text x="532" y="278" fill="#f7f0ff" fontSize="10" fontFamily="monospace" textAnchor="middle">03 / SYSTEM</text></g>
       <text x="58" y="70" fill="#3b5b40" fontSize="10" fontFamily="monospace">INPUT</text>
       <text x="496" y="342" fill="#3b5b40" fontSize="10" fontFamily="monospace">OUTPUT / REAL WORLD</text>
@@ -131,7 +131,7 @@ export function VisualPanel({ type, className = "" }) {
         <g fill="#9c8bd0"><rect x="565" y="178" width="18" height="31" rx="2"/><rect x="596" y="157" width="18" height="52" rx="2"/><rect x="627" y="144" width="18" height="65" rx="2"/><rect x="658" y="123" width="18" height="86" rx="2"/></g>
         <path d="M565 166L605 145L636 151L682 116" fill="none" stroke="#e0d6ff" strokeWidth="2.5"/><text x="627" y="240" textAnchor="middle" fill="#d7e9df" fontSize="10" fontFamily="monospace">SIGNAL / INSIGHT</text>
       </g>
-      <path d="M238 167H275M485 167H522" stroke="url(#capLine)" strokeWidth="3" strokeDasharray="5 5"/>
+      <path className="a-dash" d="M238 167H275M485 167H522" stroke="url(#capLine)" strokeWidth="3" strokeDasharray="5 5"/>
       <g fill="#435c4b" fontFamily="monospace" fontSize="9" textAnchor="middle"><text x="133" y="300">CONNECT</text><text x="380" y="300">DESIGN</text><text x="627" y="300">UNDERSTAND</text></g>
     </svg>}
     {type === "contact" && <svg className="visual-art visual-art-contact" viewBox="0 0 800 500" role="presentation">
@@ -142,10 +142,10 @@ export function VisualPanel({ type, className = "" }) {
         <path d="M66 178H244L304 250L244 322H66M734 178H556L496 250L556 322H734" fill="none" stroke="#819d59" strokeWidth="2"/>
       </g>
       <g fill="#253d27" fontFamily="monospace" fontSize="12" textAnchor="middle"><text x="154" y="112">YOUR IDEA</text><text x="646" y="112">MY TOOLKIT</text></g>
-      <path d="M260 250H540" stroke="url(#contactBridge)" strokeWidth="16" strokeLinecap="round"/><path d="M260 250H540" stroke="#f4f5dc" strokeWidth="2" strokeDasharray="5 9"/>
+      <path d="M260 250H540" stroke="url(#contactBridge)" strokeWidth="16" strokeLinecap="round"/><path className="a-dash a-dash14" d="M260 250H540" stroke="#f4f5dc" strokeWidth="2" strokeDasharray="5 9"/>
       <g className="visual-portal-light"><path d="M360 204L406 250L360 296M440 204L394 250L440 296" fill="none" stroke="#263d27" strokeWidth="5" strokeLinecap="square"/></g>
-      <circle cx="400" cy="250" r="18" fill="#eaf1cf" stroke="#405b31" strokeWidth="3"/><circle cx="400" cy="250" r="6" fill="#789a4e"/>
-      <path d="M400 268V390" stroke="#526b3c" strokeWidth="2" strokeDasharray="4 7"/><text x="400" y="424" fill="#253d27" fontSize="13" fontFamily="monospace" textAnchor="middle">LET'S BUILD SOMETHING MEANINGFUL</text>
+      <circle className="a-breathe" cx="400" cy="250" r="18" fill="#eaf1cf" stroke="#405b31" strokeWidth="3"/><circle cx="400" cy="250" r="6" fill="#789a4e"/>
+      <path className="a-dash a-dash11" d="M400 268V390" stroke="#526b3c" strokeWidth="2" strokeDasharray="4 7"/><text x="400" y="424" fill="#253d27" fontSize="13" fontFamily="monospace" textAnchor="middle">LET'S BUILD SOMETHING MEANINGFUL</text>
     </svg>}
   </div>;
 }
