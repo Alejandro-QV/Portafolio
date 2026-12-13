@@ -698,3 +698,44 @@ a{color:inherit;text-decoration:none}
   .project-modal-backdrop,.project-modal{animation:none}
   .project-art-trigger .project-visual-svg,.art-open-hint,.project-art-trigger::after{transition:none}
 }
+
+
+/* WHAT I DO: larger diagrams with readable labels */
+@media (min-width:801px){
+  .capabilities-section{padding:7vh 7vw 6vh}
+  .capabilities-section>.capabilities-heading{margin-bottom:2.5vh}
+  .capabilities-heading>h2{font-size:clamp(3rem,4.7vw,5.2rem)}
+  .capability-row{
+    grid-template-columns:54px minmax(0,1fr) minmax(300px,.9fr);
+    gap:clamp(20px,2.4vw,38px);
+    min-height:205px;
+    padding:24px 0;
+  }
+  .capability-graphic{height:210px;min-height:210px}
+  .capability-graphic svg{width:100%;height:100%;max-width:460px;overflow:visible}
+  .capability-graphic text{font-size:12px;letter-spacing:1.1px}
+  .capability-graphic .graphic-caption{font-size:10px;letter-spacing:1.6px;fill:#59694d}
+  .capability-graphic-1 .flow-node text{font-size:13px;letter-spacing:.6px}
+  .capability-graphic-1 .flow-node .node-index{font-size:10px}
+  .capability-graphic-3 .chart-point{r:5}
+}
+@media (max-width:800px){
+  .capability-row{grid-template-columns:34px minmax(0,1fr);gap:12px;padding:30px 0}
+  .capability-graphic{
+    grid-column:2;
+    width:100%;
+    height:190px;
+    min-height:190px;
+    margin-top:12px;
+    padding:8px 0;
+  }
+  .capability-graphic svg{width:100%;height:100%;max-width:440px;overflow:visible}
+  .capability-graphic text{font-size:12px;letter-spacing:1px}
+  .capability-graphic .graphic-caption{font-size:9px;letter-spacing:1.2px;fill:#59694d}
+  .capability-graphic-1 .flow-node text{font-size:12px}
+  .capability-graphic-1 .flow-node .node-index{font-size:9px}
+}
+@media(max-width:430px){
+  .capability-graphic{height:165px;min-height:165px}
+  .capability-graphic .graphic-caption{font-size:8px}
+}
