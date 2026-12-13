@@ -500,3 +500,91 @@ a{color:inherit;text-decoration:none}
   .contact-section h2{position:relative;z-index:1;width:100%;max-width:100%;margin:2vh 0;font-size:clamp(4rem,14vw,7rem)}
   .contact-section>*:not(.contact-visual){position:relative;z-index:1}
 }
+
+
+/* FINAL COMPOSITION: STRICT GRID, NO ARTWORK OVER COPY */
+@media(min-width:801px) and (prefers-reduced-motion:no-preference){
+  .intro-band{
+    display:grid;grid-template-columns:minmax(0,1.08fr) minmax(320px,.92fr);
+    grid-template-rows:auto minmax(0,1fr);align-items:center;column-gap:4vw;row-gap:3vh;
+    padding:9vh 8vw 10vh;isolation:isolate
+  }
+  .intro-band>.intro-meta{grid-column:1/-1;grid-row:1;position:relative;z-index:2}
+  .intro-band>.intro-layout{grid-column:1;grid-row:2;display:flex;flex-direction:column;align-items:flex-start;
+    width:100%;max-width:none;min-width:0;gap:3vh;margin:0;padding:0;position:relative;z-index:2}
+  .intro-band .intro-layout h2{width:100%;max-width:100%;font-size:clamp(2.8rem,4.3vw,5.1rem);line-height:.98}
+  .intro-band .intro-aside{width:100%;max-width:520px;margin:0}
+  .intro-band>.about-visual{grid-column:2;grid-row:2;position:relative;inset:auto;width:100%;height:58vh;
+    max-width:none;max-height:560px;min-width:0;transform:none;opacity:1;z-index:1;align-self:center}
+  
+  .manifesto{
+    display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,.95fr);
+    grid-template-rows:auto minmax(0,1fr) auto;align-items:center;column-gap:3vw;row-gap:2vh;
+    padding:8vh 8vw 7vh;isolation:isolate
+  }
+  .manifesto>.manifesto-kicker{grid-column:1/-1;grid-row:1;position:relative;z-index:2}
+  .manifesto>.manifesto-word{grid-column:1;grid-row:2;position:relative;z-index:2;
+    width:100%;max-width:100%;font-size:clamp(4.6rem,8.2vw,8.8rem);line-height:.88;margin:0}
+  .manifesto>.manifesto-visual{grid-column:2;grid-row:2;position:relative;inset:auto;width:100%;height:50vh;
+    max-width:none;transform:none;opacity:1;z-index:1;align-self:center}
+  .manifesto>.manifesto-bottom{grid-column:1/-1;grid-row:3;position:relative;z-index:2}
+  
+  .capabilities-section{display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:0;isolation:isolate}
+  .capabilities-section>.capabilities-heading{
+    display:grid;grid-template-columns:minmax(0,1.05fr) minmax(280px,.95fr);align-items:center;column-gap:4vw;
+    width:100%;min-height:0;margin:0 0 2.5vh;position:relative;z-index:2
+  }
+  .capabilities-heading>.section-kicker{grid-column:1;grid-row:1}
+  .capabilities-heading>h2{grid-column:1;grid-row:2;width:100%;max-width:100%;font-size:clamp(3.3rem,5.4vw,6rem)}
+  .capabilities-heading>.capabilities-visual{grid-column:2;grid-row:1/3;position:relative;inset:auto;width:100%;height:clamp(150px,22vh,205px);
+    max-width:none;margin:0;transform:none;opacity:1;z-index:1;align-self:center}
+  .capabilities-section>.capability-row{position:relative;z-index:2}
+  
+  .profile-section{
+    display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,.95fr);grid-template-rows:1fr;
+    align-items:center;column-gap:4vw;padding:10vh 9vw;isolation:isolate
+  }
+  .profile-section>.profile-content{grid-column:1;grid-row:1;width:100%;max-width:760px;min-width:0;position:relative;z-index:2}
+  .profile-section>.profile-visual{grid-column:2;grid-row:1;position:relative;inset:auto;width:100%;height:62vh;
+    max-width:none;max-height:600px;transform:none;opacity:1;z-index:1;align-self:center}
+  .profile-section>.profile-coordinate{position:absolute;right:4vw;bottom:24px;z-index:2}
+  .profile-section>.profile-orbit{display:none}
+  
+  .contact-section{
+    display:grid;grid-template-columns:minmax(0,1.05fr) minmax(320px,.95fr);
+    grid-template-rows:auto minmax(0,1fr) auto;align-items:center;column-gap:3vw;row-gap:2vh;
+    padding:8vh 8vw 5vh;isolation:isolate
+  }
+  .contact-section>.contact-top{grid-column:1/-1;grid-row:1;position:relative;z-index:2}
+  .contact-section>h2{grid-column:1;grid-row:2;position:relative;z-index:2;width:100%;max-width:100%;
+    font-size:clamp(4.2rem,7.5vw,8rem);line-height:.88;margin:0}
+  .contact-section>.contact-visual{grid-column:2;grid-row:2;position:relative;inset:auto;width:100%;height:52vh;
+    max-width:none;transform:none;opacity:1;z-index:1;align-self:center}
+  .contact-section>.contact-bottom{grid-column:1/-1;grid-row:3;position:relative;z-index:2}
+}
+@media(max-width:800px){
+  .intro-band,.manifesto,.capabilities-section,.profile-section,.contact-section{display:flex;flex-direction:column;align-items:stretch;gap:1.4rem}
+  .intro-band>.intro-meta,.intro-band>.intro-layout,.intro-band>.about-visual,
+  .manifesto>.manifesto-kicker,.manifesto>.manifesto-word,.manifesto>.manifesto-visual,.manifesto>.manifesto-bottom,
+  .capabilities-section>.capabilities-heading,.profile-section>.profile-content,.profile-section>.profile-visual,
+  .contact-section>.contact-top,.contact-section>h2,.contact-section>.contact-visual,.contact-section>.contact-bottom{
+    position:relative;inset:auto;grid-column:auto;grid-row:auto;width:100%;max-width:100%;transform:none
+  }
+  .intro-band>.about-visual,.manifesto>.manifesto-visual,.profile-section>.profile-visual,.contact-section>.contact-visual{
+    height:auto;min-height:230px;aspect-ratio:1.5/1;margin:1rem 0;opacity:1
+  }
+  .capabilities-section>.capabilities-heading{display:flex;flex-direction:column;align-items:stretch;gap:1rem}
+  .capabilities-heading>.capabilities-visual{position:relative;inset:auto;width:100%;height:150px;margin:0;opacity:1}
+  .intro-band>.intro-layout{display:flex;flex-direction:column;gap:1.5rem;padding:0}
+  .intro-band .intro-layout h2,.intro-band .intro-aside{width:100%;max-width:100%;margin:0}
+  .manifesto>.manifesto-word{max-width:100%;font-size:clamp(4.2rem,14vw,7rem)}
+  .profile-section>.profile-content{width:100%;max-width:none}
+  .contact-section>h2{font-size:clamp(4rem,14vw,7rem);margin:1rem 0}
+}
+
+/* Contrast is chosen against each section's actual surface */
+.about-visual svg{filter:drop-shadow(0 8px 22px rgba(20,40,34,.2))}
+.manifesto-visual svg{filter:drop-shadow(0 8px 24px rgba(20,35,18,.24))}
+.capabilities-visual svg{filter:drop-shadow(0 8px 20px rgba(15,25,32,.22))}
+.profile-visual svg{filter:drop-shadow(0 8px 24px rgba(0,0,0,.28))}
+.contact-visual svg{filter:drop-shadow(0 8px 24px rgba(20,28,8,.24))}
