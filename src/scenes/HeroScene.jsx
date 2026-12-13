@@ -2,178 +2,218 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 
-const COLORS = {
-  ink: "#050914",
-  blue: "#438dff",
-  cyan: "#65f0df",
-  violet: "#9c7cff",
-  amber: "#ffad75",
-  pale: "#d8edff",
-};
+const C = { cyan: "#72f4e5", blue: "#4b9cff", ice: "#d9f4ff", violet: "#9d83ff", gold: "#ffbd7b" };
 
-function OrganicForm({ position, scale, color, seed = 1, speed = 0.12 }) {
-  const mesh = useRef(null);
-  const geometry = useMemo(() => {
-    const geo = new THREE.IcosahedronGeometry(1, 5);
-    const p = geo.attributes.position;
-    const v = new THREE.Vector3();
-    for (let i = 0; i < p.count; i++) {
-      v.fromBufferAttribute(p, i);
-      const n =
-        Math.sin(v.x * 3.1 + seed) * Math.cos(v.y * 2.4 - seed) * 0.075 +
-        Math.sin(v.z * 4.2 + seed * 2) * 0.045 +
-        Math.cos((v.x + v.y) * 5.2) * 0.025;
-      v.normalize().multiplyScalar(1 + n);
-      p.setXYZ(i, v.x, v.y, v.z);
-    }
-    geo.computeVertexNormals();
-    return geo;
-  }, [seed]);
-
-  useFrame(({ clock }) => {
-    if (!mesh.current) return;
-    const t = clock.elapsedTime;
-    mesh.current.rotation.x = Math.sin(t * speed + seed) * 0.13;
-    mesh.current.rotation.y += 0.0009 + speed * 0.002;
-    mesh.current.position.y = position[1] + Math.sin(t * speed * 1.8 + seed) * 0.12;
-  });
-
-  return (
-    <mesh ref={mesh} geometry={geometry} position={position} scale={scale}>
-      <meshPhysicalMaterial color={color} roughness={0.32} metalness={0.3} clearcoat={0.8} clearcoatRoughness={0.2} />
-    </mesh>
-  );
+function seeded(seed) {
+  let s = seed >>> 0;
+  return () => {
+    s = (s * 1664525 + 1013904223) >>> 0;
+    return s / 4294967296;
+  };
 }
 
-function FlowingRibbon({ points, color, radius = 0.025, opacity = 0.8, speed = 0.12, phase = 0 }) {
-  const ref = useRef(null);
-  const curve = useMemo(() => new THREE.CatmullRomCurve3(points.map((p) => new THREE.Vector3(...p))), [points]);
-  const geometry = useMemo(() => new THREE.TubeGeometry(curve, 180, radius, 8, false), [curve, radius]);
+function CircuitTrace({ points, color = C.cyan, radius = 0.012, pulse = 0.8, speed = 1, offset = 0 }) {
+  const line = useRef();
+  const bead = useRef();
+  const curve = useMemo(() => new THREE.CatmullRomCurve3(points.map(p => new THREE.Vector3(...p)), false, "catmullrom", 0.35), [points]);
+  const tube = useMemo(() => new THREE.TubeGeometry(curve, 96, radius, 5, false), [curve, radius]);
   useFrame(({ clock }) => {
-    if (!ref.current) return;
-    ref.current.material.emissiveIntensity = 0.7 + Math.sin(clock.elapsedTime * speed + phase) * 0.35;
-  });
-  return (
-    <mesh ref={ref} geometry={geometry}>
-      <meshStandardMaterial color={color} emissive={color} emissiveIntensity={0.8} roughness={0.38} metalness={0.25} transparent opacity={opacity} />
-    </mesh>
-  );
-}
-
-function ShardField({ count = 150 }) {
-  const points = useRef(null);
-  const positions = useMemo(() => {
-    const values = new Float32Array(count * 3);
-    let seed = 17;
-    const random = () => {
-      seed = (seed * 16807) % 2147483647;
-      return (seed - 1) / 2147483646;
-    };
-    for (let i = 0; i < count; i++) {
-      const radius = 5 + random() * 13;
-      const angle = random() * Math.PI * 2;
-      values[i * 3] = Math.cos(angle) * radius * 1.35;
-      values[i * 3 + 1] = (random() - 0.5) * 11;
-      values[i * 3 + 2] = Math.sin(angle) * radius - 5;
-    }
-    return values;
-  }, [count]);
-  useFrame(({ clock }) => {
-    if (points.current) {
-      points.current.rotation.y = clock.elapsedTime * 0.008;
-      points.current.rotation.x = Math.sin(clock.elapsedTime * 0.04) * 0.025;
+    const t = clock.elapsedTime * speed + offset;
+    if (line.current) line.current.material.emissiveIntensity = pulse + (Math.sin(t * 2) + 1) * 0.35;
+    if (bead.current) {
+      const p = curve.getPoint((t * 0.075) % 1);
+      bead.current.position.copy(p);
+      bead.current.material.opacity = 0.35 + (Math.sin(t * 4) + 1) * 0.28;
     }
   });
   return (
-    <points ref={points} rotation={[0.12, 0, -0.08]}>
-      <bufferGeometry>
-        <bufferAttribute attach="attributes-position" args={[positions, 3]} />
-      </bufferGeometry>
-      <pointsMaterial color="#a9d9ff" size={0.025} sizeAttenuation transparent opacity={0.72} depthWrite={false} />
-    </points>
-  );
-}
-
-function NebulaCloud({ position, color, scale = 1 }) {
-  const ref = useRef(null);
-  useFrame(({ clock }) => {
-    if (ref.current) {
-      ref.current.rotation.z = Math.sin(clock.elapsedTime * 0.08 + position[0]) * 0.08;
-      ref.current.rotation.y += 0.00035;
-    }
-  });
-  return (
-    <group ref={ref} position={position} scale={scale}>
-      <OrganicForm position={[0, 0, 0]} scale={[1.7, 0.62, 0.82]} color={color} seed={2.3} speed={0.08} />
-      <OrganicForm position={[-1.1, 0.24, 0.3]} scale={[0.82, 0.48, 0.64]} color="#263e78" seed={5.1} speed={0.11} />
-      <OrganicForm position={[1.15, -0.16, -0.18]} scale={[0.94, 0.42, 0.72]} color="#255d78" seed={8.2} speed={0.09} />
+    <group>
+      <mesh geometry={tube} ref={line}>
+        <meshStandardMaterial color={color} emissive={color} emissiveIntensity={pulse} roughness={0.28} metalness={0.5} />
+      </mesh>
+      <mesh ref={bead}>
+        <sphereGeometry args={[radius * 3.8, 8, 8]} />
+        <meshBasicMaterial color={C.ice} transparent opacity={0.7} />
+      </mesh>
     </group>
   );
 }
 
-function Landscape() {
-  const terrain = useMemo(() => {
-    const geometry = new THREE.PlaneGeometry(42, 34, 90, 72);
-    const p = geometry.attributes.position;
-    for (let i = 0; i < p.count; i++) {
-      const x = p.getX(i);
-      const y = p.getY(i);
-      const ridge = Math.sin(x * 0.18 + Math.cos(y * 0.16)) * 0.42;
-      const folds = Math.sin(x * 0.43 + y * 0.24) * 0.13 + Math.cos(y * 0.38 - x * 0.12) * 0.12;
-      p.setZ(i, ridge + folds - 1.1);
+function FiberBundle({ seed = 1, origin = [0, 0, -4], count = 22, color = C.blue }) {
+  const group = useRef();
+  const paths = useMemo(() => {
+    const rand = seeded(seed);
+    return Array.from({ length: count }, (_, i) => {
+      const angle = (i / count) * Math.PI * 2 + (rand() - 0.5) * 0.22;
+      const reach = 2.4 + rand() * 4.5;
+      const lift = (rand() - 0.5) * 3.8;
+      const bend = (rand() - 0.5) * 2.1;
+      return [
+        [0, 0, 0],
+        [Math.cos(angle) * 0.7, lift * 0.25, Math.sin(angle) * 0.6],
+        [Math.cos(angle) * reach * 0.48 + bend, lift, Math.sin(angle) * reach * 0.48 - 0.4],
+        [Math.cos(angle) * reach + bend * 0.4, lift * 0.65 + (rand() - 0.5), Math.sin(angle) * reach - 1.2]
+      ];
+    });
+  }, [seed, count]);
+  useFrame(({ clock }) => {
+    if (group.current) {
+      group.current.rotation.y = Math.sin(clock.elapsedTime * 0.11 + seed) * 0.035;
+      group.current.rotation.z = Math.sin(clock.elapsedTime * 0.08 + seed) * 0.018;
     }
-    geometry.computeVertexNormals();
-    return geometry;
+  });
+  return <group ref={group} position={origin}>
+    {paths.map((p, i) => <CircuitTrace key={i} points={p} color={i % 5 === 0 ? C.cyan : color} radius={i % 4 === 0 ? 0.018 : 0.009} speed={0.65 + (i % 5) * 0.13} offset={i * 0.7} pulse={0.45} />)}
+  </group>;
+}
+
+function DataSpines() {
+  const group = useRef();
+  const nodes = useMemo(() => {
+    const rand = seeded(32);
+    return Array.from({ length: 48 }, (_, i) => ({
+      position: [(rand() - 0.5) * 18, (rand() - 0.5) * 9, -2 - rand() * 12],
+      scale: 0.025 + rand() * 0.055,
+      phase: rand() * Math.PI * 2
+    }));
   }, []);
-  return (
-    <mesh geometry={terrain} rotation={[-Math.PI / 2, 0, 0]} position={[0, -3.6, -6]}>
-      <meshStandardMaterial color="#0b1830" roughness={0.88} metalness={0.12} wireframe={false} />
+  useFrame(({ clock }) => {
+    if (!group.current) return;
+    group.current.children.forEach((node, i) => {
+      const n = nodes[i];
+      node.position.y = n.position[1] + Math.sin(clock.elapsedTime * 0.5 + n.phase) * 0.08;
+      node.material.opacity = 0.28 + (Math.sin(clock.elapsedTime * 1.4 + n.phase) + 1) * 0.24;
+    });
+  });
+  return <group ref={group}>
+    {nodes.map((n, i) => <mesh key={i} position={n.position}>
+      <icosahedronGeometry args={[n.scale, 1]} />
+      <meshBasicMaterial color={i % 7 === 0 ? C.gold : C.ice} transparent opacity={0.5} />
+    </mesh>)}
+  </group>;
+}
+
+function NeuralCore() {
+  const core = useRef();
+  const shell = useMemo(() => {
+    const g = new THREE.IcosahedronGeometry(1, 4);
+    const p = g.attributes.position;
+    const rand = seeded(82);
+    for (let i = 0; i < p.count; i++) {
+      const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+      const wave = Math.sin(x * 8 + z * 5) * 0.07 + Math.cos(y * 9 - x * 4) * 0.045 + (rand() - 0.5) * 0.035;
+      const v = new THREE.Vector3(x, y, z).normalize().multiplyScalar(1 + wave);
+      p.setXYZ(i, v.x, v.y, v.z);
+    }
+    g.computeVertexNormals();
+    return g;
+  }, []);
+  useFrame(({ clock }) => {
+    if (!core.current) return;
+    core.current.rotation.y = clock.elapsedTime * 0.09;
+    core.current.rotation.x = Math.sin(clock.elapsedTime * 0.17) * 0.12;
+    core.current.scale.setScalar(1 + Math.sin(clock.elapsedTime * 0.9) * 0.018);
+  });
+  return <group position={[4.4, 0.15, -5]}>
+    <mesh ref={core} geometry={shell} scale={[1.7, 2.2, 1.35]}>
+      <meshPhysicalMaterial color="#163b61" emissive="#0b4161" emissiveIntensity={0.7} metalness={0.65} roughness={0.24} transmission={0.08} thickness={1.4} clearcoat={1} />
     </mesh>
-  );
+    <pointLight color={C.cyan} intensity={34} distance={9} />
+    <FiberBundle seed={8} origin={[0, 0, 0]} count={32} />
+  </group>;
+}
+
+function InterfaceSlab({ position, rotation, scale, accent = C.cyan, seed = 1 }) {
+  const ref = useRef();
+  const rand = useMemo(() => seeded(seed), [seed]);
+  const marks = useMemo(() => Array.from({ length: 9 }, () => ({
+    x: (rand() - 0.5) * 1.5, y: (rand() - 0.5) * 0.8, length: 0.08 + rand() * 0.5
+  })), [rand]);
+  useFrame(({ clock }) => {
+    if (ref.current) ref.current.position.y = position[1] + Math.sin(clock.elapsedTime * 0.3 + seed) * 0.09;
+  });
+  return <group ref={ref} position={position} rotation={rotation} scale={scale}>
+    <mesh>
+      <planeGeometry args={[2.2, 1.25]} />
+      <meshBasicMaterial color="#0a1b2b" transparent opacity={0.24} side={THREE.DoubleSide} depthWrite={false} />
+    </mesh>
+    <mesh position={[0, 0, 0.012]}>
+      <planeGeometry args={[2.2, 1.25]} />
+      <meshBasicMaterial color={accent} wireframe transparent opacity={0.14} />
+    </mesh>
+    {marks.map((m, i) => <mesh key={i} position={[m.x, m.y, 0.025]}>
+      <planeGeometry args={[m.length, 0.012]} />
+      <meshBasicMaterial color={i % 3 === 0 ? C.gold : accent} transparent opacity={0.8} />
+    </mesh>)}
+    <mesh position={[-0.82, 0.43, 0.025]}>
+      <planeGeometry args={[0.18, 0.025]} />
+      <meshBasicMaterial color={accent} />
+    </mesh>
+  </group>;
+}
+
+function CircuitTerrain() {
+  const geometry = useMemo(() => {
+    const g = new THREE.PlaneGeometry(34, 25, 80, 60);
+    const p = g.attributes.position;
+    for (let i = 0; i < p.count; i++) {
+      const x = p.getX(i), y = p.getY(i);
+      const wave = Math.sin(x * 0.21 + Math.cos(y * 0.17)) * 0.32 + Math.sin(y * 0.42 + x * 0.13) * 0.12;
+      const tear = Math.max(0, Math.sin(x * 0.65 + y * 0.3)) * 0.16;
+      p.setZ(i, wave + tear - 1.4);
+    }
+    g.computeVertexNormals();
+    return g;
+  }, []);
+  return <mesh geometry={geometry} rotation={[-Math.PI / 2, 0, 0]} position={[0, -3.1, -6]}>
+    <meshStandardMaterial color="#081729" roughness={0.52} metalness={0.55} />
+  </mesh>;
 }
 
 function World() {
-  const drift = useRef(null);
+  const world = useRef();
   useFrame(({ clock }) => {
-    if (drift.current) {
-      drift.current.rotation.y = Math.sin(clock.elapsedTime * 0.035) * 0.035;
-      drift.current.position.y = Math.sin(clock.elapsedTime * 0.12) * 0.08;
+    if (world.current) {
+      world.current.rotation.y = Math.sin(clock.elapsedTime * 0.06) * 0.025;
+      world.current.position.y = Math.sin(clock.elapsedTime * 0.14) * 0.035;
     }
   });
-
-  return (
-    <>
-      <color attach="background" args={[COLORS.ink]} />
-      <fog attach="fog" args={[COLORS.ink, 13, 38]} />
-      <ambientLight intensity={0.52} />
-      <directionalLight position={[-7, 8, 5]} intensity={1.4} color="#b6d7ff" />
-      <pointLight position={[5, 2, -3]} intensity={28} distance={20} color={COLORS.violet} />
-      <pointLight position={[-6, -1, 2]} intensity={22} distance={18} color={COLORS.cyan} />
-      <pointLight position={[1, 5, -10]} intensity={24} distance={22} color={COLORS.blue} />
-      <group ref={drift}>
-        <Landscape />
-        <NebulaCloud position={[5.8, 1.5, -7]} color="#1e4774" scale={1.45} />
-        <NebulaCloud position={[-6.8, -0.6, -9]} color="#29366d" scale={1.15} />
-        <OrganicForm position={[5.6, 0.3, -3.6]} scale={[1.9, 2.6, 1.45]} color="#203f70" seed={4.4} speed={0.09} />
-        <OrganicForm position={[8.3, -1.5, -8]} scale={[1.2, 1.65, 1.05]} color="#285d73" seed={7.8} speed={0.07} />
-        <OrganicForm position={[-7.3, 1.2, -5.5]} scale={[1.2, 1.8, 1.3]} color="#273b70" seed={9.2} speed={0.1} />
-        <OrganicForm position={[1.8, -2.1, -10]} scale={[2.4, 0.75, 1.3]} color="#182b4d" seed={11.4} speed={0.06} />
-        <FlowingRibbon color={COLORS.cyan} radius={0.018} points={[[-11, -1.5, -4], [-7, -0.7, -2.4], [-3.5, 0.1, -4.3], [0, 1.4, -6], [4, 1.1, -5], [8, 2.2, -8], [12, 1.2, -10]]} speed={0.18} />
-        <FlowingRibbon color={COLORS.violet} radius={0.026} opacity={0.7} points={[[-9, 3, -11], [-5, 2.1, -8], [-1, 2.8, -7], [3, 1.5, -8], [7, 0.1, -5], [11, -0.3, -4]]} speed={0.14} phase={2} />
-        <FlowingRibbon color={COLORS.amber} radius={0.012} opacity={0.72} points={[[-10, -2.8, -9], [-6, -1.8, -6], [-2, -2.1, -5], [2, -1.2, -7], [6, -1.8, -10], [10, -0.7, -12]]} speed={0.2} phase={4} />
-      </group>
-      <ShardField count={190} />
-    </>
-  );
+  const routes = [
+    [[-10,-1.6,-4],[-7,-1.1,-3],[-5,0.2,-4],[-3,0.7,-6],[-1,0.4,-7]],
+    [[-9,2.5,-9],[-6,1.8,-7],[-4,2.1,-5],[-1,1.4,-4],[2,1.9,-5]],
+    [[-7,-2.2,-11],[-4,-1.7,-9],[-1,-1.1,-8],[2,-0.3,-8],[5,0.6,-7],[8,1.1,-9]],
+    [[1,3,-12],[2,2.2,-9],[4,2.5,-7],[6,1.7,-5],[9,1.8,-4],[11,2.8,-7]],
+    [[-11,0.2,-13],[-8,0.6,-11],[-5,0.1,-10],[-3,-0.7,-8],[0,-1,-7]]
+  ];
+  return <>
+    <color attach="background" args={["#030812"]} />
+    <fog attach="fog" args={["#030812", 16, 34]} />
+    <ambientLight intensity={0.5} />
+    <directionalLight position={[-5, 8, 4]} intensity={1.25} color="#b9ddff" />
+    <pointLight position={[5, 3, -4]} intensity={40} distance={19} color={C.blue} />
+    <pointLight position={[-5, -1, -3]} intensity={28} distance={17} color={C.cyan} />
+    <pointLight position={[0, 5, -12]} intensity={24} distance={20} color={C.violet} />
+    <group ref={world}>
+      <CircuitTerrain />
+      <NeuralCore />
+      <FiberBundle seed={19} origin={[-4.5, 0.5, -7]} count={25} color={C.blue} />
+      <FiberBundle seed={27} origin={[8, -0.6, -9]} count={18} color={C.violet} />
+      {routes.map((points, i) => <CircuitTrace key={i} points={points} color={[C.cyan,C.blue,C.violet,C.gold,C.cyan][i]} radius={i === 3 ? 0.021 : 0.012} speed={0.55 + i * 0.12} offset={i * 1.4} pulse={0.65} />)}
+      <InterfaceSlab position={[7.3, 2.3, -4.8]} rotation={[0.1, -0.42, 0.08]} scale={[1.1, 1.1, 1]} seed={4} />
+      <InterfaceSlab position={[-3.7, 2.5, -8]} rotation={[-0.12, 0.34, -0.08]} scale={[0.8, 0.8, 1]} accent={C.violet} seed={9} />
+      <InterfaceSlab position={[9, -1.2, -10]} rotation={[0.18, -0.2, 0.05]} scale={[0.72, 0.72, 1]} accent={C.gold} seed={12} />
+    </group>
+    <DataSpines />
+  </>;
 }
 
-function CameraMotion({ enabled }) {
+function CameraRig({ enabled }) {
   const { camera, pointer } = useThree();
   useFrame(() => {
     if (!enabled) return;
-    camera.position.x = THREE.MathUtils.lerp(camera.position.x, pointer.x * 0.9, 0.018);
-    camera.position.y = THREE.MathUtils.lerp(camera.position.y, 1.2 + pointer.y * 0.42, 0.018);
-    camera.lookAt(0.7, 0, -5);
+    camera.position.x = THREE.MathUtils.lerp(camera.position.x, pointer.x * 0.58, 0.025);
+    camera.position.y = THREE.MathUtils.lerp(camera.position.y, 0.25 + pointer.y * 0.28, 0.025);
+    camera.lookAt(1.5, 0, -6);
   });
   return null;
 }
@@ -181,49 +221,35 @@ function CameraMotion({ enabled }) {
 export function HeroScene() {
   const [active, setActive] = useState(true);
   const [motionEnabled, setMotionEnabled] = useState(true);
-  const [pixelRatio, setPixelRatio] = useState(1.1);
+  const [pixelRatio, setPixelRatio] = useState(1);
   const section = useRef(null);
-
   useEffect(() => {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
     const updateMotion = () => setMotionEnabled(!reduced.matches);
     updateMotion();
     reduced.addEventListener?.("change", updateMotion);
-    setPixelRatio(window.matchMedia("(max-width: 700px)").matches ? 0.85 : Math.min(window.devicePixelRatio || 1, 1.2));
+    setPixelRatio(window.matchMedia("(max-width: 700px)").matches ? 0.8 : Math.min(window.devicePixelRatio || 1, 1.15));
     const observer = new IntersectionObserver(([entry]) => setActive(entry.isIntersecting), { threshold: 0.01 });
     if (section.current) observer.observe(section.current);
-    return () => {
-      observer.disconnect();
-      reduced.removeEventListener?.("change", updateMotion);
-    };
+    return () => { observer.disconnect(); reduced.removeEventListener?.("change", updateMotion); };
   }, []);
-
-  return (
-    <section className="hero-scene" id="top" ref={section}>
-      <div className="scene-canvas" aria-hidden="true">
-        <Canvas
-          camera={{ position: [0, 1.3, 15], fov: 43 }}
-          dpr={pixelRatio}
-          frameloop={active && motionEnabled ? "always" : "demand"}
-          gl={{ antialias: false, alpha: false, powerPreference: "high-performance", stencil: false, depth: true }}
-        >
-          <CameraMotion enabled={motionEnabled} />
-          <World />
-        </Canvas>
-      </div>
-      <div className="hero-content">
-        <span className="eyebrow">GABRIEL ALEJANDRO QUISPE VASQUEZ · 2026</span>
-        <h1>Ideas que<br /><span>se vuelven</span><br />sistemas.</h1>
-        <p>Ingeniería de Sistemas · Automatización · Desarrollo · Creatividad digital</p>
-        <div className="hero-tags">
-          <span>AUTOMATION</span><span>WEB & 3D</span><span>DATA SYSTEMS</span><span>GAME DEV</span>
-        </div>
-        <a href="#about" className="scroll-cue">EXPLORAR MI UNIVERSO <span>↓</span></a>
-      </div>
-      <div className="hero-index"><span className="live-dot" /> PORTAFOLIO INTERACTIVO / LIMA, PERÚ</div>
-      <div className="hero-hud hero-hud-left"><span>CREATIVE ENGINEERING</span><strong>BUILD · TEST · EVOLVE</strong><small>CODE / DATA / EXPERIENCE</small></div>
-      <div className="hero-hud hero-hud-right"><span>PERSONAL ARCHIVE / 001</span><strong>EXPLORING POSSIBILITIES</strong><small>INDEPENDENT PROJECTS & SYSTEMS</small></div>
-      <div className="hero-vignette" />
-    </section>
-  );
+  return <section className="hero-scene" id="top" ref={section}>
+    <div className="scene-canvas" aria-hidden="true">
+      <Canvas camera={{ position: [0, 0.25, 15], fov: 46 }} dpr={pixelRatio} frameloop={active && motionEnabled ? "always" : "demand"} gl={{ antialias: false, alpha: false, powerPreference: "high-performance", stencil: false, depth: true }}>
+        <CameraRig enabled={motionEnabled} />
+        <World />
+      </Canvas>
+    </div>
+    <div className="hero-content">
+      <span className="eyebrow">GABRIEL ALEJANDRO QUISPE VASQUEZ · 2026</span>
+      <h1>Ideas que<br /><span>se vuelven</span><br />sistemas.</h1>
+      <p>Ingeniería de Sistemas · Automatización · Desarrollo · Creatividad digital</p>
+      <div className="hero-tags"><span>AUTOMATION</span><span>WEB & 3D</span><span>DATA SYSTEMS</span><span>GAME DEV</span></div>
+      <a href="#about" className="scroll-cue">EXPLORAR MI UNIVERSO <span>↓</span></a>
+    </div>
+    <div className="hero-index"><span className="live-dot" /> PORTAFOLIO INTERACTIVO / LIMA, PERÚ</div>
+    <div className="hero-hud hero-hud-left"><span>CREATIVE ENGINEERING</span><strong>BUILD · TEST · EVOLVE</strong><small>CODE / DATA / EXPERIENCE</small></div>
+    <div className="hero-hud hero-hud-right"><span>PERSONAL ARCHIVE / 001</span><strong>EXPLORING POSSIBILITIES</strong><small>INDEPENDENT PROJECTS & SYSTEMS</small></div>
+    <div className="hero-vignette" />
+  </section>;
 }
