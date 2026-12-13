@@ -9,10 +9,10 @@ import { VisualPanel, ProjectVisual } from "./components/VisualSystems.jsx";
 gsap.registerPlugin(ScrollTrigger);
 
 const projects = [
-  { number:"01", category:"AUTOMATION / PYTHON / SAP", title:"CONTROL TOWER", summary:"De procesos manuales a decisiones visibles.", description:"Una herramienta que conecta SAP, Python y Excel para automatizar reportes operativos, clasificar entregas y dar visibilidad a la operación TMS.", tags:["Python","SAP S/4HANA","Excel","UNIGIS TMS"], visual:"control", year:"2026" },
-  { number:"02", category:"INTERACTIVE 3D / GAME DEVELOPMENT", title:"ECORUTA 3D", summary:"Un mundo que invita a explorar.", description:"Una experiencia tridimensional construida con Three.js. Exploración, interacción y diseño de entornos se encuentran en un espacio pensado para aprender jugando.", tags:["Three.js","JavaScript","3D","Game design"], visual:"eco", year:"2026" },
-  { number:"03", category:"DIGITAL PRODUCT / FRONTEND", title:"SYNERGIA", summary:"Bienestar convertido en experiencia digital.", description:"Una plataforma web que reúne movimiento, alimentación equilibrada y descanso mediante una interfaz clara, identidad visual propia y diseño responsive.", tags:["React","UI / UX","CSS","Responsive"], visual:"synergia", year:"2026" },
-  { number:"04", category:"DATA / BUSINESS INTELLIGENCE", title:"BASAV · TTII BI", summary:"Los datos también pueden contar historias.", description:"Un proyecto de inteligencia de negocios para estructurar, analizar y visualizar información relacionada con traslados y almacenes.", tags:["SQL","Power BI","Data modeling","BI"], visual:"data", year:"2026" }
+  { number:"01", category:"AUTOMATION / PYTHON / SAP", title:"CONTROL TOWER", summary:"De procesos manuales a decisiones visibles.", description:"Una herramienta que conecta SAP, Python y Excel para automatizar reportes operativos, clasificar entregas y dar visibilidad a la operación TMS.", detail:"CONTROL TOWER reúne automatizaciones operativas en una aplicación de escritorio. Su objetivo es reducir tareas repetitivas de extracción y clasificación para que la información de traslados sea más rápida de consultar.", focus:"Automatización de reportes TTII y TTNN a partir de información de SAP, con procesamiento en Python y generación de archivos Excel clasificados.", components:["Extracción de información desde SAP GUI","Procesamiento y clasificación de entregas","Generación de reportes Excel","Interfaz de escritorio para ejecutar módulos"], tags:["Python","SAP S/4HANA","Excel","UNIGIS TMS"], visual:"control", year:"2026" },
+  { number:"02", category:"INTERACTIVE 3D / GAME DEVELOPMENT", title:"ECORUTA 3D", summary:"Un mundo que invita a explorar.", description:"Una experiencia tridimensional construida con Three.js. Exploración, interacción y diseño de entornos se encuentran en un espacio pensado para aprender jugando.", detail:"EcoRuta 3D plantea el aprendizaje ambiental como una experiencia explorable. En lugar de limitarse a presentar información, propone un entorno tridimensional donde el espacio y la interacción forman parte del mensaje.", focus:"Diseño de un entorno 3D interactivo con Three.js, combinando composición espacial, navegación y elementos visuales asociados al cuidado del entorno.", components:["Escenario tridimensional","Elementos y recorridos explorables","Interacción desarrollada con JavaScript","Diseño visual orientado al aprendizaje"], tags:["Three.js","JavaScript","3D","Game design"], visual:"eco", year:"2026" },
+  { number:"03", category:"DIGITAL PRODUCT / FRONTEND", title:"SYNERGIA", summary:"Bienestar convertido en experiencia digital.", description:"Una plataforma web que reúne movimiento, alimentación equilibrada y descanso mediante una interfaz clara, identidad visual propia y diseño responsive.", detail:"Synergia explora cómo una plataforma digital puede presentar el bienestar de forma clara y cercana. La experiencia organiza hábitos cotidianos alrededor de tres ejes: movimiento, alimentación y descanso.", focus:"Diseño y desarrollo frontend de una experiencia responsive, con una identidad visual coherente y una estructura que facilita recorrer sus contenidos.", components:["Interfaz web responsive","Organización de contenidos de bienestar","Identidad visual y componentes de interfaz","Desarrollo frontend con React y CSS"], tags:["React","UI / UX","CSS","Responsive"], visual:"synergia", year:"2026" },
+  { number:"04", category:"DATA / BUSINESS INTELLIGENCE", title:"BASAV · TTII BI", summary:"Los datos también pueden contar historias.", description:"Un proyecto de inteligencia de negocios para estructurar, analizar y visualizar información relacionada con traslados y almacenes.", detail:"BASAV · TTII BI trabaja con información de traslados y almacenes para convertir registros operativos en una lectura más ordenada del comportamiento de la operación.", focus:"Estructuración de datos, modelado y visualización de indicadores que permitan explorar movimientos, ocupabilidad y tiempos operativos.", components:["Estructuración y consulta de datos con SQL","Modelado para análisis","Visualización de indicadores en Power BI","Lectura comparativa de información operativa"], tags:["SQL","Power BI","Data modeling","BI"], visual:"data", year:"2026" }
 ];
 
 const capabilities = [
@@ -21,18 +21,18 @@ const capabilities = [
   { id:"03", title:"DATA SYSTEMS", headline:"Encontrar señales dentro del ruido.", copy:"Modelo, organizo y visualizo datos para convertir información dispersa en conocimiento que ayude a decidir.", stack:"SQL / POWER BI / ANALYTICS" }
 ];
 
-function ProjectArtwork({ type }) {
-  return <div className={`project-art project-art--${type}`} aria-hidden="true">
-    <div className="art-grid" /><ProjectVisual type={type}/>
-
-    <span className="art-index">FIELD STUDY / {type.toUpperCase()}</span>
-  </div>;
+function ProjectArtwork({ project, onOpen }) {
+  return <button className={`project-art project-art--${project.visual} project-art-trigger`} type="button" onClick={() => onOpen(project)} aria-label={`Ver detalles de ${project.title}`}>
+    <span className="art-grid" /><ProjectVisual type={project.visual}/>
+    <span className="art-index">FIELD STUDY / {project.visual.toUpperCase()}</span>
+    <span className="art-open-hint">EXPLORE PROJECT <b>↗</b></span>
+  </button>;
 }
 
-function ProjectCard({ project }) {
+function ProjectCard({ project, onOpen }) {
   return <article className="project-card reveal">
     <div className="project-card-top"><span>{project.number} / SELECTED WORK</span><span>{project.year}</span></div>
-    <ProjectArtwork type={project.visual}/>
+    <ProjectArtwork project={project} onOpen={onOpen}/>
     <div className="project-card-copy">
       <span className="project-category">{project.category}</span>
       <h3>{project.title}</h3>
@@ -43,10 +43,45 @@ function ProjectCard({ project }) {
   </article>;
 }
 
+function ProjectModal({ project, onClose }) {
+  useEffect(() => {
+    if (!project) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const closeOnEscape = (event) => { if (event.key === "Escape") onClose(); };
+    window.addEventListener("keydown", closeOnEscape);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [project, onClose]);
+
+  if (!project) return null;
+  return <div className="project-modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
+    <section className={`project-modal project-modal--${project.visual}`} role="dialog" aria-modal="true" aria-labelledby="project-modal-title">
+      <button className="project-modal-close" type="button" onClick={onClose} aria-label="Cerrar detalles">×</button>
+      <div className="project-modal-visual">
+        <div className={`project-art project-art--${project.visual}`} aria-hidden="true"><div className="art-grid"/><ProjectVisual type={project.visual}/></div>
+      </div>
+      <div className="project-modal-content">
+        <div className="project-modal-kicker"><span>{project.number} / PROJECT DETAIL</span><span>{project.year}</span></div>
+        <span className="project-category">{project.category}</span>
+        <h2 id="project-modal-title">{project.title}</h2>
+        <h3>{project.summary}</h3>
+        <p className="project-modal-description">{project.detail}</p>
+        <div className="project-modal-focus"><span>THE APPROACH</span><p>{project.focus}</p></div>
+        <div className="project-modal-components"><span>WHAT'S INSIDE</span><ul>{project.components.map(item => <li key={item}>{item}</li>)}</ul></div>
+        <div className="project-tags">{project.tags.map(tag=><span key={tag}>{tag}</span>)}</div>
+      </div>
+    </section>
+  </div>;
+}
+
 export default function App() {
   const [loadingProgress, setLoadingProgress] = useState(0);
   const [loadingExit, setLoadingExit] = useState(false);
   const [loadingDone, setLoadingDone] = useState(false);
+  const [activeProject, setActiveProject] = useState(null);
 
   useEffect(() => {
     document.body.style.overflow = "hidden";
@@ -524,7 +559,7 @@ export default function App() {
             <div><span className="section-kicker">02 / SELECTED WORK</span><h2>Ideas en<br/><em>movimiento.</em></h2></div>
             <p>Una selección de proyectos donde la ingeniería, el diseño y la curiosidad se convierten en algo tangible.</p>
           </div>
-          <div className="project-grid">{projects.map(project=><ProjectCard key={project.number} project={project}/>)}</div>
+          <div className="project-grid">{projects.map(project=><ProjectCard key={project.number} project={project} onOpen={setActiveProject}/>)}</div>
           <div className="work-footnote"><span>FOUR EXPERIMENTS. ONE CURIOSITY.</span><span>KEEP MOVING →</span></div>
           <span className="panel-index">02 — 04</span>
         </section>
@@ -552,5 +587,6 @@ export default function App() {
       </div>
     </div>
   </main>
+    <ProjectModal project={activeProject} onClose={() => setActiveProject(null)}/>
   </>;
 }
