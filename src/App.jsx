@@ -92,6 +92,71 @@ export default function App() {
             scrub: 1
           }
         });
+
+        gsap.utils.toArray(".horizontal-panel").forEach((panel, index, panels) => {
+          if (index === 0) return;
+          gsap.fromTo(panel, {
+            rotationY: 15,
+            rotationZ: 1.2,
+            scale: 0.91,
+            x: 70,
+            transformOrigin: "left center",
+            z: -180,
+            filter: "brightness(.62) blur(3px)"
+          }, {
+            rotationY: 0,
+            rotationZ: 0,
+            scale: 1,
+            x: 0,
+            z: 0,
+            filter: "brightness(1) blur(0px)",
+            ease: "none",
+            scrollTrigger: {
+              trigger: panel,
+              containerAnimation: horizontalTween,
+              start: "left 98%",
+              end: "left 35%",
+              scrub: 1
+            }
+          });
+
+          if (index < panels.length - 1) {
+            gsap.to(panel, {
+              rotationY: -13,
+              rotationZ: -1,
+              scale: 0.92,
+              x: -55,
+              transformOrigin: "right center",
+              z: -160,
+              filter: "brightness(.55) blur(4px)",
+              ease: "none",
+              scrollTrigger: {
+                trigger: panel,
+                containerAnimation: horizontalTween,
+                start: "left 8%",
+                end: "right 2%",
+                scrub: 1
+              }
+            });
+          }
+        });
+
+        gsap.utils.toArray(".horizontal-panel").forEach((panel) => {
+          const edge = document.createElement("div");
+          edge.className = "panel-fold-light";
+          edge.setAttribute("aria-hidden", "true");
+          panel.appendChild(edge);
+          gsap.fromTo(edge, { opacity: 0, scaleX: .15 }, {
+            opacity: .8, scaleX: 1, ease: "none",
+            scrollTrigger: {
+              trigger: panel,
+              containerAnimation: horizontalTween,
+              start: "left 90%",
+              end: "left 42%",
+              scrub: 1
+            }
+          });
+        });
       }, viewport);
 
       const navigate = (event) => {
