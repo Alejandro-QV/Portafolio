@@ -89,9 +89,9 @@ export function VisualPanel({ type, className = "" }) {
   return <div className={`section-visual section-visual-${type} ${className}`} aria-hidden="true">
     <div className="visual-caption"><span>VISUAL SYSTEM / {type.toUpperCase()}</span><i>✳</i></div>
     {type === "about" && <svg viewBox="0 0 700 500">
-      <path d="M40 400L210 90L380 400Z" fill="#72f4e5" fillOpacity=".08" stroke="#72f4e5" strokeOpacity=".5"/>
-      <path d="M210 90L490 90L660 400H380Z" fill="#9e8cff" fillOpacity=".08" stroke="#9e8cff" strokeOpacity=".45"/>
-      <path d="M210 90L380 400L490 90M40 400L490 90M210 90L660 400" stroke="#d5f6f4" strokeOpacity=".24"/>
+      <path d="M40 400L210 90L380 400Z" fill="#24483e" fillOpacity=".16" stroke="#24483e" strokeOpacity=".95"/>
+      <path d="M210 90L490 90L660 400H380Z" fill="#51436f" fillOpacity=".13" stroke="#51436f" strokeOpacity=".9"/>
+      <path d="M210 90L380 400L490 90M40 400L490 90M210 90L660 400" stroke="#344f45" strokeOpacity=".48"/>
       <g fill="#315c50"><rect x="94" y="332" width="76" height="10" rx="2"/><rect x="248" y="246" width="98" height="10" rx="2"/><rect x="448" y="332" width="102" height="10" rx="2"/></g>
       <g fill="#426f60"><rect x="120" y="350" width="24" height="24"/><rect x="284" y="264" width="24" height="24"/><rect x="486" y="350" width="24" height="24"/></g>
       <text x="42" y="44" fill="#314a45" fontSize="11" fontFamily="monospace">SYSTEMS THINKING / CONNECTED DISCIPLINES</text>
@@ -99,21 +99,21 @@ export function VisualPanel({ type, className = "" }) {
     </svg>}
     {type === "manifesto" && <svg viewBox="0 0 900 500">
       <g transform="translate(55 55)">
-        <path d="M0 320L170 40L330 320Z" fill="#72f4e5" fillOpacity=".12" stroke="#72f4e5" strokeWidth="2"/>
-        <path d="M170 40L340 320L500 40Z" fill="#a78bfa" fillOpacity=".12" stroke="#a78bfa" strokeWidth="2"/>
-        <path d="M340 320L500 40L670 320Z" fill="#c8ee79" fillOpacity=".1" stroke="#c8ee79" strokeWidth="2"/>
-        <path d="M0 320H670M170 40L500 40" stroke="#e5ffff" strokeOpacity=".35" strokeDasharray="5 8"/>
+        <path d="M0 320L170 40L330 320Z" fill="#254b3c" fillOpacity=".13" stroke="#254b3c" strokeWidth="3"/>
+        <path d="M170 40L340 320L500 40Z" fill="#4b4169" fillOpacity=".13" stroke="#4b4169" strokeWidth="3"/>
+        <path d="M340 320L500 40L670 320Z" fill="#40591e" fillOpacity=".12" stroke="#40591e" strokeWidth="3"/>
+        <path d="M0 320H670M170 40L500 40" stroke="#304b2d" strokeOpacity=".5" strokeDasharray="5 8"/>
         <g fill="#203c35" fontSize="13" fontFamily="monospace"><text x="90" y="355">IDEA</text><text x="300" y="355">LOGIC</text><text x="555" y="355">IMPACT</text></g>
         <g fill="#315c50"><rect x="148" y="170" width="44" height="44" transform="rotate(45 170 192)"/><rect x="478" y="170" width="44" height="44" transform="rotate(45 500 192)"/></g>
       </g>
-      <text x="58" y="460" fill="#b8d8dc" fontSize="11" fontFamily="monospace">FROM CONCEPT TO SOMETHING THAT WORKS.</text>
+      <text x="58" y="460" fill="#263f31" fontSize="11" fontFamily="monospace">FROM CONCEPT TO SOMETHING THAT WORKS.</text>
     </svg>}
     {type === "capabilities" && <svg viewBox="0 0 700 300">
       <g transform="translate(38 40)">
         {["PY","JS","SQL","3D","BI"].map((v,i)=><g key={v} transform={`translate(${i*126} 0)`}>
-          <path d="M0 18L22 0H92L114 18V174L92 192H22L0 174Z" fill={["#72f4e5","#8baaff","#c49cff","#c8ee79","#72f4e5"][i]} fillOpacity=".09" stroke={["#72f4e5","#8baaff","#c49cff","#c8ee79","#72f4e5"][i]} strokeOpacity=".6"/>
-          <text x="57" y="94" textAnchor="middle" fill="#26352d" fontSize="30" fontWeight="600">{v}</text>
-          <path d="M20 118H94" stroke="#52685b" strokeOpacity=".65"/><text x="57" y="145" textAnchor="middle" fill="#53675a" fontSize="9" fontFamily="monospace">{["AUTOMATE","DEVELOP","QUERY","CREATE","ANALYZE"][i]}</text>
+          <path d="M0 18L22 0H92L114 18V174L92 192H22L0 174Z" fill="#182832" fillOpacity=".96" stroke={["#35c9b7","#6289ed","#9b73d8","#8bbd42","#35c9b7"][i]} strokeOpacity="1"/>
+          <text x="57" y="94" textAnchor="middle" fill="#f0f5f3" fontSize="30" fontWeight="600">{v}</text>
+          <path d="M20 118H94" stroke="#82949a" strokeOpacity=".8"/><text x="57" y="145" textAnchor="middle" fill="#c4d1d0" fontSize="9" fontFamily="monospace">{["AUTOMATE","DEVELOP","QUERY","CREATE","ANALYZE"][i]}</text>
         </g>)}
       </g>
     </svg>}
@@ -126,9 +126,9 @@ export function VisualPanel({ type, className = "" }) {
       <text x="112" y="580" fill="#a9c9d1" fontSize="11" fontFamily="monospace">LEARNING IN MOTION / BUILDING WITH PURPOSE</text>
     </svg>}
     {type === "contact" && <svg viewBox="0 0 800 500">
-      <path d="M90 90H490L710 250L490 410H90L310 250Z" fill="#10140d" fillOpacity=".08" stroke="#10140d" strokeOpacity=".32" strokeWidth="2"/>
-      <path d="M90 90L310 250L90 410M310 250H710" fill="none" stroke="#10140d" strokeOpacity=".35" strokeWidth="2"/>
-      <path d="M490 90L710 250L490 410" fill="none" stroke="#10140d" strokeOpacity=".5" strokeWidth="5"/>
+      <path d="M90 90H490L710 250L490 410H90L310 250Z" fill="#10140d" fillOpacity=".18" stroke="#10140d" strokeOpacity=".72" strokeWidth="2"/>
+      <path d="M90 90L310 250L90 410M310 250H710" fill="none" stroke="#10140d" strokeOpacity=".7" strokeWidth="2.5"/>
+      <path d="M490 90L710 250L490 410" fill="none" stroke="#10140d" strokeOpacity=".85" strokeWidth="5"/>
       <g fill="#10140d" fontFamily="monospace"><text x="110" y="135" fontSize="12">OPEN CHANNEL / 001</text><text x="110" y="375" fontSize="12">IDEAS BECOME REAL WHEN SHARED.</text></g>
       <path d="M560 208H650M620 178L650 208L620 238" fill="none" stroke="#10140d" strokeWidth="5" strokeLinecap="square"/>
     </svg>}
