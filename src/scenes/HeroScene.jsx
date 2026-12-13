@@ -106,6 +106,71 @@ function OrbitalElectron({ radius, speed, phase, tilt, color = C.ice, size = 0.0
   </group>;
 }
 
+function BackgroundAtom({ position, scale = 0.7, color = C.cyan, speed = 1, seed = 1 }) {
+  const group = useRef();
+  const orbitA = useRef();
+  const orbitB = useRef();
+  const orbitC = useRef();
+  const particles = useMemo(() => {
+    const rand = seeded(seed * 91 + 17);
+    return Array.from({ length: 14 }, () => {
+      const a = rand() * Math.PI * 2;
+      const r = 0.9 + rand() * 0.8;
+      return [Math.cos(a) * r, (rand() - 0.5) * 1.25, Math.sin(a) * r * 0.55];
+    });
+  }, [seed]);
+  useFrame(({ clock }) => {
+    const t = clock.elapsedTime * speed;
+    if (group.current) {
+      group.current.rotation.y = Math.sin(t * 0.22 + seed) * 0.16;
+      group.current.rotation.x = Math.cos(t * 0.17 + seed) * 0.1;
+      group.current.position.y = position[1] + Math.sin(t * 0.48 + seed) * 0.12;
+    }
+    if (orbitA.current) orbitA.current.rotation.z = t * 0.12;
+    if (orbitB.current) orbitB.current.rotation.x = 0.85 + Math.sin(t * 0.18) * 0.12;
+    if (orbitC.current) orbitC.current.rotation.y = -t * 0.1;
+  });
+  return (
+    <group ref={group} position={position} scale={scale}>
+      <mesh>
+        <icosahedronGeometry args={[0.3, 2]} />
+        <meshBasicMaterial color={color} wireframe transparent opacity={0.26} />
+      </mesh>
+      <mesh>
+        <icosahedronGeometry args={[0.19, 1]} />
+        <meshBasicMaterial color={C.ice} transparent opacity={0.32} />
+      </mesh>
+      <group ref={orbitA}>
+        <mesh rotation={[Math.PI / 2.8, 0.2, 0]}>
+          <torusGeometry args={[1.05, 0.009, 6, 100]} />
+          <meshBasicMaterial color={color} transparent opacity={0.42} />
+        </mesh>
+        <OrbitalElectron radius={1.05} speed={0.8} phase={seed * 0.7} tilt={0.48} color={C.ice} size={0.045} />
+      </group>
+      <group ref={orbitB}>
+        <mesh rotation={[0.4, 0.2, Math.PI / 2.7]} scale={[1, 0.72, 1]}>
+          <torusGeometry args={[1.25, 0.008, 6, 100]} />
+          <meshBasicMaterial color={C.violet} transparent opacity={0.34} />
+        </mesh>
+        <OrbitalElectron radius={1.25} speed={-0.56} phase={seed * 1.4} tilt={1.08} color={C.violet} size={0.04} />
+      </group>
+      <group ref={orbitC}>
+        <mesh rotation={[0.2, Math.PI / 2.4, 0]} scale={[1, 0.66, 1]}>
+          <torusGeometry args={[0.88, 0.007, 6, 100]} />
+          <meshBasicMaterial color={C.blue} transparent opacity={0.3} />
+        </mesh>
+        <OrbitalElectron radius={0.88} speed={0.94} phase={seed * 2.1} tilt={-0.72} color={color} size={0.035} />
+      </group>
+      {particles.map((p, i) => (
+        <mesh key={i} position={p}>
+          <sphereGeometry args={[0.018 + (i % 3) * 0.006, 7, 7]} />
+          <meshBasicMaterial color={i % 5 === 0 ? C.gold : color} transparent opacity={0.38} />
+        </mesh>
+      ))}
+    </group>
+  );
+}
+
 function NeuralCore() {
   const core = useRef(), orbitA = useRef(), orbitB = useRef(), orbitC = useRef();
   const particles = useMemo(() => {
@@ -217,6 +282,9 @@ function World() {
     <group ref={world}>
       <CircuitTerrain />
       <NeuralCore />
+      <BackgroundAtom position={[-9.2, -1.8, -10.5]} scale={0.72} color={C.blue} speed={0.72} seed={3} />
+      <BackgroundAtom position={[10.2, 2.7, -12.5]} scale={0.82} color={C.violet} speed={0.58} seed={7} />
+      <BackgroundAtom position={[-1.8, 4.4, -16]} scale={0.48} color={C.cyan} speed={0.9} seed={11} />
       <FiberBundle seed={19} origin={[-4.5, 0.5, -7]} count={25} color={C.blue} />
       <FiberBundle seed={27} origin={[8, -0.6, -9]} count={18} color={C.violet} />
       {routes.map((points, i) => <CircuitTrace key={i} points={points} color={[C.cyan,C.blue,C.violet,C.gold,C.cyan][i]} radius={i === 3 ? 0.021 : 0.012} speed={0.55 + i * 0.12} offset={i * 1.4} pulse={0.65} />)}
