@@ -333,6 +333,7 @@ export default function App() {
   }, []);
 
   return <main className="site-shell" id="top">
+    <JourneyCore/>
     <ScrollProgress/>
     <Navigation/>
     <div className="horizontal-viewport">
