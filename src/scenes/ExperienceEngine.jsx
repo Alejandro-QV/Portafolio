@@ -56,10 +56,10 @@ void main() {
   float filament = max(ribbonA, ribbonB * 0.72);
   float ribbonC = exp(-abs(q.y - sin(q.x * 3.2 - t * 1.7 + progress * 7.0) * 0.43 + (warp - 0.5) * 0.28) * 30.0);
   float filamentWide = max(filament, ribbonC * 0.56);
-  float edge = 0.42 + 0.58 * smoothstep(1.55, 0.12, length(p));
+  float edge = 0.42 + 0.58 * (1.0 - smoothstep(0.12, 1.55, length(p)));
   float cursorGlow = exp(-length(p - pointer) * 3.2);
   float pulse = 0.68 + 0.32 * sin(t * 5.0 + progress * 12.0 + field * 8.0);
-  float scan = smoothstep(0.018, 0.0, abs(fract((uv.y + t * 0.025) * 22.0) - 0.5) - 0.46);
+  float scan = (1.0 - smoothstep(0.0, 0.018, abs(fract((uv.y + t * 0.025) * 22.0) - 0.5) - 0.46));
   float grain = noise(uv * vec2(260.0, 180.0) + t * 2.0);
 
   vec3 cyan = vec3(0.18, 0.92, 0.88);
