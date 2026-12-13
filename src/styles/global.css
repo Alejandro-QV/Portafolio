@@ -503,7 +503,7 @@ a{color:inherit;text-decoration:none}
 
 
 /* FINAL COMPOSITION: STRICT GRID, NO ARTWORK OVER COPY */
-@media(min-width:801px) and (prefers-reduced-motion:no-preference){
+@media(min-width:801px){
   .intro-band{
     display:grid;grid-template-columns:minmax(0,1.08fr) minmax(320px,.92fr);
     grid-template-rows:auto minmax(0,1fr);align-items:center;column-gap:4vw;row-gap:3vh;
@@ -588,3 +588,42 @@ a{color:inherit;text-decoration:none}
 .capabilities-visual svg{filter:drop-shadow(0 8px 20px rgba(15,25,32,.22))}
 .profile-visual svg{filter:drop-shadow(0 8px 24px rgba(0,0,0,.28))}
 .contact-visual svg{filter:drop-shadow(0 8px 24px rgba(20,28,8,.24))}
+
+
+/* SECTION ARTWORK: layered forms, deliberate motion, readable captions */
+.section-visual{display:block;isolation:isolate}
+.section-visual .visual-caption{font-size:.52rem;letter-spacing:.14em}
+.section-visual-about .visual-caption,
+.section-visual-manifesto .visual-caption,
+.section-visual-capabilities .visual-caption,
+.section-visual-contact .visual-caption{color:rgba(24,42,30,.72)}
+.section-visual-profile .visual-caption{color:rgba(208,232,232,.72)}
+.section-visual-about .visual-caption i,
+.section-visual-manifesto .visual-caption i,
+.section-visual-capabilities .visual-caption i,
+.section-visual-contact .visual-caption i{color:#456b3b}
+.section-visual-profile .visual-caption i{color:#72f4e5}
+.visual-art{overflow:visible}
+.visual-art-about,.visual-art-manifesto,.visual-art-capabilities,.visual-art-contact{filter:drop-shadow(0 16px 24px rgba(20,35,24,.13))}
+.visual-art-profile{filter:drop-shadow(0 16px 30px rgba(0,0,0,.32))}
+.visual-float{transform-box:fill-box;transform-origin:center;animation:visualFloat 7s ease-in-out infinite}
+.visual-float-b{animation-delay:-3.5s}
+.visual-shard{transform-box:fill-box;transform-origin:center;animation:visualShard 6s ease-in-out infinite}
+.visual-shard-two{animation-delay:-2s}
+.visual-shard-three{animation-delay:-4s}
+.visual-scan{animation:visualScan 5s ease-in-out infinite}
+.visual-ribbon{transform-box:fill-box;transform-origin:center;animation:visualRibbon 12s ease-in-out infinite}
+.visual-portal-light{transform-box:fill-box;transform-origin:center;animation:visualPortal 4.5s ease-in-out infinite}
+@keyframes visualFloat{0%,100%{transform:translate3d(0,0,0)}50%{transform:translate3d(0,-11px,0)}}
+@keyframes visualShard{0%,100%{transform:translate3d(0,0,0) rotate(0deg)}50%{transform:translate3d(0,-9px,0) rotate(2deg)}}
+@keyframes visualScan{0%,100%{opacity:.45;transform:translateY(-5px)}50%{opacity:1;transform:translateY(7px)}}
+@keyframes visualRibbon{0%,100%{transform:rotate(-2deg) scale(.98)}50%{transform:rotate(2deg) scale(1.025)}}
+@keyframes visualPortal{0%,100%{opacity:.55;transform:translateX(-8px)}50%{opacity:1;transform:translateX(9px)}}
+@media(max-width:800px){
+  .section-visual .visual-caption{font-size:.45rem}
+  .visual-art-about,.visual-art-manifesto,.visual-art-capabilities,.visual-art-contact{filter:drop-shadow(0 8px 16px rgba(20,35,24,.16))}
+  .visual-art-profile{filter:drop-shadow(0 8px 20px rgba(0,0,0,.3))}
+}
+@media(prefers-reduced-motion:reduce){
+  .visual-float,.visual-shard,.visual-scan,.visual-ribbon,.visual-portal-light{animation:none!important}
+}
