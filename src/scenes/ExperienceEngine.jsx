@@ -54,9 +54,13 @@ void main() {
   float ribbonA = exp(-abs(q.y - sin(q.x * 2.4 + t + progress * 5.0) * 0.22 - (warp - 0.5) * 0.36) * 17.0);
   float ribbonB = exp(-abs(q.y - cos(q.x * 1.55 - t * 1.4 + progress * 3.0) * 0.34 + (field - 0.5) * 0.42) * 23.0);
   float filament = max(ribbonA, ribbonB * 0.72);
-  float edge = (1.0 - smoothstep(0.12, 0.74, length(p) + field * 0.12));
+  float ribbonC = exp(-abs(q.y - sin(q.x * 3.2 - t * 1.7 + progress * 7.0) * 0.43 + (warp - 0.5) * 0.28) * 30.0);
+  float filamentWide = max(filament, ribbonC * 0.56);
+  float edge = 0.42 + 0.58 * smoothstep(1.55, 0.12, length(p));
   float cursorGlow = exp(-length(p - pointer) * 3.2);
-  float pulse = 0.72 + 0.28 * sin(t * 5.0 + progress * 12.0 + field * 8.0);
+  float pulse = 0.68 + 0.32 * sin(t * 5.0 + progress * 12.0 + field * 8.0);
+  float scan = smoothstep(0.018, 0.0, abs(fract((uv.y + t * 0.025) * 22.0) - 0.5) - 0.46);
+  float grain = noise(uv * vec2(260.0, 180.0) + t * 2.0);
 
   vec3 cyan = vec3(0.18, 0.92, 0.88);
   vec3 blue = vec3(0.22, 0.46, 1.0);
@@ -66,9 +70,11 @@ void main() {
   color = mix(color, violet, smoothstep(0.25, 0.9, field) * 0.65);
   color = mix(color, gold, smoothstep(0.88, 1.0, progress) * 0.22);
 
-  float alpha = filament * edge * pulse * 0.23 + cursorGlow * edge * 0.035;
-  alpha += pow(max(0.0, filament), 3.0) * 0.12;
-  gl_FragColor = vec4(color * (0.72 + filament * 1.5), alpha);
+  color = mix(color, gold, smoothstep(0.72, 1.0, field) * 0.18);
+  float alpha = filamentWide * edge * pulse * 0.34 + cursorGlow * 0.10;
+  alpha += pow(max(0.0, filamentWide), 3.0) * 0.24;
+  alpha += scan * grain * 0.018;
+  gl_FragColor = vec4(color * (0.82 + filamentWide * 2.0 + cursorGlow * 0.28), alpha);
 }
 `;
 
