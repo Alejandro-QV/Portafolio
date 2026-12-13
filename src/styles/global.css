@@ -1235,3 +1235,7 @@ html.lenis{scroll-behavior:auto}
  .project-modal--data .project-modal-visual{padding:10px 10px 0}
  .basav-frame{height:70vh;min-height:560px}
 }
+
+/* Embedded project modules */
+.game-frame{display:block;width:100%;height:min(76vh,900px);min-height:600px;border:1px solid rgba(134,239,172,.22);border-radius:10px;background:#080d18}
+@media(max-width:760px){.game-frame{height:68vh;min-height:520px}}

@@ -5,3 +5,19 @@
 [submodule "vendor/synergia"]
 	path = vendor/synergia
 	url = https://github.com/Alejandro-QV/synergia.git
+
+[submodule "vendor/boulder"]
+	path = vendor/boulder
+	url = https://github.com/Alejandro-QV/boulder-escape.git
+
+[submodule "vendor/dustland"]
+	path = vendor/dustland
+	url = https://github.com/Alejandro-QV/dustland-supervivencia-en-el-desierto.git
+
+[submodule "vendor/zombie"]
+	path = vendor/zombie
+	url = https://github.com/Alejandro-QV/threejs-zombie-survival.git
+
+[submodule "vendor/synergia-landing"]
+	path = vendor/synergia-landing
+	url = https://github.com/Alejandro-QV/synergia-landing.git
