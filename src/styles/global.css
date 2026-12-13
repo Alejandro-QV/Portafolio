@@ -214,9 +214,13 @@ a{color:inherit;text-decoration:none}
 @media (min-width:801px) and (prefers-reduced-motion:no-preference){
   .transition-shards,.transition-glitch{position:absolute;z-index:18;inset:0;pointer-events:none;overflow:hidden}
   .transition-shards{display:grid;grid-template-columns:repeat(12,1fr);grid-template-rows:repeat(7,1fr);perspective:900px}
-  .transition-shards i{display:block;grid-column:auto;grid-row:auto;position:relative;background:var(--shard-tone);border:1px solid rgba(210,245,255,.055);box-shadow:inset 0 0 18px rgba(150,220,255,.035);backdrop-filter:blur(2px);transform-origin:center}
-  .transition-shards i:nth-child(5n){background:linear-gradient(135deg,rgba(114,244,229,.19),rgba(157,131,255,.08))}
-  .transition-glitch i{position:absolute;left:-3%;width:106%;display:block;background:linear-gradient(90deg,transparent,rgba(114,244,229,.24) 20%,rgba(157,131,255,.2) 54%,rgba(210,235,255,.12) 78%,transparent);mix-blend-mode:screen;filter:blur(1px);box-shadow:0 0 24px rgba(114,244,229,.12)}
+  .transition-shards{transform-style:preserve-3d}
+  .transition-shards i{display:block;grid-column:auto;grid-row:auto;position:relative;background:linear-gradient(135deg,var(--shard-tone),rgba(9,18,30,.16));border:1px solid rgba(210,245,255,.11);box-shadow:inset 0 0 22px rgba(150,220,255,.09),0 0 12px rgba(114,244,229,.045);backdrop-filter:blur(3px);transform-origin:center;will-change:transform,opacity}
+  .transition-shards i:nth-child(3n){clip-path:polygon(0 0,100% 8%,86% 100%,8% 86%)}
+  .transition-shards i:nth-child(3n + 1){clip-path:polygon(12% 0,100% 0,88% 100%,0 82%)}
+  .transition-shards i:nth-child(3n + 2){clip-path:polygon(0 12%,82% 0,100% 88%,14% 100%)}
+  .transition-shards i:nth-child(5n){background:linear-gradient(135deg,rgba(114,244,229,.3),rgba(157,131,255,.15));box-shadow:inset 0 0 25px rgba(220,255,255,.16),0 0 18px rgba(114,244,229,.12)}
+  .transition-glitch i{position:absolute;left:-8%;width:116%;display:block;background:linear-gradient(90deg,transparent,rgba(114,244,229,.34) 20%,rgba(157,131,255,.28) 54%,rgba(210,235,255,.2) 78%,transparent);mix-blend-mode:screen;filter:blur(.5px);box-shadow:0 0 30px rgba(114,244,229,.18);will-change:transform,opacity}
   .horizontal-panel[data-transition="shatter"] .panel-fold-light{mix-blend-mode:screen}
   .horizontal-panel[data-transition="glitch"] .panel-fold-light{filter:blur(15px);background:linear-gradient(90deg,transparent,rgba(114,244,229,.22),rgba(157,131,255,.2),transparent)}
   .horizontal-panel[data-transition="portal"]{transform-origin:center;will-change:clip-path,filter,transform}
