@@ -123,6 +123,31 @@ export default function App() {
   const [loadingExit, setLoadingExit] = useState(false);
   const [loadingDone, setLoadingDone] = useState(false);
   const [activeProject, setActiveProject] = useState(null);
+  const [language, setLanguage] = useState("es");
+  const [projectFilter, setProjectFilter] = useState("ALL");
+  const filteredProjects = projects.filter((p) => projectFilter === "ALL" ||
+    (projectFilter === "AUTOMATION" && /AUTOMATION|PYTHON|SAP/.test(p.category)) ||
+    (projectFilter === "3D" && /3D|GAME/.test(p.category)) ||
+    (projectFilter === "WEB" && /FRONTEND|DIGITAL PRODUCT/.test(p.category)) ||
+    (projectFilter === "DATA" && /DATA|BUSINESS INTELLIGENCE/.test(p.category)));
+  const labels = language === "es" ? {
+    about:"Sobre mí", projects:"Proyectos", capabilities:"Especialidades", contact:"Contacto",
+    intro:"No veo la tecnología como una herramienta.", accent:"La veo como un lenguaje.",
+    work:"Ideas en", workAccent:"movimiento.", all:"Todos", automation:"Automatización",
+    threeD:"3D / Juegos", web:"Web", data:"Datos", toolkit:"Tecnologías que",
+    toolkitAccent:"convierto en soluciones.", journal:"Notas de aprendizaje",
+    journalIntro:"Ideas breves nacidas del trabajo con automatización, desarrollo y datos.",
+    cv:"Preparar CV / Imprimir"
+  } : {
+    about:"About", projects:"Projects", capabilities:"Expertise", contact:"Contact",
+    intro:"I do not see technology as a tool.", accent:"I see it as a language.",
+    work:"Ideas in", workAccent:"motion.", all:"All", automation:"Automation",
+    threeD:"3D / Games", web:"Web", data:"Data", toolkit:"Technologies I",
+    toolkitAccent:"turn into solutions.", journal:"Learning notes",
+    journalIntro:"Short ideas shaped by working with automation, development and data.",
+    cv:"Prepare CV / Print"
+  };
+  const printResume = () => window.print();
 
   useEffect(() => {
     document.body.style.overflow = "hidden";
@@ -652,7 +677,7 @@ export default function App() {
     </div>}
     <main className="site-shell" id="top">
     <ScrollProgress/>
-    <Navigation/>
+    <Navigation language={language} labels={labels} onLanguageChange={() => setLanguage((v) => v === "es" ? "en" : "es")}/>
     <div className="horizontal-viewport">
       <div className="horizontal-track">
         <section className="horizontal-panel hero-panel" aria-label="Inicio">
@@ -664,12 +689,17 @@ export default function App() {
           <VisualPanel type="about" className="about-visual"/>
           <div className="intro-meta reveal"><span>01 / A LITTLE ABOUT ME</span><span>LIMA, PERÚ · 2026</span></div>
           <div className="intro-layout">
-            <h2 className="reveal">No veo la tecnología como una herramienta. <em>La veo como un lenguaje.</em></h2>
+            <h2 className="reveal">{labels.intro} <em>{labels.accent}</em></h2>
             <div className="intro-aside reveal">
               <span className="tiny-cross">✳</span>
               <p>Soy estudiante de Ingeniería de Sistemas en UPN y Planner TMS. Me muevo entre operaciones, automatización, desarrollo y creatividad digital.</p>
               <p>Me interesa entender problemas complejos y convertirlos en experiencias, sistemas y soluciones que tengan sentido.</p>
               <div className="about-tags"><span>OPERATIONS</span><span>AUTOMATION</span><span>DEVELOPMENT</span><span>DIGITAL CREATIVITY</span></div>
+              <div className="portfolio-stats">
+                <div><strong>{projects.length.toString().padStart(2,"0")}</strong><span>{language === "es" ? "Proyectos" : "Projects"}</span></div>
+                <div><strong>{capabilities.length.toString().padStart(2,"0")}</strong><span>{language === "es" ? "Áreas" : "Focus areas"}</span></div>
+                <div><strong>{new Set(projects.flatMap((p)=>p.tags)).size.toString().padStart(2,"0")}</strong><span>{language === "es" ? "Tecnologías" : "Technologies"}</span></div>
+              </div>
               <div className="journey-block" aria-label="Formación y experiencia">
                 <span className="journey-label">FORMACIÓN & EXPERIENCIA</span>
                 <article className="journey-item"><i aria-hidden="true"/><div><strong>Ingeniería de Sistemas</strong><span>Universidad Privada del Norte · En formación</span></div></article>
@@ -684,10 +714,13 @@ export default function App() {
         <section className="horizontal-panel work-section" id="work">
           <div className="ghost-word on-dark" aria-hidden="true" data-from="4" data-to="-40">SELECTED WORK</div>
           <div className="section-heading reveal">
-            <div><span className="section-kicker">02 / SELECTED WORK</span><h2 className="mask-title">Ideas en<br/><em>movimiento.</em></h2></div>
+            <div><span className="section-kicker">02 / SELECTED WORK</span><h2 className="mask-title">{labels.work}<br/><em>{labels.workAccent}</em></h2></div>
             <p>Una selección de proyectos donde la ingeniería, el diseño y la curiosidad se convierten en algo tangible.</p>
           </div>
-          <div className="project-grid">{projects.map(project=><ProjectCard key={project.number} project={project} onOpen={setActiveProject}/>)}</div>
+          <div className="project-filters" role="group" aria-label={language === "es" ? "Filtrar proyectos" : "Filter projects"}>
+            {[["ALL",labels.all],["AUTOMATION",labels.automation],["3D",labels.threeD],["WEB",labels.web],["DATA",labels.data]].map(([key,label])=><button key={key} type="button" className={projectFilter===key?"is-active":""} aria-pressed={projectFilter===key} onClick={()=>setProjectFilter(key)}>{label}</button>)}
+          </div>
+          <div className="project-grid">{filteredProjects.map(project=><ProjectCard key={project.number} project={project} onOpen={setActiveProject}/>)}</div>
           <div className="work-footnote"><span>FOUR EXPERIMENTS. ONE CURIOSITY.</span><span>KEEP MOVING →</span></div>
           <span className="panel-index">02 — 04</span>
         </section>
@@ -703,13 +736,21 @@ export default function App() {
             </div>
           </article>)}
           <div className="skills-overview">
-            <div><span className="skills-kicker">TOOLKIT / 001</span><h3>Tecnologías que<br/><em>convierto en soluciones.</em></h3><p>Herramientas aplicadas en proyectos, automatizaciones y experiencias digitales.</p></div>
+            <div><span className="skills-kicker">TOOLKIT / 001</span><h3>{labels.toolkit}<br/><em>{labels.toolkitAccent}</em></h3><p>Herramientas aplicadas en proyectos, automatizaciones y experiencias digitales.</p></div>
             <div className="skills-groups">
               <div><span>DESARROLLO</span><p><b>Python</b><b>JavaScript</b><b>React</b><b>Three.js</b><b>HTML</b><b>CSS</b><b>C# · en formación</b></p></div>
               <div><span>DATOS & OPERACIONES</span><p><b>SQL</b><b>Power BI</b><b>Excel</b><b>SAP S/4HANA</b><b>UNIGIS TMS</b></p></div>
               <div><span>FLUJO DE TRABAJO</span><p><b>Git</b><b>GitHub</b><b>Automatización</b><b>UI / UX</b></p></div>
             </div>
           </div>
+          <section className="learning-notes">
+            <div><span className="skills-kicker">FIELD NOTES / 003</span><h3>{labels.journal}</h3><p>{labels.journalIntro}</p></div>
+            <div className="learning-note-grid">
+              <article><span>01 / AUTOMATION</span><h4>{language === "es" ? "Automatizar antes de complicar" : "Automate before overcomplicating"}</h4><p>{language === "es" ? "Detectar tareas repetitivas y convertirlas en flujos más claros con Python y sistemas." : "Spot repetitive tasks and turn them into clearer workflows with Python and systems."}</p></article>
+              <article><span>02 / INTERACTION</span><h4>{language === "es" ? "Diseñar una experiencia 3D útil" : "Designing a useful 3D experience"}</h4><p>{language === "es" ? "Pensar una experiencia interactiva desde su objetivo de aprendizaje." : "Design an interactive experience around its learning goal."}</p></article>
+              <article><span>03 / DATA</span><h4>{language === "es" ? "De registros a decisiones" : "From records to decisions"}</h4><p>{language === "es" ? "Ordenar datos, modelarlos y convertirlos en indicadores comprensibles." : "Organize data, model it and turn it into understandable indicators."}</p></article>
+            </div>
+          </section>
           <span className="panel-index">03 — 04</span>
         </section>
 
@@ -720,6 +761,7 @@ export default function App() {
           <h2 className="reveal">Have an idea?<br/><em>Let's build it.</em></h2>
           <p className="contact-lead reveal">Cuéntame qué estás imaginando y lo convertimos en algo que funcione.</p>
           <div className="contact-bottom">
+            <button className="cv-print-button" type="button" onClick={printResume}>{labels.cv} ↗</button>
             <a className="contact-main-link" href="https://github.com/Alejandro-QV" target="_blank" rel="noopener noreferrer" aria-label="Abrir perfil de GitHub de Alejandro">EXPLORE MY GITHUB <span>↗</span></a>
             <div><a href="https://github.com/Alejandro-QV/Portafolio" target="_blank" rel="noopener noreferrer">PORTFOLIO REPOSITORY ↗</a><span>DESIGNED & BUILT BY ALEJANDRO QV · 2026</span></div>
           </div>
@@ -728,6 +770,13 @@ export default function App() {
       </div>
     </div>
   </main>
+    <section className="cv-print" aria-label="Curriculum vitae">
+      <h1>Gabriel Alejandro Quispe Vasquez</h1><p>Estudiante de Ingeniería de Sistemas · Planner TMS</p>
+      <h2>Formación</h2><p>Ingeniería de Sistemas · Universidad Privada del Norte · En formación</p>
+      <h2>Experiencia y enfoque</h2><p>Planner TMS · Procesos, coordinación y mejora operativa</p>
+      <h2>Herramientas y tecnologías</h2><p>Python · JavaScript · React · Three.js · HTML · CSS · C# · SQL · Power BI · Excel · SAP S/4HANA · UNIGIS TMS · Git · GitHub</p>
+      <p>GitHub: github.com/Alejandro-QV</p>
+    </section>
     <ProjectModal project={activeProject} onClose={() => setActiveProject(null)}/>
   </>;
 }
