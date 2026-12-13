@@ -232,7 +232,15 @@ export default function App() {
             trigger: viewport,
             pin: true,
             scrub: 1,
-            onUpdate: (self) => document.documentElement.style.setProperty("--journey-progress", self.progress.toFixed(4)),
+            onUpdate: (self) => {
+              document.documentElement.style.setProperty("--journey-progress", self.progress.toFixed(4));
+              // La barra de navegación cambia a tinta oscura cuando está sobre un panel claro (antes se perdía en blanco sobre blanco).
+              const probe = self.progress * (track.scrollWidth - window.innerWidth) + window.innerWidth * .5;
+              const panel = [...track.children].find((p) => probe >= p.offsetLeft && probe < p.offsetLeft + p.offsetWidth);
+              const light = !!panel?.matches(".intro-band,.capabilities-section,.contact-section");
+              const nav = document.querySelector(".navigation");
+              if (nav && nav.classList.contains("on-light") !== light) nav.classList.toggle("on-light", light);
+            },
             start: "top top",
             end: () => `+=${Math.max(1, track.scrollWidth - window.innerWidth)}`,
             invalidateOnRefresh: true,
@@ -245,6 +253,16 @@ export default function App() {
         gsap.utils.toArray(".project-art .art-grid").forEach((grid) => {
           gsap.fromTo(grid, { xPercent: 9 }, { xPercent: -9, ease: "none", scrollTrigger: { trigger: grid.closest(".project-art"), containerAnimation: horizontalTween, start: "left right", end: "right left", scrub: true } });
         });
+
+        // About: el titular entra palabra por palabra y "lenguaje" se subraya al terminar.
+        try {
+          const split = new SplitText(".intro-layout h2", { type: "words", wordsClass: "ab-word" });
+          if (split.words.length) {
+            const enter = { trigger: ".intro-layout h2", containerAnimation: horizontalTween, start: "left 80%", toggleActions: "play none none reverse" };
+            gsap.from(split.words, { y: 46, opacity: 0, rotation: 3, duration: .9, ease: "power4.out", stagger: .045, scrollTrigger: enter });
+            gsap.to(split.words.filter((w) => w.closest("em")), { "--u": "100%", duration: .8, ease: "power2.inOut", stagger: .12, delay: .9, scrollTrigger: enter });
+          }
+        } catch { /* sin SplitText el titular simplemente se revela completo */ }
 
         const motionTargets = MOTION_TARGETS;
         const targets = gsap.utils.toArray(motionTargets).filter((element) => {
@@ -519,6 +537,7 @@ export default function App() {
         window.removeEventListener("load", refresh);
         window.clearTimeout(timer);
         context?.revert();
+        document.querySelector(".navigation")?.classList.remove("on-light");
         document.documentElement.classList.remove("app-ready");
       };
     } else if (!reduce && !desktop) {
@@ -608,6 +627,7 @@ export default function App() {
               <span className="tiny-cross">✳</span>
               <p>Soy estudiante de Ingeniería de Sistemas en UPN y Planner TMS. Me muevo entre operaciones, automatización, desarrollo y creatividad digital.</p>
               <p>Me interesa entender problemas complejos y convertirlos en experiencias, sistemas y soluciones que tengan sentido.</p>
+              <div className="about-tags"><span>OPERATIONS</span><span>AUTOMATION</span><span>DEVELOPMENT</span><span>DIGITAL CREATIVITY</span></div>
               <a href="#work" className="text-link">CONOCE LO QUE CONSTRUYO <span>↘</span></a>
             </div>
           </div>

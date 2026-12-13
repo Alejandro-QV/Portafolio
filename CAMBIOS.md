@@ -70,3 +70,10 @@ Objetivo: más calidad visual sin perder lo ganado en rendimiento. El build comp
 - **Digital craft**: ventana con líneas que se dibujan, un cursor que se mueve y hace clic en un botón (ondulación), y un cubo 3D que gira con un satélite en órbita.
 - **Data systems**: datos sueltos que vibran, un barrido los convierte en barras + línea de tendencia y se enciende la etiqueta INSIGHT.
 - **Cabecera**: el mini-resumen era diminuto (≈76 px); ahora es ~3 veces más grande, con tres tarjetas (CONNECT / DESIGN / UNDERSTAND) unidas por un flujo animado.
+
+# Sección "About" rehecha (v2.3) — `src/components/AboutGraphic.jsx`
+- **Gráfico "Technology as a language"** rehecho: tarjetas IDEA (con cursor parpadeante) y LOGIC alimentan un cubo-traductor con caras sombreadas, núcleo que late y un satélite en órbita; de él sale el SYSTEM (líneas que se dibujan, indicador activo). Paquetes de datos recorren las conexiones, anillos giran al fondo, glifos de código flotan y abajo una línea de tiempo INPUT → TRANSFORM → OUTPUT se enciende en secuencia. Antes la tarjeta LOGIC tocaba el cubo; ahora hay espacio entre piezas.
+- **Titular**: entra palabra por palabra y "La veo como un lenguaje." se subraya al terminar.
+- **Texto**: chips OPERATIONS / AUTOMATION / DEVELOPMENT / DIGITAL CREATIVITY; la ✳ gira lentamente; el enlace se abre al pasar el cursor.
+- **Fondo**: degradados + rejilla (ver v2.1).
+- **Corrección**: el logo y los enlaces de la barra de navegación eran blancos sobre el panel claro y no se veían; ahora la barra cambia a tinta oscura sobre los paneles claros (About, What I do, Contact).

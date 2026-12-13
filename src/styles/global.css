@@ -992,3 +992,35 @@ a{color:inherit;text-decoration:none}
   @keyframes cgSweep{0%{transform:translateX(0);opacity:0}6%{opacity:.8}34%{transform:translateX(266px);opacity:.8}40%,100%{transform:translateX(266px);opacity:0}}
 }
 @media (prefers-reduced-motion:reduce){.cg-cursor,.cg-cursor-sm,.cg-ripple,.cg-sweep{display:none}}
+
+/* ===== About: texto, gráfico y barra de navegación ===== */
+.navigation{transition:color .4s ease}
+.navigation .navigation-links,.navigation .brand span{transition:color .4s ease}
+.navigation.on-light{color:#101114}
+.navigation.on-light .navigation-links{color:#2c322d}
+.navigation.on-light .navigation-links a:hover{color:#5f8a3a}
+.navigation.on-light .brand span{color:#56625a}
+.navigation.on-light .brand i{color:#6f9b4a}
+.ab-word{display:inline-block;will-change:transform,opacity}
+.intro-layout h2 em .ab-word{background:linear-gradient(transparent 80%,rgba(130,155,101,.32) 80%) no-repeat 0 100%/var(--u,0%) 100%}
+.about-tags{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 4px}
+.about-tags span{padding:6px 10px;border:1px solid rgba(60,80,50,.3);border-radius:999px;color:#3f5337;font:500 .5rem "DM Mono",monospace;letter-spacing:.14em;transition:background .3s ease,transform .3s ease,color .3s ease}
+@media (hover:hover){.about-tags span:hover{background:#829b65;color:#fff;transform:translateY(-2px)}}
+.text-link{transition:gap .35s ease}.text-link:hover{gap:34px}
+.about-visual .ab-glyph{opacity:.28}
+@media (prefers-reduced-motion:no-preference){
+  .tiny-cross{display:block;animation:abSpin 14s linear infinite}
+  .ab-rot{transform-box:fill-box;transform-origin:center;animation:abSpin 60s linear infinite}.ab-rot-r{animation-direction:reverse;animation-duration:90s}
+  .ab-cube{transform-box:fill-box;transform-origin:center;animation:abCube 6s ease-in-out infinite}
+  .ab-core{transform-box:fill-box;transform-origin:center;animation:abCore 2.6s ease-in-out infinite}
+  .ab-caret{animation:abBlink 1s steps(2) infinite}
+  .ab-glyph{animation:abGlyph 7s ease-in-out infinite alternate}
+  .ab-node{transform-box:fill-box;transform-origin:center;animation:abNode 5.7s ease-in-out infinite}
+  @keyframes abSpin{to{transform:rotate(360deg)}}
+  @keyframes abCube{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-6px) scale(1.025)}}
+  @keyframes abCore{0%,100%{opacity:.55;transform:scale(.85)}50%{opacity:1;transform:scale(1.25)}}
+  @keyframes abBlink{50%{opacity:0}}
+  @keyframes abGlyph{from{transform:translateY(0);opacity:.12}to{transform:translateY(-12px);opacity:.38}}
+  @keyframes abNode{0%,100%{fill:#dfe8d3;transform:scale(1)}8%{fill:#7fb04f;transform:scale(1.6)}30%{fill:#7fb04f;transform:scale(1)}40%{fill:#dfe8d3}}
+}
+@media (prefers-reduced-motion:reduce){.ab-caret{display:none}}
