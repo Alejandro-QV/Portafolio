@@ -4,6 +4,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { HeroScene } from "./scenes/HeroScene.jsx";
 import { Navigation } from "./components/Navigation.jsx";
 import { ScrollProgress } from "./components/ScrollProgress.jsx";
+import { JourneyCore } from "./scenes/JourneyCore.jsx";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -63,6 +64,7 @@ export default function App() {
             trigger: viewport,
             pin: true,
             scrub: 1,
+            onUpdate: (self) => document.documentElement.style.setProperty("--journey-progress", self.progress.toFixed(4)),
             start: "top top",
             end: () => `+=${Math.max(1, track.scrollWidth - window.innerWidth)}`,
             invalidateOnRefresh: true,
