@@ -84,48 +84,61 @@ export default function App() {
   useEffect(() => {
     if (!loadingDone) return;
     document.body.style.overflow = "";
+    const shell = document.querySelector(".site-shell");
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduce) return;
-
-    const hero = document.querySelector(".hero-scene");
-    if (!hero) return;
-
     const contentItems = gsap.utils.toArray(".hero-content > *");
     const hudItems = gsap.utils.toArray(".hero-index, .hero-hud");
-    const timeline = gsap.timeline({ defaults: { ease: "power4.out" } });
+
+    if (reduce) {
+      shell?.classList.add("intro-sequence-active");
+      gsap.set([...contentItems, ...hudItems], { clearProps: "all" });
+      return;
+    }
+
+    gsap.set(contentItems, {
+      y: (index) => index % 2 === 0 ? -54 : 54,
+      opacity: 0,
+      filter: "blur(9px)",
+      scale: (index) => index === 1 ? .97 : 1
+    });
+    gsap.set(hudItems, {
+      y: (index) => index % 2 === 0 ? 28 : -28,
+      opacity: 0,
+      filter: "blur(7px)"
+    });
+
+    shell?.classList.add("intro-sequence-active");
+
+    const timeline = gsap.timeline({
+      defaults: { ease: "power3.out" },
+      onComplete: () => {
+        gsap.set([...contentItems, ...hudItems], { clearProps: "transform,filter,opacity" });
+      }
+    });
 
     contentItems.forEach((element, index) => {
-      const fromAbove = index % 2 === 0;
-      timeline.fromTo(element, {
-        y: fromAbove ? -76 : 76,
-        opacity: 0,
-        filter: "blur(12px)",
-        scale: index === 1 ? .96 : 1
-      }, {
+      timeline.to(element, {
         y: 0,
         opacity: 1,
         filter: "blur(0px)",
         scale: 1,
-        duration: index === 1 ? 1.25 : .9,
-        clearProps: "transform,filter"
-      }, index === 0 ? .08 : "-=.48");
+        duration: index === 1 ? .82 : .62
+      }, index === 0 ? 0 : "-=.34");
     });
 
     hudItems.forEach((element, index) => {
-      timeline.fromTo(element, {
-        y: index % 2 === 0 ? 42 : -42,
-        opacity: 0,
-        filter: "blur(8px)"
-      }, {
+      timeline.to(element, {
         y: 0,
         opacity: 1,
         filter: "blur(0px)",
-        duration: .85,
-        clearProps: "transform,filter"
-      }, index < 2 ? "-=.35" : "-=.5");
+        duration: .48
+      }, "-=.28");
     });
 
-    return () => timeline.kill();
+    return () => {
+      timeline.kill();
+      shell?.classList.remove("intro-sequence-active");
+    };
   }, [loadingDone]);
 
   useEffect(() => {
@@ -153,7 +166,7 @@ export default function App() {
           }
         });
 
-        const motionTargets = ".horizontal-panel :is(h1,h2,h3,h4,p,a,button,span,small,strong,em,img,picture,video,svg,.project-art,.capability-signal,.profile-orbit,.hero-hud,.hero-index,.intro-meta,.project-card-top,.project-tags,.art-index,.manifesto-kicker,.manifesto-bottom,.contact-top,.contact-bottom,.panel-index)";
+        const motionTargets = ".horizontal-panel:not(.hero-panel) :is(h1,h2,h3,h4,p,a,button,span,small,strong,em,img,picture,video,svg,.project-art,.capability-signal,.profile-orbit,.hero-hud,.hero-index,.intro-meta,.project-card-top,.project-tags,.art-index,.manifesto-kicker,.manifesto-bottom,.contact-top,.contact-bottom,.panel-index)";
         const targets = gsap.utils.toArray(motionTargets).filter((element) => {
           if (element.closest(".navigation")) return false;
           const parent = element.parentElement?.closest(motionTargets);
@@ -433,7 +446,7 @@ export default function App() {
       };
     } else if (!reduce && !desktop) {
       context = gsap.context(() => {
-        const motionTargets = ".horizontal-panel :is(h1,h2,h3,h4,p,a,button,span,small,strong,em,img,picture,video,svg,.project-art,.capability-signal,.profile-orbit,.hero-hud,.hero-index,.intro-meta,.project-card-top,.project-tags,.art-index,.manifesto-kicker,.manifesto-bottom,.contact-top,.contact-bottom,.panel-index)";
+        const motionTargets = ".horizontal-panel:not(.hero-panel) :is(h1,h2,h3,h4,p,a,button,span,small,strong,em,img,picture,video,svg,.project-art,.capability-signal,.profile-orbit,.hero-hud,.hero-index,.intro-meta,.project-card-top,.project-tags,.art-index,.manifesto-kicker,.manifesto-bottom,.contact-top,.contact-bottom,.panel-index)";
         const targets = gsap.utils.toArray(motionTargets).filter((element) => {
           if (element.closest(".navigation")) return false;
           return !element.parentElement?.closest(motionTargets);
