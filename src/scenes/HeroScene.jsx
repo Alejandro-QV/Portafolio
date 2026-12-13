@@ -285,6 +285,12 @@ function World() {
       <BackgroundAtom position={[-9.2, -1.8, -10.5]} scale={0.72} color={C.blue} speed={0.72} seed={3} />
       <BackgroundAtom position={[10.2, 2.7, -12.5]} scale={0.82} color={C.violet} speed={0.58} seed={7} />
       <BackgroundAtom position={[-1.8, 4.4, -16]} scale={0.48} color={C.cyan} speed={0.9} seed={11} />
+      <BackgroundAtom position={[-15.2, 4.1, -13]} scale={0.62} color={C.violet} speed={0.64} seed={15} />
+      <BackgroundAtom position={[15.1, -3.5, -14]} scale={0.68} color={C.cyan} speed={0.76} seed={19} />
+      <BackgroundAtom position={[-13.2, -4.2, -8.5]} scale={0.46} color={C.gold} speed={0.82} seed={23} />
+      <BackgroundAtom position={[2.5, -5.1, -17]} scale={0.58} color={C.blue} speed={0.68} seed={29} />
+      <BackgroundAtom position={[13.3, 5.1, -18]} scale={0.5} color={C.violet} speed={0.92} seed={31} />
+      <BackgroundAtom position={[-5.8, 0.2, -20]} scale={0.38} color={C.cyan} speed={0.56} seed={37} />
       <FiberBundle seed={19} origin={[-4.5, 0.5, -7]} count={25} color={C.blue} />
       <FiberBundle seed={27} origin={[8, -0.6, -9]} count={18} color={C.violet} />
       {routes.map((points, i) => <CircuitTrace key={i} points={points} color={[C.cyan,C.blue,C.violet,C.gold,C.cyan][i]} radius={i === 3 ? 0.021 : 0.012} speed={0.55 + i * 0.12} offset={i * 1.4} pulse={0.65} />)}
