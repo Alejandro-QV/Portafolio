@@ -1218,3 +1218,10 @@ html.lenis{scroll-behavior:auto}
   .project-modal--synergia .project-modal-visual{padding:12px 12px 0}
   .synergia-frame{height:62vh;min-height:440px}
 }
+
+
+/* Enlace al código fuente y documentación del proyecto. */
+.project-source-link{display:inline-flex;align-items:center;gap:28px;margin-top:28px;padding:13px 16px;border:1px solid rgba(201,243,106,.48);color:var(--acid);font:500 .56rem "DM Mono",monospace;letter-spacing:.1em;transition:background .22s,border-color .22s,transform .22s}
+.project-source-link span{font-size:1rem}
+.project-source-link:hover{background:rgba(201,243,106,.1);border-color:var(--acid);transform:translateY(-2px)}
+.project-source-link:focus-visible{outline:2px solid var(--acid);outline-offset:4px}
