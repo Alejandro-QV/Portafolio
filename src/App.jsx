@@ -321,6 +321,7 @@ export default function App() {
   }, [projectFilter]);
 
   useEffect(() => {
+    if (!loadingDone) return;
     document.documentElement.classList.add("app-ready");
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const desktop = window.matchMedia("(min-width: 801px)").matches;
@@ -427,23 +428,92 @@ export default function App() {
         gsap.utils.toArray(".horizontal-panel").forEach((panel, index, panels) => {
           if (index === 0) return;
 
-          const effect = "diagonal";
+          const effect = "frames";
           panel.dataset.transition = effect;
 
-          if (effect === "diagonal") {
-            const layer = document.createElement("div");
-            layer.className = "transition-diagonal";
-            layer.setAttribute("aria-hidden", "true");
-            layer.innerHTML = '<i class="transition-diagonal-edge"></i><i class="transition-diagonal-glow"></i>';
-            panel.appendChild(layer);
+          if (effect === "frames") {
+            // Técnica Moto Scroll: la posición del scroll selecciona un fotograma.
+            // Aquí los fotogramas se dibujan en canvas para conservar la identidad visual del portafolio.
+            const canvas = document.createElement("canvas");
+            canvas.className = "transition-frame-sequence";
+            canvas.setAttribute("aria-hidden", "true");
+            panel.appendChild(canvas);
 
-            gsap.fromTo(layer, {
-              xPercent: -105,
-              skewX: -14,
-              opacity: 1
-            }, {
-              xPercent: 105,
-              skewX: -14,
+            const ctx = canvas.getContext("2d", { alpha: true });
+            const FRAME_COUNT = 151;
+            let frameWidth = 0;
+            let frameHeight = 0;
+            let currentFrame = -1;
+
+            const drawFrame = (frame = 0) => {
+              if (!ctx || !frameWidth || !frameHeight || frame === currentFrame) return;
+              currentFrame = frame;
+              const progress = frame / (FRAME_COUNT - 1);
+              const intensity = Math.sin(progress * Math.PI);
+              const cx = frameWidth * 0.5;
+              const cy = frameHeight * 0.5;
+              const unit = Math.min(frameWidth, frameHeight);
+              ctx.clearRect(0, 0, frameWidth, frameHeight);
+              if (intensity < 0.012) return;
+
+              ctx.save();
+              ctx.globalCompositeOperation = "lighter";
+
+              const glow = ctx.createRadialGradient(cx, cy, unit * 0.015, cx, cy, unit * (0.68 + progress * 0.16));
+              glow.addColorStop(0, `rgba(114,244,229,${0.15 * intensity})`);
+              glow.addColorStop(0.34, `rgba(75,156,255,${0.10 * intensity})`);
+              glow.addColorStop(0.72, `rgba(157,131,255,${0.055 * intensity})`);
+              glow.addColorStop(1, "rgba(5,10,19,0)");
+              ctx.fillStyle = glow;
+              ctx.fillRect(0, 0, frameWidth, frameHeight);
+
+              // Anillos y arcos: cada scroll position equivale a un frame de la secuencia.
+              for (let i = 0; i < 7; i++) {
+                const radius = unit * (0.08 + progress * 0.48 + i * 0.047);
+                const start = progress * Math.PI * 2 + i * 0.72;
+                const sweep = Math.PI * (0.52 + (i % 3) * 0.18);
+                ctx.beginPath();
+                ctx.arc(cx, cy, radius, start, start + sweep);
+                ctx.strokeStyle = i % 3 === 0
+                  ? `rgba(114,244,229,${0.56 * intensity})`
+                  : i % 3 === 1
+                    ? `rgba(75,156,255,${0.43 * intensity})`
+                    : `rgba(157,131,255,${0.38 * intensity})`;
+                ctx.lineWidth = i % 2 ? 1.1 : 1.8;
+                ctx.stroke();
+              }
+
+              // Partículas deterministas para que el mismo frame siempre sea idéntico.
+              for (let i = 0; i < 84; i++) {
+                const angle = i * 2.399963 + progress * (i % 2 ? 2.8 : -2.1);
+                const orbit = unit * (0.12 + ((i * 37) % 100) / 100 * (0.2 + progress * 0.42));
+                const x = cx + Math.cos(angle) * orbit;
+                const y = cy + Math.sin(angle) * orbit * 0.62;
+                const size = 0.7 + (i % 4) * 0.42;
+                ctx.beginPath();
+                ctx.arc(x, y, size, 0, Math.PI * 2);
+                ctx.fillStyle = i % 4 === 0
+                  ? `rgba(210,245,255,${0.78 * intensity})`
+                  : `rgba(114,244,229,${0.48 * intensity})`;
+                ctx.fill();
+              }
+
+              ctx.restore();
+            };
+
+            const resizeCanvas = () => {
+              const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+              frameWidth = panel.clientWidth;
+              frameHeight = panel.clientHeight;
+              canvas.width = Math.max(1, Math.round(frameWidth * dpr));
+              canvas.height = Math.max(1, Math.round(frameHeight * dpr));
+              ctx?.setTransform(dpr, 0, 0, dpr, 0, 0);
+              currentFrame = -1;
+              drawFrame(0);
+            };
+
+            resizeCanvas();
+            gsap.fromTo(canvas, { opacity: 1 }, {
               opacity: 1,
               ease: "none",
               scrollTrigger: {
@@ -452,21 +522,12 @@ export default function App() {
                 start: "left right",
                 end: "left center",
                 scrub: true,
-                invalidateOnRefresh: true
-              }
-            });
-            gsap.fromTo(panel, {
-              clipPath: "inset(0 0 0 10%)"
-            }, {
-              clipPath: "inset(0 0 0 0%)",
-              ease: "none",
-              scrollTrigger: {
-                trigger: panel,
-                containerAnimation: horizontalTween,
-                start: "left right",
-                end: "left center",
-                scrub: true,
-                invalidateOnRefresh: true
+                invalidateOnRefresh: true,
+                onUpdate: (self) => {
+                  const frame = Math.min(FRAME_COUNT - 1, Math.floor(self.progress * (FRAME_COUNT - 1)));
+                  drawFrame(frame);
+                },
+                onRefresh: resizeCanvas
               }
             });
           }
@@ -756,7 +817,7 @@ export default function App() {
       context?.revert();
       document.documentElement.classList.remove("app-ready");
     };
-  }, []);
+  }, [loadingDone]);
 
   return <>
     <a className="skip-link" href="#about">Saltar al contenido</a>
