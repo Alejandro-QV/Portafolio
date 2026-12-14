@@ -431,76 +431,8 @@ export default function App() {
           const effect = "diagonal";
           panel.dataset.transition = effect;
 
-          if (effect === "diagonal") {
-            // Secuencia real de 16 fotogramas SVG: el scroll elige el frame visible.
-            const canvas = document.createElement("canvas");
-            canvas.className = "transition-frame-sequence";
-            canvas.setAttribute("aria-hidden", "true");
-            panel.appendChild(canvas);
-
-            const ctx = canvas.getContext("2d", { alpha: false });
-            const FRAME_COUNT = 16;
-            const FRAME_W = 480;
-            const FRAME_H = 328;
-            const GRID_COLUMNS = 4;
-            const sprite = new Image();
-            sprite.decoding = "async";
-            sprite.src = `${import.meta.env.BASE_URL}control-tower-frames.svg`;
-
-            let frameWidth = 0;
-            let frameHeight = 0;
-            let currentFrame = -1;
-            let lastProgress = 0;
-
-            const drawFrame = (frame = 0) => {
-              if (!ctx || !frameWidth || !frameHeight || !sprite.complete || !sprite.naturalWidth) return;
-              const safeFrame = Math.max(0, Math.min(FRAME_COUNT - 1, frame));
-              if (safeFrame === currentFrame) return;
-              currentFrame = safeFrame;
-              const sx = (safeFrame % GRID_COLUMNS) * FRAME_W;
-              const sy = Math.floor(safeFrame / GRID_COLUMNS) * FRAME_H;
-              ctx.clearRect(0, 0, frameWidth, frameHeight);
-              ctx.drawImage(sprite, sx, sy, FRAME_W, FRAME_H, 0, 0, frameWidth, frameHeight);
-            };
-
-            const resizeCanvas = () => {
-              const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-              frameWidth = panel.clientWidth;
-              frameHeight = panel.clientHeight;
-              canvas.width = Math.max(1, Math.round(frameWidth * dpr));
-              canvas.height = Math.max(1, Math.round(frameHeight * dpr));
-              ctx?.setTransform(dpr, 0, 0, dpr, 0, 0);
-              currentFrame = -1;
-              drawFrame(Math.round(lastProgress * (FRAME_COUNT - 1)));
-            };
-
-            sprite.onload = () => {
-              resizeCanvas();
-              drawFrame(Math.round(lastProgress * (FRAME_COUNT - 1)));
-            };
-            sprite.onerror = () => canvas.classList.add("frame-sequence-fallback");
-            resizeCanvas();
-
-            gsap.fromTo(canvas, { opacity: 1 }, {
-              opacity: 1,
-              ease: "none",
-              scrollTrigger: {
-                trigger: panel,
-                containerAnimation: horizontalTween,
-                start: "left right",
-                end: "left center",
-                scrub: true,
-                invalidateOnRefresh: true,
-                onUpdate: (self) => {
-                  lastProgress = self.progress;
-                  drawFrame(Math.round(lastProgress * (FRAME_COUNT - 1)));
-                },
-                onRefresh: resizeCanvas
-              }
-            });
-          }
-
-            // Se conserva la transición diagonal original y se combina con los fotogramas.
+          // Se mantiene únicamente la transición diagonal vinculada al scroll.
+            // Se conserva la transición diagonal original.
             const layer = document.createElement("div");
             layer.className = "transition-diagonal";
             layer.setAttribute("aria-hidden", "true");
