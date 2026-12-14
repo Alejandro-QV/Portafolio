@@ -398,7 +398,7 @@ export default function App() {
 
           // Las tarjetas de proyecto conservan su inclinación CSS: entrada por toggle y cortina (lusion.js).
           if (element.matches(".project-art")) {
-            gsap.fromTo(element, { y: dir * 90, opacity: 0, scale: .92, rotation: dir * 2.5 }, { y: 0, opacity: 1, scale: 1, rotation: 0, duration: 1.2, ease: "power4.out", clearProps: "transform", scrollTrigger: { trigger: element, containerAnimation: horizontalTween, start: "left 88%", toggleActions: "play reverse play reverse", invalidateOnRefresh: true } });
+            gsap.fromTo(element, { y: dir * 90, opacity: 0, scale: .92, rotation: dir * 2.5, immediateRender: false }, { y: 0, opacity: 1, scale: 1, rotation: 0, duration: 1.2, ease: "power4.out", clearProps: "transform", scrollTrigger: { trigger: element, containerAnimation: horizontalTween, start: "left 88%", toggleActions: "play reverse play reverse", invalidateOnRefresh: true } });
             return;
           }
 
@@ -421,7 +421,7 @@ export default function App() {
           }
 
           const tl = gsap.timeline({ defaults: { ease: "none" }, scrollTrigger: { ...span, trigger: element } });
-          tl.fromTo(element, from, { y: 0, x: 0, rotationX: 0, rotation: 0, skewX: 0, skewY: 0, scale: 1, opacity: 1, duration: .26, ease: "power3.out" })
+          tl.fromTo(element, { ...from, immediateRender: false }, { y: 0, x: 0, rotationX: 0, rotation: 0, skewX: 0, skewY: 0, scale: 1, opacity: 1, duration: .26, ease: "power3.out" })
             .to(element, { duration: .46 })
             .to(element, { ...to, duration: .28, ease: "power2.in" });
         });
@@ -725,6 +725,7 @@ export default function App() {
 
           gsap.fromTo(element, {
             y: fromAbove ? -64 : 64,
+            immediateRender: false,
             opacity: 0,
             scale: isVisual ? .95 : .99
           }, {
