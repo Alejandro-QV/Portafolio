@@ -459,7 +459,7 @@ export default function App() {
               y: 0,
               autoAlpha: 1,
               ease: "none",
-              immediateRender: true,
+              immediateRender: false,
               stagger: 0.025,
               scrollTrigger: {
                 trigger: panel,
