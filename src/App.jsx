@@ -427,8 +427,51 @@ export default function App() {
         gsap.utils.toArray(".horizontal-panel").forEach((panel, index, panels) => {
           if (index === 0) return;
 
-          const effect = panel.matches(".intro-band, .capabilities-section") ? "portal" : ["shatter", "glitch", "portal"][(index - 1) % 3];
+          const effect = "diagonal";
           panel.dataset.transition = effect;
+
+          if (effect === "diagonal") {
+            const layer = document.createElement("div");
+            layer.className = "transition-diagonal";
+            layer.setAttribute("aria-hidden", "true");
+            layer.innerHTML = '<i class="transition-diagonal-edge"></i><i class="transition-diagonal-glow"></i>';
+            panel.appendChild(layer);
+
+            gsap.fromTo(layer, {
+              xPercent: -125,
+              skewX: -14,
+              opacity: 1
+            }, {
+              xPercent: 125,
+              skewX: -14,
+              opacity: .96,
+              ease: "power3.inOut",
+              duration: 1.15,
+              scrollTrigger: {
+                trigger: panel,
+                containerAnimation: horizontalTween,
+                start: "left 98%",
+                toggleActions: "play none none reverse",
+                invalidateOnRefresh: true
+              }
+            });
+            gsap.fromTo(panel, {
+              clipPath: "inset(0 0 0 12%)",
+              opacity: .72
+            }, {
+              clipPath: "inset(0 0 0 0%)",
+              opacity: 1,
+              ease: "power3.out",
+              duration: 1.05,
+              scrollTrigger: {
+                trigger: panel,
+                containerAnimation: horizontalTween,
+                start: "left 98%",
+                toggleActions: "play none none reverse",
+                invalidateOnRefresh: true
+              }
+            });
+          }
 
           if (effect === "shatter") {
             const layer = document.createElement("div");
