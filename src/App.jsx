@@ -426,52 +426,41 @@ export default function App() {
             .to(element, { ...to, duration: .28, ease: "power2.in" });
         });
 
-        gsap.utils.toArray(".horizontal-panel").forEach((panel, index, panels) => {
+        // Cada sección entra desde un lado distinto. El desplazamiento está
+        // ligado al progreso real del scroll, por lo que también se revierte.
+        const entryDirections = [
+          { x: window.innerWidth, y: 0, name: "right" },
+          { x: -window.innerWidth, y: 0, name: "left" },
+          { x: 0, y: window.innerHeight, name: "top" },
+          { x: 0, y: -window.innerHeight, name: "bottom" }
+        ];
+
+        gsap.utils.toArray(".horizontal-panel").forEach((panel, index) => {
           if (index === 0) return;
 
-          const effect = "diagonal";
-          panel.dataset.transition = effect;
+          const direction = entryDirections[(index - 1) % entryDirections.length];
+          panel.dataset.transition = direction.name;
 
-          // Se mantiene únicamente la transición diagonal vinculada al scroll.
-            // Se conserva la transición diagonal original.
-            const layer = document.createElement("div");
-            layer.className = "transition-diagonal";
-            layer.setAttribute("aria-hidden", "true");
-            layer.innerHTML = '<i class="transition-diagonal-edge"></i><i class="transition-diagonal-glow"></i>';
-            panel.appendChild(layer);
-
-            gsap.fromTo(layer, {
-              xPercent: -105,
-              skewX: -14,
-              opacity: 1
-            }, {
-              xPercent: 105,
-              skewX: -14,
-              opacity: 1,
-              ease: "none",
-              scrollTrigger: {
-                trigger: panel,
-                containerAnimation: horizontalTween,
-                start: "left right",
-                end: "left center",
-                scrub: true,
-                invalidateOnRefresh: true
-              }
-            });
-            gsap.fromTo(panel, {
-              clipPath: "inset(0 0 0 10%)"
-            }, {
-              clipPath: "inset(0 0 0 0%)",
-              ease: "none",
-              scrollTrigger: {
-                trigger: panel,
-                containerAnimation: horizontalTween,
-                start: "left right",
-                end: "left center",
-                scrub: true,
-                invalidateOnRefresh: true
-              }
-            });
+          gsap.fromTo(panel, {
+            x: direction.x,
+            y: direction.y,
+            autoAlpha: 1,
+            force3D: true
+          }, {
+            x: 0,
+            y: 0,
+            autoAlpha: 1,
+            ease: "none",
+            immediateRender: true,
+            scrollTrigger: {
+              trigger: panel,
+              containerAnimation: horizontalTween,
+              start: "left right",
+              end: "left center",
+              scrub: 0.7,
+              invalidateOnRefresh: true
+            }
+          });
 
           if (effect === "shatter") {
             const layer = document.createElement("div");
