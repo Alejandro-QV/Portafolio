@@ -432,74 +432,35 @@ export default function App() {
           panel.dataset.transition = effect;
 
           if (effect === "diagonal") {
-            // Técnica Moto Scroll: la posición del scroll selecciona un fotograma.
-            // Aquí los fotogramas se dibujan en canvas para conservar la identidad visual del portafolio.
+            // Secuencia real de 16 fotogramas SVG: el scroll elige el frame visible.
             const canvas = document.createElement("canvas");
             canvas.className = "transition-frame-sequence";
             canvas.setAttribute("aria-hidden", "true");
             panel.appendChild(canvas);
 
-            const ctx = canvas.getContext("2d", { alpha: true });
-            const FRAME_COUNT = 151;
+            const ctx = canvas.getContext("2d", { alpha: false });
+            const FRAME_COUNT = 16;
+            const FRAME_W = 480;
+            const FRAME_H = 328;
+            const GRID_COLUMNS = 4;
+            const sprite = new Image();
+            sprite.decoding = "async";
+            sprite.src = `${import.meta.env.BASE_URL}control-tower-frames.svg`;
+
             let frameWidth = 0;
             let frameHeight = 0;
             let currentFrame = -1;
             let lastProgress = 0;
 
             const drawFrame = (frame = 0) => {
-              if (!ctx || !frameWidth || !frameHeight || frame === currentFrame) return;
-              currentFrame = frame;
-              const progress = frame / (FRAME_COUNT - 1);
-              const intensity = Math.sin(progress * Math.PI);
-              const cx = frameWidth * 0.5;
-              const cy = frameHeight * 0.5;
-              const unit = Math.min(frameWidth, frameHeight);
+              if (!ctx || !frameWidth || !frameHeight || !sprite.complete || !sprite.naturalWidth) return;
+              const safeFrame = Math.max(0, Math.min(FRAME_COUNT - 1, frame));
+              if (safeFrame === currentFrame) return;
+              currentFrame = safeFrame;
+              const sx = (safeFrame % GRID_COLUMNS) * FRAME_W;
+              const sy = Math.floor(safeFrame / GRID_COLUMNS) * FRAME_H;
               ctx.clearRect(0, 0, frameWidth, frameHeight);
-              if (intensity < 0.012) return;
-
-              ctx.save();
-              ctx.globalCompositeOperation = "lighter";
-
-              const glow = ctx.createRadialGradient(cx, cy, unit * 0.015, cx, cy, unit * (0.68 + progress * 0.16));
-              glow.addColorStop(0, `rgba(114,244,229,${0.15 * intensity})`);
-              glow.addColorStop(0.34, `rgba(75,156,255,${0.10 * intensity})`);
-              glow.addColorStop(0.72, `rgba(157,131,255,${0.055 * intensity})`);
-              glow.addColorStop(1, "rgba(5,10,19,0)");
-              ctx.fillStyle = glow;
-              ctx.fillRect(0, 0, frameWidth, frameHeight);
-
-              // Anillos y arcos: cada scroll position equivale a un frame de la secuencia.
-              for (let i = 0; i < 7; i++) {
-                const radius = unit * (0.08 + progress * 0.48 + i * 0.047);
-                const start = progress * Math.PI * 2 + i * 0.72;
-                const sweep = Math.PI * (0.52 + (i % 3) * 0.18);
-                ctx.beginPath();
-                ctx.arc(cx, cy, radius, start, start + sweep);
-                ctx.strokeStyle = i % 3 === 0
-                  ? `rgba(114,244,229,${0.56 * intensity})`
-                  : i % 3 === 1
-                    ? `rgba(75,156,255,${0.43 * intensity})`
-                    : `rgba(157,131,255,${0.38 * intensity})`;
-                ctx.lineWidth = i % 2 ? 1.1 : 1.8;
-                ctx.stroke();
-              }
-
-              // Partículas deterministas para que el mismo frame siempre sea idéntico.
-              for (let i = 0; i < 84; i++) {
-                const angle = i * 2.399963 + progress * (i % 2 ? 2.8 : -2.1);
-                const orbit = unit * (0.12 + ((i * 37) % 100) / 100 * (0.2 + progress * 0.42));
-                const x = cx + Math.cos(angle) * orbit;
-                const y = cy + Math.sin(angle) * orbit * 0.62;
-                const size = 0.7 + (i % 4) * 0.42;
-                ctx.beginPath();
-                ctx.arc(x, y, size, 0, Math.PI * 2);
-                ctx.fillStyle = i % 4 === 0
-                  ? `rgba(210,245,255,${0.78 * intensity})`
-                  : `rgba(114,244,229,${0.48 * intensity})`;
-                ctx.fill();
-              }
-
-              ctx.restore();
+              ctx.drawImage(sprite, sx, sy, FRAME_W, FRAME_H, 0, 0, frameWidth, frameHeight);
             };
 
             const resizeCanvas = () => {
@@ -510,10 +471,16 @@ export default function App() {
               canvas.height = Math.max(1, Math.round(frameHeight * dpr));
               ctx?.setTransform(dpr, 0, 0, dpr, 0, 0);
               currentFrame = -1;
-              drawFrame(Math.min(FRAME_COUNT - 1, Math.floor(lastProgress * (FRAME_COUNT - 1))));
+              drawFrame(Math.round(lastProgress * (FRAME_COUNT - 1)));
             };
 
+            sprite.onload = () => {
+              resizeCanvas();
+              drawFrame(Math.round(lastProgress * (FRAME_COUNT - 1)));
+            };
+            sprite.onerror = () => canvas.classList.add("frame-sequence-fallback");
             resizeCanvas();
+
             gsap.fromTo(canvas, { opacity: 1 }, {
               opacity: 1,
               ease: "none",
@@ -526,8 +493,7 @@ export default function App() {
                 invalidateOnRefresh: true,
                 onUpdate: (self) => {
                   lastProgress = self.progress;
-                  const frame = Math.min(FRAME_COUNT - 1, Math.floor(lastProgress * (FRAME_COUNT - 1)));
-                  drawFrame(frame);
+                  drawFrame(Math.round(lastProgress * (FRAME_COUNT - 1)));
                 },
                 onRefresh: resizeCanvas
               }
