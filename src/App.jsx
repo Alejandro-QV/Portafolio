@@ -428,6 +428,7 @@ export default function App() {
 
         // Cada sección entra desde un lado distinto. El desplazamiento está
         // ligado al progreso real del scroll, por lo que también se revierte.
+        const effect = "directional";
         const entryDirections = [
           { x: window.innerWidth, y: 0, name: "right" },
           { x: -window.innerWidth, y: 0, name: "left" },
