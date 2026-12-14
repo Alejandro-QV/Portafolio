@@ -428,10 +428,10 @@ export default function App() {
         gsap.utils.toArray(".horizontal-panel").forEach((panel, index, panels) => {
           if (index === 0) return;
 
-          const effect = "frames";
+          const effect = "diagonal";
           panel.dataset.transition = effect;
 
-          if (effect === "frames") {
+          if (effect === "diagonal") {
             // Técnica Moto Scroll: la posición del scroll selecciona un fotograma.
             // Aquí los fotogramas se dibujan en canvas para conservar la identidad visual del portafolio.
             const canvas = document.createElement("canvas");
@@ -533,6 +533,46 @@ export default function App() {
               }
             });
           }
+
+            // Se conserva la transición diagonal original y se combina con los fotogramas.
+            const layer = document.createElement("div");
+            layer.className = "transition-diagonal";
+            layer.setAttribute("aria-hidden", "true");
+            layer.innerHTML = '<i class="transition-diagonal-edge"></i><i class="transition-diagonal-glow"></i>';
+            panel.appendChild(layer);
+
+            gsap.fromTo(layer, {
+              xPercent: -105,
+              skewX: -14,
+              opacity: 1
+            }, {
+              xPercent: 105,
+              skewX: -14,
+              opacity: 1,
+              ease: "none",
+              scrollTrigger: {
+                trigger: panel,
+                containerAnimation: horizontalTween,
+                start: "left right",
+                end: "left center",
+                scrub: true,
+                invalidateOnRefresh: true
+              }
+            });
+            gsap.fromTo(panel, {
+              clipPath: "inset(0 0 0 10%)"
+            }, {
+              clipPath: "inset(0 0 0 0%)",
+              ease: "none",
+              scrollTrigger: {
+                trigger: panel,
+                containerAnimation: horizontalTween,
+                start: "left right",
+                end: "left center",
+                scrub: true,
+                invalidateOnRefresh: true
+              }
+            });
 
           if (effect === "shatter") {
             const layer = document.createElement("div");
