@@ -17,7 +17,7 @@ export function createSmoothScroll() {
     smoothWheel: true,
     wheelMultiplier: 0.9
   });
-  lenis.stop(); // se activa cuando termina el loader
+  // Esta instancia se crea después de loadingDone; debe iniciar activa para recibir la rueda.
   lenis.on("scroll", ScrollTrigger.update);
   const tick = (time) => lenis.raf(time * 1000);
   gsap.ticker.add(tick);
