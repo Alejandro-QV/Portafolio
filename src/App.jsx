@@ -431,8 +431,8 @@ export default function App() {
         const entryDirections = [
           { x: window.innerWidth, y: 0, name: "right" },
           { x: -window.innerWidth, y: 0, name: "left" },
-          { x: 0, y: window.innerHeight, name: "top" },
-          { x: 0, y: -window.innerHeight, name: "bottom" }
+          { x: 0, y: -window.innerHeight, name: "top" },
+          { x: 0, y: window.innerHeight, name: "bottom" }
         ];
 
         gsap.utils.toArray(".horizontal-panel").forEach((panel, index) => {
