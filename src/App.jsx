@@ -7,7 +7,7 @@ import { Navigation } from "./components/Navigation.jsx";
 import { ScrollProgress } from "./components/ScrollProgress.jsx";
 import { VisualPanel, ProjectVisual } from "./components/VisualSystems.jsx";
 import { CapabilityGraphic } from "./components/CapabilityGraphics.jsx";
-import { createSmoothScroll, initLusion } from "./animations/lusion.js";
+import { initLusion } from "./animations/lusion.js";
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
 
@@ -331,7 +331,8 @@ export default function App() {
     let stopSmooth, stopLusion;
 
     if (!reduce && desktop && viewport && track) {
-      stopSmooth = createSmoothScroll();
+      // Scroll nativo: evita que Lenis compita con ScrollTrigger al invertir la rueda.
+      // El scrub de GSAP conserva la inercia visual y permite retroceder de forma inmediata.
       context = gsap.context(() => {
         const horizontalTween = gsap.to(track, {
           x: () => -(track.scrollWidth - window.innerWidth),
