@@ -444,6 +444,7 @@ export default function App() {
             let frameWidth = 0;
             let frameHeight = 0;
             let currentFrame = -1;
+            let lastProgress = 0;
 
             const drawFrame = (frame = 0) => {
               if (!ctx || !frameWidth || !frameHeight || frame === currentFrame) return;
@@ -509,7 +510,7 @@ export default function App() {
               canvas.height = Math.max(1, Math.round(frameHeight * dpr));
               ctx?.setTransform(dpr, 0, 0, dpr, 0, 0);
               currentFrame = -1;
-              drawFrame(0);
+              drawFrame(Math.min(FRAME_COUNT - 1, Math.floor(lastProgress * (FRAME_COUNT - 1))));
             };
 
             resizeCanvas();
@@ -524,7 +525,8 @@ export default function App() {
                 scrub: true,
                 invalidateOnRefresh: true,
                 onUpdate: (self) => {
-                  const frame = Math.min(FRAME_COUNT - 1, Math.floor(self.progress * (FRAME_COUNT - 1)));
+                  lastProgress = self.progress;
+                  const frame = Math.min(FRAME_COUNT - 1, Math.floor(lastProgress * (FRAME_COUNT - 1)));
                   drawFrame(frame);
                 },
                 onRefresh: resizeCanvas
