@@ -438,36 +438,34 @@ export default function App() {
             panel.appendChild(layer);
 
             gsap.fromTo(layer, {
-              xPercent: -125,
+              xPercent: -105,
               skewX: -14,
               opacity: 1
             }, {
-              xPercent: 125,
+              xPercent: 105,
               skewX: -14,
-              opacity: .96,
-              ease: "power3.inOut",
-              duration: 1.15,
+              opacity: 1,
+              ease: "none",
               scrollTrigger: {
                 trigger: panel,
                 containerAnimation: horizontalTween,
-                start: "left 98%",
-                toggleActions: "play none none reverse",
+                start: "left right",
+                end: "left center",
+                scrub: true,
                 invalidateOnRefresh: true
               }
             });
             gsap.fromTo(panel, {
-              clipPath: "inset(0 0 0 12%)",
-              opacity: .72
+              clipPath: "inset(0 0 0 10%)"
             }, {
               clipPath: "inset(0 0 0 0%)",
-              opacity: 1,
-              ease: "power3.out",
-              duration: 1.05,
+              ease: "none",
               scrollTrigger: {
                 trigger: panel,
                 containerAnimation: horizontalTween,
-                start: "left 98%",
-                toggleActions: "play none none reverse",
+                start: "left right",
+                end: "left center",
+                scrub: true,
                 invalidateOnRefresh: true
               }
             });
