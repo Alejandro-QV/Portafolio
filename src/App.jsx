@@ -205,6 +205,9 @@ export default function App() {
   }, []);
 
   useEffect(() => {
+    if ("scrollRestoration" in window.history) window.history.scrollRestoration = "manual";
+    window.scrollTo(0, 0);
+    ScrollTrigger.clearScrollMemory("manual");
     document.body.style.overflow = "hidden";
     const duration = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 250 : 850;
     let frame;
@@ -309,6 +312,11 @@ export default function App() {
 
   useEffect(() => {
     if (!loadingDone) return;
+    if ("scrollRestoration" in window.history) window.history.scrollRestoration = "manual";
+    window.scrollTo(0, 0);
+    ScrollTrigger.clearScrollMemory("manual");
+    const initialTrack = document.querySelector(".horizontal-track");
+    if (initialTrack) gsap.set(initialTrack, { x: 0, clearProps: "transform" });
     document.documentElement.classList.add("app-ready");
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const desktop = window.matchMedia("(min-width: 801px)").matches;
