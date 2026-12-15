@@ -7,6 +7,7 @@ import { Navigation } from "./components/Navigation.jsx";
 import { ScrollProgress } from "./components/ScrollProgress.jsx";
 import { VisualPanel, ProjectVisual } from "./components/VisualSystems.jsx";
 import { CapabilityGraphic } from "./components/CapabilityGraphics.jsx";
+import { WorksWheel } from "./components/WorksWheel.jsx";
 import { initLusion } from "./animations/lusion.js";
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
@@ -574,7 +575,7 @@ export default function App() {
           <div className="project-filters" role="group" aria-label={language === "es" ? "Filtrar proyectos" : "Filter projects"}>
             {[["ALL",labels.all],["AUTOMATION",labels.automation],["3D",labels.threeD],["WEB",labels.web],["DATA",labels.data]].map(([key,label])=><button key={key} type="button" className={projectFilter===key?"is-active":""} aria-pressed={projectFilter===key} onClick={()=>setProjectFilter(key)}>{label}</button>)}
           </div>
-          <div className="project-grid">{filteredProjects.map(project=><ProjectCard key={project.number} project={project} onOpen={setActiveProject}/>)}</div>
+          <WorksWheel key={projectFilter} items={filteredProjects} onSelect={setActiveProject} label={language === "es" ? "Obras '26" : "Selected work"} />
           <div className="work-footnote"><span>FOUR EXPERIMENTS. ONE CURIOSITY.</span><span>KEEP MOVING →</span></div>
           <span className="panel-index">02 — 04</span>
         </section>
