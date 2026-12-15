@@ -244,16 +244,61 @@ export default function App() {
 
   useEffect(() => {
     if (!loadingDone) return;
+
     document.body.style.overflow = "";
     window.__lenis?.start();
 
-    // Entrada de diagnóstico: el Hero se muestra directamente, sin transición GSAP.
-    document.querySelectorAll(".hero-content > *, .hero-index, .hero-hud").forEach((element) => {
-      element.style.opacity = "1";
-      element.style.visibility = "visible";
-      element.style.transform = "none";
-      element.style.filter = "none";
-    });
+    const contentItems = gsap.utils.toArray(".hero-content > *");
+    const hudItems = gsap.utils.toArray(".hero-index, .hero-hud");
+    const heroItems = [...contentItems, ...hudItems];
+    const showHero = () => {
+      heroItems.forEach((element) => {
+        gsap.killTweensOf(element);
+        element.style.opacity = "1";
+        element.style.visibility = "visible";
+        element.style.filter = "none";
+        element.style.transform = "none";
+      });
+    };
+
+    // La visibilidad del sitio no depende de GSAP, SplitText ni del WebGL.
+    showHero();
+
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      return () => showHero();
+    }
+
+    let timeline;
+    try {
+      timeline = gsap.timeline({
+        defaults: { ease: "power3.out" },
+        onComplete: showHero,
+        onInterrupt: showHero
+      });
+
+      contentItems.forEach((element, index) => {
+        timeline.fromTo(element,
+          { y: index % 2 === 0 ? -42 : 42, opacity: 0, filter: "blur(7px)" },
+          { y: 0, opacity: 1, filter: "blur(0px)", duration: .58, immediateRender: false },
+          index === 0 ? 0 : "-=.3"
+        );
+      });
+
+      hudItems.forEach((element, index) => {
+        timeline.fromTo(element,
+          { y: index % 2 === 0 ? 22 : -22, opacity: 0 },
+          { y: 0, opacity: 1, duration: .42, immediateRender: false },
+          "-=.24"
+        );
+      });
+    } catch {
+      showHero();
+    }
+
+    return () => {
+      timeline?.kill();
+      showHero();
+    };
   }, [loadingDone]);
 
   useEffect(() => {
@@ -376,8 +421,7 @@ export default function App() {
             .to(element, { ...to, duration: .28, ease: "power2.in" });
         });
 
-        // Se desactiva temporalmente la transición cinematográfica de paneles
-        // para aislar el fallo de pantalla negra tras el preloader.
+        // Transiciones cinematográficas de paneles desactivadas: provocaban la pantalla negra.
 
       }, viewport);
 
