@@ -3,14 +3,14 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ProjectVisual } from "./VisualSystems.jsx";
 
-const CARD_H = 0.48;
-const CARD_MAX_W = 0.48;
+const CARD_H = 0.42;
+const CARD_MAX_W = 0.38;
 const CARD_RATIO = 1.45;
-const STEP = 40;
-const DRUM = 2.22;
+const STEP = 34;
+const DRUM = 1.55;
 const LENS = 3.0;
-const RING_R = 1.2;
-const BOW = 1.92;
+const RING_R = 0.92;
+const BOW = 1.45;
 const WHEEL_UNITS = 900;
 const SETTLE = 140;
 const EASE = 0.12;
@@ -30,8 +30,8 @@ export function WorksWheel({ items, onSelect, label = "Obras '26" }) {
   const cardsRef = useRef([]);
   const labelRef = useRef(null);
   const titleRef = useRef(null);
-  const turn = useRef(0);
-  const target = useRef(0);
+  const turn = useRef(1);
+  const target = useRef(1);
   const wake = useRef(() => {});
   const drag = useRef(null);
   const dragged = useRef(false);
