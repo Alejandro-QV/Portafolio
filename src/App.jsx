@@ -433,35 +433,26 @@ export default function App() {
           const direction = entryDirections[(index - 1) % entryDirections.length];
           panel.dataset.transition = direction.name;
 
-          // No mover el panel completo: forma parte del track horizontal.
-          // Animamos su contenido para no crear huecos negros entre secciones.
-          const enteringContent = [...panel.children].filter((child) =>
-            !child.classList.contains("panel-index")
-          );
-
-          if (enteringContent.length) {
-            gsap.fromTo(enteringContent, {
-              x: direction.x * 0.72,
-              y: direction.y * 0.72,
-              autoAlpha: 0,
-              force3D: true
-            }, {
-              x: 0,
-              y: 0,
-              autoAlpha: 1,
-              ease: "none",
-              immediateRender: false,
-              stagger: 0.025,
-              scrollTrigger: {
-                trigger: panel,
-                containerAnimation: horizontalTween,
-                start: "left right",
-                end: "left center",
-                scrub: 0.7,
-                invalidateOnRefresh: true
-              }
-            });
-          }
+          gsap.fromTo(panel, {
+            x: direction.x,
+            y: direction.y,
+            autoAlpha: 1,
+            force3D: true
+          }, {
+            x: 0,
+            y: 0,
+            autoAlpha: 1,
+            ease: "none",
+            immediateRender: true,
+            scrollTrigger: {
+              trigger: panel,
+              containerAnimation: horizontalTween,
+              start: "left right",
+              end: "left center",
+              scrub: 0.7,
+              invalidateOnRefresh: true
+            }
+          });
 
           if (effect === "shatter") {
             const layer = document.createElement("div");
