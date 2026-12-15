@@ -254,55 +254,46 @@ export default function App() {
       return;
     }
 
-    gsap.set(contentItems, {
-      y: (index) => index % 2 === 0 ? -54 : 54,
-      opacity: 0,
-      filter: "blur(9px)",
-      scale: (index) => index === 1 ? .97 : 1
-    });
-    gsap.set(hudItems, {
-      y: (index) => index % 2 === 0 ? 28 : -28,
-      opacity: 0,
-      filter: "blur(7px)"
-    });
+    gsap.set(shell, { clearProps: "opacity,visibility" });
+    gsap.set([...contentItems, ...hudItems], { clearProps: "opacity,visibility" });
 
-    shell?.classList.add("intro-sequence-active");
-
-    // Letras del nombre entrando una a una (se revierte al terminar para dejar el DOM original).
+    // La página nunca depende de esta animación para hacerse visible.
+    // Cada elemento parte visible en el DOM y GSAP solo añade el movimiento de entrada.
     let split;
     try { split = new SplitText(".hero-name span", { type: "chars", charsClass: "hero-char" }); } catch { split = null; }
 
     const timeline = gsap.timeline({
       defaults: { ease: "power3.out" },
       onComplete: () => {
-        gsap.set([...contentItems, ...hudItems], { clearProps: "transform,filter,opacity" });
+        gsap.set([...contentItems, ...hudItems], { clearProps: "transform,filter,opacity,visibility" });
         split?.revert();
       }
     });
 
     contentItems.forEach((element, index) => {
-      timeline.to(element, {
-        y: 0,
-        opacity: 1,
-        filter: "blur(0px)",
-        scale: 1,
-        duration: index === 1 ? .82 : .62
-      }, index === 0 ? 0 : "-=.34");
+      timeline.fromTo(element,
+        { y: index % 2 === 0 ? -54 : 54, opacity: 0, filter: "blur(9px)", scale: index === 1 ? .97 : 1 },
+        { y: 0, opacity: 1, filter: "blur(0px)", scale: 1, duration: index === 1 ? .82 : .62, immediateRender: false },
+        index === 0 ? 0 : "-=.34"
+      );
     });
 
     hudItems.forEach((element, index) => {
-      timeline.to(element, {
-        y: 0,
-        opacity: 1,
-        filter: "blur(0px)",
-        duration: .48
-      }, "-=.28");
+      timeline.fromTo(element,
+        { y: index % 2 === 0 ? 28 : -28, opacity: 0, filter: "blur(7px)" },
+        { y: 0, opacity: 1, filter: "blur(0px)", duration: .48, immediateRender: false },
+        "-=.28"
+      );
     });
 
     if (split?.chars?.length) {
       timeline.from(split.chars, { yPercent: 70, rotationX: -80, opacity: 0, transformOrigin: "50% 100%", ease: "expo.out", duration: 1.05, stagger: { each: .026, from: "start" } }, .25);
     }
-    timeline.from(".hero-tags span", { y: 18, opacity: 0, scale: .88, duration: .6, ease: "back.out(2)", stagger: .07 }, "-=.7");
+    timeline.fromTo(".hero-tags span",
+      { y: 18, opacity: 0, scale: .88 },
+      { y: 0, opacity: 1, scale: 1, duration: .6, ease: "back.out(2)", stagger: .07, immediateRender: false },
+      "-=.7"
+    );
 
     return () => {
       timeline.kill();
