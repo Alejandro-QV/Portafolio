@@ -217,6 +217,8 @@ export function WorksWheel({ items, onSelect, label = "Obras '26" }) {
               ref={(node) => { cardsRef.current[index] = node; }}
               type="button"
               className={`works-wheel-card project-art--${item.visual}`}
+              role="option"
+              tabIndex={-1}
               style={{ width: metrics.cardW, height: metrics.cardH, marginLeft: -metrics.cardW / 2, marginTop: -metrics.cardH / 2 }}
               aria-label={`Mostrar ${item.title}`}
               aria-selected={index === active}
