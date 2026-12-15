@@ -3,14 +3,14 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ProjectVisual } from "./VisualSystems.jsx";
 
-const CARD_H = 0.38;
-const CARD_MAX_W = 0.34;
+const CARD_H = 0.48;
+const CARD_MAX_W = 0.48;
 const CARD_RATIO = 1.45;
 const STEP = 40;
 const DRUM = 2.22;
-const LENS = 2.7;
-const RING_R = 1.14;
-const BOW = 1.82;
+const LENS = 3.0;
+const RING_R = 1.2;
+const BOW = 1.92;
 const WHEEL_UNITS = 900;
 const SETTLE = 140;
 const EASE = 0.12;
