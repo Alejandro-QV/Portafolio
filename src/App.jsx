@@ -241,64 +241,60 @@ export default function App() {
 
   useEffect(() => {
     if (!loadingDone) return;
+
     document.body.style.overflow = "";
     window.__lenis?.start();
-    const shell = document.querySelector(".site-shell");
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
     const contentItems = gsap.utils.toArray(".hero-content > *");
     const hudItems = gsap.utils.toArray(".hero-index, .hero-hud");
+    const heroItems = [...contentItems, ...hudItems];
+    const showHero = () => {
+      heroItems.forEach((element) => {
+        gsap.killTweensOf(element);
+        element.style.opacity = "1";
+        element.style.visibility = "visible";
+        element.style.filter = "none";
+        element.style.transform = "none";
+      });
+    };
 
-    if (reduce) {
-      shell?.classList.add("intro-sequence-active");
-      gsap.set([...contentItems, ...hudItems], { clearProps: "all" });
-      return;
+    // La visibilidad del sitio no depende de GSAP, SplitText ni del WebGL.
+    showHero();
+
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      return () => showHero();
     }
 
-    gsap.set(shell, { clearProps: "opacity,visibility" });
-    gsap.set([...contentItems, ...hudItems], { clearProps: "opacity,visibility" });
+    let timeline;
+    try {
+      timeline = gsap.timeline({
+        defaults: { ease: "power3.out" },
+        onComplete: showHero,
+        onInterrupt: showHero
+      });
 
-    // La página nunca depende de esta animación para hacerse visible.
-    // Cada elemento parte visible en el DOM y GSAP solo añade el movimiento de entrada.
-    let split;
-    try { split = new SplitText(".hero-name span", { type: "chars", charsClass: "hero-char" }); } catch { split = null; }
+      contentItems.forEach((element, index) => {
+        timeline.fromTo(element,
+          { y: index % 2 === 0 ? -42 : 42, opacity: 0, filter: "blur(7px)" },
+          { y: 0, opacity: 1, filter: "blur(0px)", duration: .58, immediateRender: false },
+          index === 0 ? 0 : "-=.3"
+        );
+      });
 
-    const timeline = gsap.timeline({
-      defaults: { ease: "power3.out" },
-      onComplete: () => {
-        gsap.set([...contentItems, ...hudItems], { clearProps: "transform,filter,opacity,visibility" });
-        split?.revert();
-      }
-    });
-
-    contentItems.forEach((element, index) => {
-      timeline.fromTo(element,
-        { y: index % 2 === 0 ? -54 : 54, opacity: 0, filter: "blur(9px)", scale: index === 1 ? .97 : 1 },
-        { y: 0, opacity: 1, filter: "blur(0px)", scale: 1, duration: index === 1 ? .82 : .62, immediateRender: false },
-        index === 0 ? 0 : "-=.34"
-      );
-    });
-
-    hudItems.forEach((element, index) => {
-      timeline.fromTo(element,
-        { y: index % 2 === 0 ? 28 : -28, opacity: 0, filter: "blur(7px)" },
-        { y: 0, opacity: 1, filter: "blur(0px)", duration: .48, immediateRender: false },
-        "-=.28"
-      );
-    });
-
-    if (split?.chars?.length) {
-      timeline.from(split.chars, { yPercent: 70, rotationX: -80, opacity: 0, transformOrigin: "50% 100%", ease: "expo.out", duration: 1.05, stagger: { each: .026, from: "start" } }, .25);
+      hudItems.forEach((element, index) => {
+        timeline.fromTo(element,
+          { y: index % 2 === 0 ? 22 : -22, opacity: 0 },
+          { y: 0, opacity: 1, duration: .42, immediateRender: false },
+          "-=.24"
+        );
+      });
+    } catch {
+      showHero();
     }
-    timeline.fromTo(".hero-tags span",
-      { y: 18, opacity: 0, scale: .88 },
-      { y: 0, opacity: 1, scale: 1, duration: .6, ease: "back.out(2)", stagger: .07, immediateRender: false },
-      "-=.7"
-    );
 
     return () => {
-      timeline.kill();
-      split?.revert();
-      shell?.classList.remove("intro-sequence-active");
+      timeline?.kill();
+      showHero();
     };
   }, [loadingDone]);
 
