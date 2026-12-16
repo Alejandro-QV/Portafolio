@@ -161,8 +161,10 @@ export function ParticleReveal({ startDelay = 0, reducedMotion = false }) {
     });
     observer.observe(canvas);
     if (staticMode) {
+      canvas.style.display = "none";
       fallback.classList.add("is-visible");
     } else {
+      fallback.classList.remove("is-visible");
       timer = window.setTimeout(begin, Math.max(0, startDelay));
     }
     canvas.addEventListener("pointermove", onPointer, { passive: true });
