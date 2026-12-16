@@ -71,7 +71,7 @@ const introLogoSources = {
   css3: "https://cdn.jsdelivr.net/gh/devicons/devicon@v2.16.0/icons/css3/css3-original.svg",
   nodejs: "https://cdn.jsdelivr.net/gh/devicons/devicon@v2.16.0/icons/nodejs/nodejs-original.svg",
   git: "https://cdn.jsdelivr.net/gh/devicons/devicon@v2.16.0/icons/git/git-original.svg",
-  github: "https://cdn.jsdelivr.net/gh/devicons/devicon@v2.16.0/icons/github/github-original.svg",
+  github: "https://cdn.simpleicons.org/github/FFFFFF",
   vscode: "https://cdn.jsdelivr.net/gh/devicons/devicon@v2.16.0/icons/vscode/vscode-original.svg",
   powerautomate: "https://raw.githubusercontent.com/loryanstrant/MicrosoftCloudLogos/main/logos/power-automate/2020-2025-powerautomate-scalable.svg"
 };
@@ -300,7 +300,7 @@ export default function App() {
     document.body.style.overflow = "hidden";
 
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const duration = reducedMotion ? 320 : 2120;
+    const duration = reducedMotion ? 320 : 3200;
     const exitDuration = reducedMotion ? 180 : 680;
     let frame = 0;
     let finishTimer = 0;
