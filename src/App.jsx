@@ -539,7 +539,7 @@ export default function App() {
                   "--tile-start-z": `${depths[index]}px`,
                   "--tile-end-x": ends[index],
                   "--tile-top": tops[index],
-                  "--tile-delay": `${(index % 4) * 35}ms`,
+                  "--tile-delay": "0ms",
                   "--tile-rotation": `${(index % 2 ? -5 : 4)}deg`
                 }}>
                   <div className="alder-loader-art"><ProjectVisual type={project.visual}/></div>
