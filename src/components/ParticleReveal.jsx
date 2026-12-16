@@ -62,7 +62,7 @@ function makeArtwork(width, height) {
   const scale = Math.min(width / 1180, height / 560);
   const centerX = width / 2;
   const top = height * 0.30;
-  const mainSize = Math.max(92, 206 * scale);
+  const mainSize = Math.max(112, 238 * scale);
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   ctx.font = `700 ${mainSize}px "Space Grotesk", Arial, sans-serif`;
@@ -76,7 +76,7 @@ function makeArtwork(width, height) {
   ctx.fillText("GAQV", centerX, top);
   ctx.shadowBlur = 0;
 
-  const lineSize = Math.max(17, 30 * scale);
+  const lineSize = Math.max(20, 34 * scale);
   ctx.font = `600 ${lineSize}px "DM Mono", "Courier New", monospace`;
   ctx.letterSpacing = `${Math.max(2, 5 * scale)}px`;
   ctx.fillStyle = "#eef4f0";
@@ -87,7 +87,7 @@ function makeArtwork(width, height) {
   return canvas;
 }
 
-function sampleArtwork(art, step = 3) {
+function sampleArtwork(art, step = 2) {
   const ctx = art.getContext("2d", { willReadFrequently: true });
   const pixels = ctx.getImageData(0, 0, art.width, art.height).data;
   const positions = [];
@@ -99,10 +99,10 @@ function sampleArtwork(art, step = 3) {
     for (let x = 0; x < art.width; x += step) {
       const i = (y * art.width + x) * 4;
       const alpha = pixels[i + 3];
-      if (alpha < 56) continue;
+      if (alpha < 18) continue;
       positions.push(x, y);
       colors.push(pixels[i] / 255, pixels[i + 1] / 255, pixels[i + 2] / 255);
-      sizes.push(1.15 + random() * 1.2);
+      sizes.push(2.6 + random() * 1.5);
       seeds.push(random());
     }
   }
@@ -162,15 +162,14 @@ export function ParticleReveal({ startDelay = 6550, reducedMotion = false }) {
         program = makeProgram(gl);
         const artwork = makeArtwork(width, height);
         if (!artwork) throw new Error("Canvas 2D unavailable");
-        points = sampleArtwork(artwork, width < 600 ? 3.5 : 3);
+        points = sampleArtwork(artwork, width < 600 ? 2.5 : 2);
         const count = points.positions.length / 2;
         const random = seeded(0xbb67ae85);
         const startPositions = new Float32Array(points.positions.length);
         for (let i = 0; i < count; i++) {
           const angle = random() * Math.PI * 2;
-          const radius = Math.min(width, height) * (0.12 + random() * 0.55);
-          startPositions[i * 2] = Math.cos(angle) * radius;
-          startPositions[i * 2 + 1] = Math.sin(angle) * radius;
+          startPositions[i * 2] = random() * width;
+          startPositions[i * 2 + 1] = random() * height;
         }
         const dynamicPositions = new Float32Array(points.positions.length);
         buffers = {
@@ -225,8 +224,8 @@ export function ParticleReveal({ startDelay = 6550, reducedMotion = false }) {
       for (let i = 0; i < count; i++) {
         const baseX = buffers.base[i * 2];
         const baseY = buffers.base[i * 2 + 1];
-        let x = baseX + buffers.offset[i * 2] * contraction;
-        let y = baseY + buffers.offset[i * 2 + 1] * contraction;
+        let x = baseX + (buffers.offset[i * 2] - baseX) * contraction;
+        let y = baseY + (buffers.offset[i * 2 + 1] - baseY) * contraction;
         for (let j = 0; j < pointerSamples.length; j++) {
           const sample = pointerSamples[j];
           const dx = x - sample.x;
