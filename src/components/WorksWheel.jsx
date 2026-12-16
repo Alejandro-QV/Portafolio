@@ -3,250 +3,318 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ProjectVisual } from "./VisualSystems.jsx";
 
-const CARD_H = 0.42;
-const CARD_MAX_W = 0.38;
-const CARD_RATIO = 1.45;
-const STEP = 34;
-const DRUM = 1.55;
-const LENS = 3.0;
-const RING_R = 0.92;
-const BOW = 1.45;
-const WHEEL_UNITS = 900;
-const SETTLE = 140;
-const EASE = 0.12;
-const CULL = 1.6;
-const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
-const lerp = (a, b, t) => a + (b - a) * t;
-const rad = (deg) => deg * Math.PI / 180;
-const bowAt = (deg, bow) => -bow * (1 - Math.cos(rad(deg)));
+const positiveModulo = (value, mod) => ((value % mod) + mod) % mod;
+const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
-function place(ringDeg, drumDeg, ringR, drumR, bow, m) {
-  return `translateX(${m * bowAt(drumDeg, bow)}px) rotateZ(${(1 - m) * ringDeg}deg) translateY(${-(1 - m) * ringR}px) rotateX(${m * drumDeg}deg) translateZ(${m * drumR}px)`;
-}
-
-export function WorksWheel({ items, onSelect, label = "Obras '26" }) {
+export function WorksWheel({ items, onSelect, label = "Selected projects" }) {
   const stageRef = useRef(null);
-  const wheelRef = useRef(null);
-  const cardsRef = useRef([]);
-  const labelRef = useRef(null);
-  const titleRef = useRef(null);
-  const turn = useRef(1);
-  const target = useRef(1);
-  const wake = useRef(() => {});
-  const drag = useRef(null);
-  const dragged = useRef(false);
-  const taken = useRef(false);
-  const [active, setActive] = useState(0);
-  const [stage, setStage] = useState({ w: 0, h: 0 });
-  const [reduced, setReduced] = useState(false);
+  const canvasRef = useRef(null);
+  const sourcesRef = useRef([]);
+  const positionRef = useRef(0);
+  const targetRef = useRef(0);
+  const frameRef = useRef(0);
+  const lastFrameRef = useRef(0);
+  const snapTimerRef = useRef(0);
+  const dragRef = useRef(null);
+  const reducedRef = useRef(false);
+  const [size, setSize] = useState({ width: 0, height: 0 });
+  const [ready, setReady] = useState(false);
+  const [centered, setCentered] = useState(0);
   const count = items.length;
-  const last = Math.max(count - 1, 0);
+
+  const accessibleItems = useMemo(
+    () => items.map((item) => item.title),
+    [items]
+  );
 
   useEffect(() => {
     const query = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const read = () => setReduced(query.matches);
-    read();
-    query.addEventListener?.("change", read);
-    return () => query.removeEventListener?.("change", read);
+    const update = () => { reducedRef.current = query.matches; };
+    update();
+    query.addEventListener?.("change", update);
+    return () => query.removeEventListener?.("change", update);
   }, []);
 
   useEffect(() => {
-    const el = stageRef.current;
-    if (!el) return;
-    const read = () => setStage({ w: el.clientWidth, h: el.clientHeight });
-    read();
-    const observer = new ResizeObserver(read);
-    observer.observe(el);
+    const element = stageRef.current;
+    if (!element) return;
+    const measure = () => setSize({
+      width: element.clientWidth,
+      height: element.clientHeight
+    });
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
     return () => observer.disconnect();
   }, []);
 
-  const metrics = useMemo(() => {
-    const { w, h } = stage;
-    const cardW = Math.min(h * CARD_H * CARD_RATIO, w * CARD_MAX_W);
-    const cardH = cardW / CARD_RATIO;
-    const ringR = cardH * RING_R;
-    const ringScale = count ? clamp((((2 * Math.PI * ringR) / count) * 0.82) / (cardW || 1), 0.16, 1) : 1;
-    return { cardW, cardH, ringR, ringScale, drumR: cardH * DRUM, bow: cardH * BOW, depth: cardH * LENS, title: Math.max(cardH * 0.124, 16), index: Math.max(cardH * 0.04, 11) };
-  }, [stage, count]);
-
   useEffect(() => {
-    if (!stage.h) return;
-    const { ringR, ringScale, drumR, bow } = metrics;
-    let frame = 0;
-    let then = 0;
+    let cancelled = false;
+    setReady(false);
+    sourcesRef.current = [];
+    const root = stageRef.current;
+    if (!root || !count) return undefined;
 
-    const paint = () => {
-      const t = turn.current;
-      const m = clamp(t, 0, 1);
-      const pos = Math.max(0, t - 1);
-      if (wheelRef.current) wheelRef.current.style.transform = `translateZ(${-m * drumR}px)`;
-      for (let i = 0; i < count; i++) {
-        const card = cardsRef.current[i];
-        if (!card) continue;
-        const d = i - pos;
-        card.style.transform = place(d * (360 / count), d * STEP, ringR, drumR, bow, m);
-        const hidden = m > 0.5 && Math.abs(d) > CULL;
-        card.style.opacity = hidden ? "0" : "1";
-        card.style.visibility = hidden ? "hidden" : "visible";
-        card.style.zIndex = String(Math.round(100 - Math.abs(d) * 2));
-        const face = card.firstElementChild;
-        if (face) face.style.transform = `scale(${lerp(ringScale, 1, m)})`;
-      }
-      if (labelRef.current) labelRef.current.style.opacity = String(1 - m);
-      if (titleRef.current) titleRef.current.style.opacity = String(m);
-      return clamp(Math.round(pos), 0, last);
+    const svgNodes = Array.from(root.querySelectorAll("[data-project-art] svg"));
+    const load = async () => {
+      const images = await Promise.all(svgNodes.map(async (svg, index) => {
+        const clone = svg.cloneNode(true);
+        clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+        clone.setAttribute("width", "1280");
+        clone.setAttribute("height", "720");
+        clone.querySelectorAll("[id]").forEach((node) => {
+          const oldId = node.id;
+          const newId = oldId + "-canvas-" + index;
+          node.id = newId;
+          clone.querySelectorAll("[fill], [stroke], [filter], [clip-path]").forEach((ref) => {
+            ["fill", "stroke", "filter", "clip-path"].forEach((attribute) => {
+              const value = ref.getAttribute(attribute);
+              if (value && value.includes("url(#" + oldId + ")")) {
+                ref.setAttribute(attribute, value.replaceAll("url(#" + oldId + ")", "url(#" + newId + ")"));
+              }
+            });
+          });
+        });
+        const markup = new XMLSerializer().serializeToString(clone);
+        const blob = new Blob([markup], { type: "image/svg+xml;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const image = new Image();
+        image.decoding = "async";
+        image.src = url;
+        try {
+          if (image.decode) await image.decode();
+          else await new Promise((resolve, reject) => { image.onload = resolve; image.onerror = reject; });
+          URL.revokeObjectURL(url);
+          return image;
+        } catch {
+          URL.revokeObjectURL(url);
+          return null;
+        }
+      }));
+      if (cancelled) return;
+      sourcesRef.current = images;
+      setReady(images.some(Boolean));
     };
+    load();
+    return () => { cancelled = true; };
+  }, [count, items]);
 
-    const step = (now) => {
-      frame = 0;
-      const dt = then ? Math.min((now - then) / 1000, 0.1) : 1 / 60;
-      then = now;
-      const gap = target.current - turn.current;
-      if (Math.abs(gap) < 0.0005) turn.current = target.current;
-      else turn.current += gap * (reduced ? 1 : 1 - Math.pow(1 - EASE, dt * 60));
-      const near = paint();
-      setActive((prev) => prev === near ? prev : near);
-      if (turn.current !== target.current) frame = requestAnimationFrame(step);
-      else then = 0;
-    };
+  const requestDraw = useCallback(() => {
+    if (!frameRef.current) frameRef.current = requestAnimationFrame(animate);
+  }, []);
 
-    wake.current = () => { if (!frame) frame = requestAnimationFrame(step); };
-    paint();
-    wake.current();
-    return () => { cancelAnimationFrame(frame); wake.current = () => {}; };
-  }, [metrics, stage.h, count, last, reduced]);
+  const snap = useCallback(() => {
+    targetRef.current = Math.round(targetRef.current);
+    if (reducedRef.current) {
+      positionRef.current = targetRef.current;
+      setCentered(positiveModulo(Math.round(positionRef.current), Math.max(count, 1)));
+      drawFrame();
+    } else requestDraw();
+  }, [count, requestDraw]);
 
-  const to = useCallback((next) => {
-    target.current = clamp(next, 0, last + 1);
-    wake.current();
-  }, [last]);
+  const drawFrame = useCallback(() => {
+    const canvas = canvasRef.current;
+    const context = canvas?.getContext("2d", { alpha: false });
+    const images = sourcesRef.current;
+    const width = size.width;
+    const height = size.height;
+    if (!canvas || !context || !width || !height || !count) return;
 
-  useEffect(() => {
-    const el = stageRef.current;
-    if (!el || !count) return;
-    let settling = 0;
-    let from = null;
-    const onWheel = (event) => {
-      const dy = event.deltaMode === 1 ? event.deltaY * 16 : event.deltaMode === 2 ? event.deltaY * el.clientHeight : event.deltaY;
-      const next = target.current + dy / WHEEL_UNITS;
-      if (next > 0 && next < last + 1) event.preventDefault();
-      taken.current = true;
-      if (from === null) from = Math.round(target.current);
-      to(next);
-      window.clearTimeout(settling);
-      settling = window.setTimeout(() => {
-        const start = from ?? 0;
-        const moved = target.current - start;
-        const near = Math.round(target.current);
-        from = null;
-        if (moved > 0.04) to(Math.max(near, start + 1));
-        else if (moved < -0.04) to(Math.min(near, start - 1));
-        else to(near);
-      }, SETTLE);
-    };
-    el.addEventListener("wheel", onWheel, { passive: false });
-    return () => { el.removeEventListener("wheel", onWheel); window.clearTimeout(settling); };
-  }, [to, last, count]);
-
-  const beginDrag = (event) => {
-    if (event.button !== 0) return;
-    const px = Math.max(event.currentTarget.getBoundingClientRect().height * 0.45, 1);
-    drag.current = { id: event.pointerId, y: event.clientY, start: event.clientY, px, from: Math.round(target.current), moved: false };
-    dragged.current = false;
-  };
-
-  const moveDrag = (event) => {
-    const d = drag.current;
-    if (!d || d.id !== event.pointerId) return;
-    if (!d.moved) {
-      if (Math.abs(event.clientY - d.start) < 4) return;
-      d.moved = true;
-      dragged.current = true;
-      taken.current = true;
-      event.currentTarget.setPointerCapture(event.pointerId);
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const pixelWidth = Math.round(width * dpr);
+    const pixelHeight = Math.round(height * dpr);
+    if (canvas.width !== pixelWidth || canvas.height !== pixelHeight) {
+      canvas.width = pixelWidth;
+      canvas.height = pixelHeight;
+      canvas.style.width = width + "px";
+      canvas.style.height = height + "px";
     }
-    to(target.current + (d.y - event.clientY) / d.px);
-    d.y = event.clientY;
+    context.setTransform(dpr, 0, 0, dpr, 0, 0);
+    context.fillStyle = "#071113";
+    context.fillRect(0, 0, width, height);
+
+    const cardWidth = Math.min(width < 650 ? 0.81 * width : 0.59 * width, 1.18 * height);
+    const cardHeight = 0.68 * cardWidth;
+    const gap = 0.068 * cardWidth;
+    const position = positionRef.current;
+    const sliceCount = Math.ceil(cardWidth / 5);
+    const sliceWidth = cardWidth / sliceCount;
+    const first = Math.floor(position) - 3;
+    const last = Math.ceil(position) + 3;
+
+    for (let cardIndex = first; cardIndex <= last; cardIndex++) {
+      const image = images[positiveModulo(cardIndex, count)];
+      if (!image || !image.complete) continue;
+      const center = (cardIndex - position) * (cardWidth + gap);
+      const sourceRatio = image.width / image.height;
+      const targetRatio = cardWidth / cardHeight;
+      let cropX = 0, cropY = 0, cropW = image.width, cropH = image.height;
+      if (sourceRatio > targetRatio) {
+        cropW = image.height * targetRatio;
+        cropX = (image.width - cropW) / 2;
+      } else {
+        cropH = image.width / targetRatio;
+        cropY = (image.height - cropH) / 2;
+      }
+
+      for (let slice = 0; slice < sliceCount; slice++) {
+        const localLeft = slice * sliceWidth - cardWidth / 2;
+        const localRight = (slice + 1) * sliceWidth - cardWidth / 2;
+        const stripLeft = center + localLeft;
+        const stripRight = center + localRight;
+        const angleLeft = stripLeft / (2.15 * cardWidth);
+        const angleRight = stripRight / (2.15 * cardWidth);
+        if (Math.abs(angleLeft) > 1.3 && Math.abs(angleRight) > 1.3) continue;
+        const scaleLeft = (1.85 * cardWidth) / (1.85 * cardWidth + 2.15 * cardWidth * (1 - Math.cos(angleLeft)));
+        const scaleRight = (1.85 * cardWidth) / (1.85 * cardWidth + 2.15 * cardWidth * (1 - Math.cos(angleRight)));
+        const screenLeft = width / 2 + 2.15 * cardWidth * Math.sin(angleLeft) * scaleLeft;
+        const screenRight = width / 2 + 2.15 * cardWidth * Math.sin(angleRight) * scaleRight;
+        const meanScale = (scaleLeft + scaleRight) / 2;
+        const destHeight = cardHeight * meanScale;
+        const sourceX = cropX + slice * (cropW / sliceCount);
+        const sourceSliceWidth = cropW / sliceCount;
+        context.drawImage(
+          image,
+          sourceX, cropY, sourceSliceWidth + 0.5, cropH,
+          screenLeft - 0.225, (height - destHeight) / 2,
+          Math.max(0, screenRight - screenLeft) + 0.45, destHeight
+        );
+      }
+    }
+  }, [count, size]);
+
+  const animate = useCallback((now) => {
+    frameRef.current = 0;
+    const dt = lastFrameRef.current ? Math.min(now - lastFrameRef.current, 60) : 16.67;
+    lastFrameRef.current = now;
+    const difference = targetRef.current - positionRef.current;
+    if (reducedRef.current) positionRef.current = targetRef.current;
+    else if (Math.abs(difference) < 0.00035) positionRef.current = targetRef.current;
+    else positionRef.current += difference * (1 - Math.exp(-dt / 100));
+
+    const nextCentered = positiveModulo(Math.round(positionRef.current), Math.max(count, 1));
+    setCentered((previous) => previous === nextCentered ? previous : nextCentered);
+    drawFrame();
+
+    if (Math.abs(targetRef.current - positionRef.current) >= 0.00035) {
+      frameRef.current = requestAnimationFrame(animate);
+    } else {
+      positionRef.current = targetRef.current;
+      lastFrameRef.current = 0;
+      drawFrame();
+    }
+  }, [count, drawFrame]);
+
+  useEffect(() => {
+    if (ready && size.width && size.height) {
+      drawFrame();
+      if (Math.abs(targetRef.current - positionRef.current) > 0.00035) requestDraw();
+    }
+  }, [ready, size, drawFrame, requestDraw]);
+
+  useEffect(() => () => {
+    if (frameRef.current) cancelAnimationFrame(frameRef.current);
+    window.clearTimeout(snapTimerRef.current);
+  }, []);
+
+  const moveBy = useCallback((delta) => {
+    targetRef.current = Math.round(targetRef.current) + delta;
+    if (reducedRef.current) {
+      positionRef.current = targetRef.current;
+      setCentered(positiveModulo(Math.round(positionRef.current), Math.max(count, 1)));
+      drawFrame();
+    } else requestDraw();
+  }, [count, drawFrame, requestDraw]);
+
+  const onWheel = (event) => {
+    const element = stageRef.current;
+    if (!element) return;
+    const rawX = event.deltaX;
+    const rawY = event.deltaY;
+    const delta = Math.abs(rawX) > Math.abs(rawY) ? rawX : rawY;
+    const multiplier = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? element.clientHeight : 1;
+    const pixels = delta * multiplier;
+    if (!pixels) return;
+    event.preventDefault();
+    targetRef.current += pixels / Math.max(280, 0.48 * size.width);
+    requestDraw();
+    window.clearTimeout(snapTimerRef.current);
+    snapTimerRef.current = window.setTimeout(snap, 180);
   };
 
-  const endDrag = (event) => {
-    const d = drag.current;
-    if (!d || d.id !== event.pointerId) return;
-    drag.current = null;
-    if (!d.moved) return;
-    const moved = target.current - d.from;
-    const near = Math.round(target.current);
-    if (moved > 0.1) to(Math.max(near, d.from + 1));
-    else if (moved < -0.1) to(Math.min(near, d.from - 1));
-    else to(near);
-    window.setTimeout(() => { dragged.current = false; }, 0);
+  const onPointerDown = (event) => {
+    if (event.button !== 0 && event.pointerType === "mouse") return;
+    dragRef.current = { id: event.pointerId, x: event.clientX, moved: false };
+    event.currentTarget.setPointerCapture(event.pointerId);
   };
+
+  const onPointerMove = (event) => {
+    const drag = dragRef.current;
+    if (!drag || drag.id !== event.pointerId) return;
+    const travel = drag.x - event.clientX;
+    if (Math.abs(travel) > 2) drag.moved = true;
+    if (drag.moved) {
+      targetRef.current += (drag.lastX === undefined ? 0 : drag.lastX - event.clientX) / Math.max(180, 0.56 * size.width);
+      requestDraw();
+    }
+    drag.lastX = event.clientX;
+    drag.x = event.clientX;
+  };
+
+  const onPointerUp = (event) => {
+    const drag = dragRef.current;
+    if (!drag || drag.id !== event.pointerId) return;
+    dragRef.current = null;
+    if (drag.moved) snap();
+    else {
+      const cardWidth = Math.min(size.width < 650 ? 0.81 * size.width : 0.59 * size.width, 1.18 * size.height);
+      const cardHeight = 0.68 * cardWidth;
+      const gap = 0.068 * cardWidth;
+      const relativeX = event.clientX - stageRef.current.getBoundingClientRect().left - size.width / 2;
+      const current = positionRef.current;
+      const nearest = Math.round(current + relativeX / (cardWidth + gap));
+      const index = positiveModulo(nearest, count);
+      if (index === positiveModulo(Math.round(current), count)) onSelect?.(items[index]);
+      else {
+        targetRef.current += nearest - Math.round(current);
+        requestDraw();
+      }
+    }
+  };
+
+  const hiddenSources = items.map((item, index) => (
+    <span className="works-wheel-source" data-project-art key={item.number} aria-hidden="true">
+      <ProjectVisual type={item.visual} />
+    </span>
+  ));
 
   return (
     <section className="works-wheel" aria-label={label}>
       <div
         ref={stageRef}
         className="works-wheel-stage"
-        tabIndex={0}
-        role="listbox"
+        role="region"
         aria-label={label}
-        aria-activedescendant={count ? `work-wheel-${active}` : undefined}
-        style={{ perspective: `${metrics.depth}px` }}
-        onPointerDown={beginDrag}
-        onPointerMove={moveDrag}
-        onPointerUp={endDrag}
-        onPointerCancel={() => { if (drag.current?.moved) to(Math.round(target.current)); drag.current = null; dragged.current = false; }}
-        onClickCapture={(event) => { if (dragged.current) { dragged.current = false; event.preventDefault(); event.stopPropagation(); } }}
+        tabIndex={0}
+        onWheel={onWheel}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerUp}
+        onPointerCancel={onPointerUp}
+        onLostPointerCapture={onPointerUp}
         onKeyDown={(event) => {
-          const at = Math.round(target.current);
-          if (event.key === "ArrowDown") to(at + 1);
-          else if (event.key === "ArrowUp") to(at - 1);
-          else if (event.key === "Home") to(0);
-          else if (event.key === "End") to(last + 1);
-          else if (event.key === "Enter" && at >= 1) onSelect?.(items[at - 1]);
-          else return;
-          taken.current = true;
-          event.preventDefault();
+          if (event.key === "ArrowRight" || event.key === "ArrowDown") { event.preventDefault(); moveBy(1); }
+          else if (event.key === "ArrowLeft" || event.key === "ArrowUp") { event.preventDefault(); moveBy(-1); }
+          else if (event.key === "Enter" || event.key === " ") { event.preventDefault(); onSelect?.(items[positiveModulo(Math.round(positionRef.current), count)]); }
         }}
       >
-        <div ref={wheelRef} className="works-wheel-ring">
-          {items.map((item, index) => (
-            <button
-              key={item.number}
-              id={`work-wheel-${index}`}
-              ref={(node) => { cardsRef.current[index] = node; }}
-              type="button"
-              className={`works-wheel-card project-art--${item.visual}`}
-              role="option"
-              tabIndex={-1}
-              style={{ width: metrics.cardW, height: metrics.cardH, marginLeft: -metrics.cardW / 2, marginTop: -metrics.cardH / 2 }}
-              aria-label={`Mostrar ${item.title}`}
-              aria-selected={index === active}
-              onClick={() => {
-                if (Math.round(target.current) === index + 1) onSelect?.(item);
-                else { taken.current = true; to(index + 1); }
-              }}
-            >
-              <span className="works-wheel-face">
-                <span className="works-wheel-art-grid" />
-                <ProjectVisual type={item.visual} />
-                <span className="works-wheel-card-title">{item.title}</span>
-                <span className="works-wheel-action">↗ VER</span>
-              </span>
-            </button>
-          ))}
-        </div>
+        <canvas ref={canvasRef} className="works-wheel-canvas" aria-hidden="true" />
+        <div className="works-wheel-sources" aria-hidden="true">{hiddenSources}</div>
       </div>
-      <div ref={labelRef} className="works-wheel-label" style={{ fontSize: metrics.title }}>{label}</div>
-      <div ref={titleRef} className="works-wheel-title" style={{ fontSize: metrics.title }}>{items[active]?.title}</div>
-      <ol className="works-wheel-index" style={{ fontSize: metrics.index }}>
-        {items.map((item, index) => (
-          <li key={item.number}>
-            <button type="button" aria-current={index === active || undefined} onClick={() => { taken.current = true; to(index + 1); }}>{item.title}</button>
-          </li>
-        ))}
-      </ol>
-      <div className="works-wheel-hint">SCROLL / DRAG TO EXPLORE <span>↓</span></div>
+      <span className="works-wheel-live sr-only" aria-live="polite" aria-atomic="true">
+        {items[centered]?.title || ""}
+      </span>
+      <span className="sr-only">{accessibleItems.join(", ")}</span>
     </section>
   );
 }
