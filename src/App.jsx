@@ -311,7 +311,7 @@ export default function App() {
     document.body.style.overflow = "hidden";
 
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const duration = reducedMotion ? 320 : 8400;
+    const duration = reducedMotion ? 320 : 10200;
     const exitDuration = reducedMotion ? 180 : 680;
     let frame = 0;
     let finishTimer = 0;
