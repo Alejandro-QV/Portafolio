@@ -2011,3 +2011,12 @@ html.lenis{scroll-behavior:auto}
   .particle-reveal-canvas{display:none!important}
   .particle-reveal-fallback{opacity:1!important}
 }
+
+/* One single GAQV mark: never layer the text fallback over the particle canvas. */
+.particle-reveal-fallback{display:none!important}
+.particle-reveal-fallback.is-visible{display:flex!important}
+.particle-reveal-canvas{display:block!important}
+@media(prefers-reduced-motion:reduce){
+  .particle-reveal-canvas{display:none!important}
+  .particle-reveal-fallback{display:flex!important;opacity:1!important}
+}
