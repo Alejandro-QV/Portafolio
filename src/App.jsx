@@ -79,6 +79,8 @@ const introLogoSources = {
   docker: "https://cdn.simpleicons.org/docker/2496ED"
 };
 
+const introParticleTools = introTools.map((tool) => ({ id: tool.id, logo: introLogoSources[tool.id] }));
+
 function IntroToolMark({ tool }) {
   const fallbacks = {
     excel: [
@@ -660,7 +662,7 @@ export default function App() {
       <ParticleReveal
         startDelay={0}
         reducedMotion={window.matchMedia('(prefers-reduced-motion: reduce)').matches}
-        tools={introTools.map((tool) => ({ id: tool.id, logo: introLogoSources[tool.id] }))}
+        tools={introParticleTools}
       />
       <button className="loader-skip alder-loader-skip" type="button" onClick={() => { setLoadingExit(true); setLoadingDone(true); }}>SALTAR INTRO <span aria-hidden="true">↗</span></button>
     </div>}
