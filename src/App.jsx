@@ -46,16 +46,20 @@ const introTools = [
   { id:"three", name:"THREE.JS", sub:"REAL-TIME 3D", mark:"3D" }
 ];
 
+const introLogoSources = {
+  sap: "https://cdn.simpleicons.org/sap/0FA6D6",
+  unigis: "https://www.unigis.com/wp-content/uploads/2019/02/logotipo-mobil-unigis-1.svg",
+  python: "https://cdn.simpleicons.org/python/FFD43B",
+  powerbi: "https://cdn.simpleicons.org/powerbi/F2C811",
+  excel: "https://cdn.simpleicons.org/microsoftexcel/217346",
+  sql: "https://cdn.simpleicons.org/microsoftsqlserver/CC2927",
+  javascript: "https://cdn.simpleicons.org/javascript/F7DF1E",
+  react: "https://cdn.simpleicons.org/react/61DAFB",
+  three: "https://cdn.simpleicons.org/threedotjs/FFFFFF"
+};
+
 function IntroToolMark({ tool }) {
-  if (tool.id === "sap") return <svg viewBox="0 0 120 72" aria-hidden="true"><path d="M8 9H112L88 63H8Z" fill="#0877C9"/><text x="20" y="49" fill="white" fontSize="39" fontWeight="800" fontFamily="Arial,sans-serif" letterSpacing="-3">SAP</text></svg>;
-  if (tool.id === "unigis") return <svg viewBox="0 0 120 72" aria-hidden="true"><path d="M13 20V43C13 60 43 60 43 43V20" fill="none" stroke="#72F4E5" strokeWidth="8" strokeLinecap="round"/><path d="M57 48V24L84 48V24" fill="none" stroke="#C9F36A" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round"/><circle cx="104" cy="24" r="7" fill="#72F4E5"/><circle cx="104" cy="48" r="7" fill="#C9F36A"/></svg>;
-  if (tool.id === "python") return <svg viewBox="0 0 120 72" aria-hidden="true"><path d="M60 8C39 8 36 17 36 29V37H74V43H29C17 43 13 51 13 61C13 70 22 70 38 70H49V58C49 48 56 42 68 42H83C96 42 104 34 104 22C104 11 96 8 82 8Z" fill="#3776AB"/><path d="M60 64C81 64 84 55 84 43V35H46V29H91C103 29 107 21 107 11C107 2 98 2 82 2H71V14C71 24 64 30 52 30H37C24 30 16 38 16 50C16 61 24 64 38 64Z" fill="#FFD343" opacity=".92"/><circle cx="49" cy="17" r="3" fill="white"/><circle cx="72" cy="55" r="3" fill="white"/></svg>;
-  if (tool.id === "powerbi") return <svg viewBox="0 0 120 72" aria-hidden="true"><rect x="14" y="39" width="17" height="25" rx="3" fill="#F2C811"/><rect x="39" y="25" width="18" height="39" rx="3" fill="#E8B900"/><rect x="65" y="10" width="18" height="54" rx="3" fill="#F2C811"/><rect x="91" y="28" width="16" height="36" rx="3" fill="#D9A900"/></svg>;
-  if (tool.id === "excel") return <svg viewBox="0 0 120 72" aria-hidden="true"><rect x="40" y="7" width="67" height="58" rx="5" fill="#107C41"/><path d="M58 20L89 52M89 20L58 52" stroke="white" strokeWidth="8" strokeLinecap="round"/><path d="M13 16L54 8V64L13 56Z" fill="#185C37"/><path d="M24 25L43 47M43 25L24 47" stroke="white" strokeWidth="5" strokeLinecap="round"/></svg>;
-  if (tool.id === "sql") return <svg viewBox="0 0 120 72" aria-hidden="true"><ellipse cx="60" cy="16" rx="37" ry="11" fill="#CC2927"/><path d="M23 16V55C23 62 40 67 60 67S97 62 97 55V16" fill="#CC2927"/><path d="M23 35C23 42 40 47 60 47S97 42 97 35M23 53C23 60 40 65 60 65S97 60 97 53" fill="none" stroke="#F6B9B8" strokeWidth="2" opacity=".75"/></svg>;
-  if (tool.id === "javascript") return <svg viewBox="0 0 120 72" aria-hidden="true"><rect x="23" y="5" width="66" height="62" rx="5" fill="#F7DF1E"/><text x="36" y="52" fill="#171717" fontSize="34" fontWeight="800" fontFamily="Arial,sans-serif">JS</text></svg>;
-  if (tool.id === "react") return <svg viewBox="0 0 120 72" aria-hidden="true"><g fill="none" stroke="#61DAFB" strokeWidth="3"><ellipse cx="60" cy="36" rx="48" ry="17"/><ellipse cx="60" cy="36" rx="48" ry="17" transform="rotate(60 60 36)"/><ellipse cx="60" cy="36" rx="48" ry="17" transform="rotate(120 60 36)"/></g><circle cx="60" cy="36" r="6" fill="#61DAFB"/></svg>;
-  return <svg viewBox="0 0 120 72" aria-hidden="true"><path d="M60 5L104 30V54L60 69L16 54V30Z" fill="none" stroke="#72F4E5" strokeWidth="3"/><path d="M60 5V69M16 30L60 54L104 30M16 54L60 30L104 54" fill="none" stroke="#72F4E5" strokeWidth="2" opacity=".7"/><text x="60" y="43" textAnchor="middle" fill="#C9F36A" fontSize="18" fontWeight="700">3D</text></svg>;
+  return <img src={introLogoSources[tool.id]} alt={`Logotipo oficial de ${tool.name}`} loading="eager" decoding="async" draggable="false"/>;
 }
 
 function IntroToolTile({ tool, index, column }) {
