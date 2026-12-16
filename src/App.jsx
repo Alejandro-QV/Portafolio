@@ -34,6 +34,47 @@ const capabilities = [
   { id:"03", title:"DATA SYSTEMS", headline:"Encontrar señales dentro del ruido.", copy:"Modelo, organizo y visualizo datos para convertir información dispersa en conocimiento que ayude a decidir.", stack:"SQL / POWER BI / ANALYTICS" }
 ];
 
+const introTools = [
+  { id:"sap", name:"SAP", sub:"S/4HANA", mark:"SAP" },
+  { id:"unigis", name:"UNIGIS", sub:"TMS", mark:"UNIGIS" },
+  { id:"python", name:"PYTHON", sub:"AUTOMATION", mark:"PY" },
+  { id:"powerbi", name:"POWER BI", sub:"ANALYTICS", mark:"BI" },
+  { id:"excel", name:"EXCEL", sub:"SPREADSHEETS", mark:"X" },
+  { id:"sql", name:"SQL SERVER", sub:"DATABASE", mark:"SQL" },
+  { id:"javascript", name:"JAVASCRIPT", sub:"DEVELOPMENT", mark:"JS" },
+  { id:"react", name:"REACT", sub:"FRONTEND", mark:"⚛" },
+  { id:"three", name:"THREE.JS", sub:"REAL-TIME 3D", mark:"3D" }
+];
+
+function IntroToolMark({ tool }) {
+  if (tool.id === "sap") return <svg viewBox="0 0 120 72" aria-hidden="true"><path d="M8 9H112L88 63H8Z" fill="#0877C9"/><text x="20" y="49" fill="white" fontSize="39" fontWeight="800" fontFamily="Arial,sans-serif" letterSpacing="-3">SAP</text></svg>;
+  if (tool.id === "unigis") return <svg viewBox="0 0 120 72" aria-hidden="true"><path d="M13 20V43C13 60 43 60 43 43V20" fill="none" stroke="#72F4E5" strokeWidth="8" strokeLinecap="round"/><path d="M57 48V24L84 48V24" fill="none" stroke="#C9F36A" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round"/><circle cx="104" cy="24" r="7" fill="#72F4E5"/><circle cx="104" cy="48" r="7" fill="#C9F36A"/></svg>;
+  if (tool.id === "python") return <svg viewBox="0 0 120 72" aria-hidden="true"><path d="M60 8C39 8 36 17 36 29V37H74V43H29C17 43 13 51 13 61C13 70 22 70 38 70H49V58C49 48 56 42 68 42H83C96 42 104 34 104 22C104 11 96 8 82 8Z" fill="#3776AB"/><path d="M60 64C81 64 84 55 84 43V35H46V29H91C103 29 107 21 107 11C107 2 98 2 82 2H71V14C71 24 64 30 52 30H37C24 30 16 38 16 50C16 61 24 64 38 64Z" fill="#FFD343" opacity=".92"/><circle cx="49" cy="17" r="3" fill="white"/><circle cx="72" cy="55" r="3" fill="white"/></svg>;
+  if (tool.id === "powerbi") return <svg viewBox="0 0 120 72" aria-hidden="true"><rect x="14" y="39" width="17" height="25" rx="3" fill="#F2C811"/><rect x="39" y="25" width="18" height="39" rx="3" fill="#E8B900"/><rect x="65" y="10" width="18" height="54" rx="3" fill="#F2C811"/><rect x="91" y="28" width="16" height="36" rx="3" fill="#D9A900"/></svg>;
+  if (tool.id === "excel") return <svg viewBox="0 0 120 72" aria-hidden="true"><rect x="40" y="7" width="67" height="58" rx="5" fill="#107C41"/><path d="M58 20L89 52M89 20L58 52" stroke="white" strokeWidth="8" strokeLinecap="round"/><path d="M13 16L54 8V64L13 56Z" fill="#185C37"/><path d="M24 25L43 47M43 25L24 47" stroke="white" strokeWidth="5" strokeLinecap="round"/></svg>;
+  if (tool.id === "sql") return <svg viewBox="0 0 120 72" aria-hidden="true"><ellipse cx="60" cy="16" rx="37" ry="11" fill="#CC2927"/><path d="M23 16V55C23 62 40 67 60 67S97 62 97 55V16" fill="#CC2927"/><path d="M23 35C23 42 40 47 60 47S97 42 97 35M23 53C23 60 40 65 60 65S97 60 97 53" fill="none" stroke="#F6B9B8" strokeWidth="2" opacity=".75"/></svg>;
+  if (tool.id === "javascript") return <svg viewBox="0 0 120 72" aria-hidden="true"><rect x="23" y="5" width="66" height="62" rx="5" fill="#F7DF1E"/><text x="36" y="52" fill="#171717" fontSize="34" fontWeight="800" fontFamily="Arial,sans-serif">JS</text></svg>;
+  if (tool.id === "react") return <svg viewBox="0 0 120 72" aria-hidden="true"><g fill="none" stroke="#61DAFB" strokeWidth="3"><ellipse cx="60" cy="36" rx="48" ry="17"/><ellipse cx="60" cy="36" rx="48" ry="17" transform="rotate(60 60 36)"/><ellipse cx="60" cy="36" rx="48" ry="17" transform="rotate(120 60 36)"/></g><circle cx="60" cy="36" r="6" fill="#61DAFB"/></svg>;
+  return <svg viewBox="0 0 120 72" aria-hidden="true"><path d="M60 5L104 30V54L60 69L16 54V30Z" fill="none" stroke="#72F4E5" strokeWidth="3"/><path d="M60 5V69M16 30L60 54L104 30M16 54L60 30L104 54" fill="none" stroke="#72F4E5" strokeWidth="2" opacity=".7"/><text x="60" y="43" textAnchor="middle" fill="#C9F36A" fontSize="18" fontWeight="700">3D</text></svg>;
+}
+
+function IntroToolTile({ tool, index, column }) {
+  const starts = ["-920%","-680%","-760%","-990%","-560%","-840%","-720%","-610%","-880%"];
+  const depths = [-1480,180,-920,-360,-1580,80,-1120,-520,-760];
+  const ends = ["780%","620%","940%","560%","880%","700%","1000%","520%","840%"];
+  const tops = ["7%","36%","66%","10%","39%","69%","8%","40%","70%"];
+  return <div className={`alder-loader-tile alder-loader-tile--${index+1} alder-loader-tool alder-loader-tool--${tool.id}`} style={{
+    "--tile-start-x":starts[index],"--tile-start-z":`${depths[index]}px`,
+    "--tile-end-x":ends[index],"--tile-top":tops[index],
+    "--tile-delay":"0ms","--tile-rotation":`${index%2?-5:4}deg`
+  }}>
+    <div className="alder-loader-art alder-loader-tool-art">
+      <div className="alder-tool-mark"><IntroToolMark tool={tool}/></div>
+      <strong>{tool.name}</strong><span>{tool.sub}</span>
+    </div>
+  </div>;
+}
+
 function ProjectArtwork({ project, onOpen }) {
   const frame = useRef(0);
   // Inclinación 3D + destello que sigue al cursor. Solo escribe variables CSS (sin re-render de React).
@@ -547,24 +588,11 @@ export default function App() {
     {!loadingDone && <div className={`intro-loader alder-loader${loadingExit ? " is-exiting" : ""}`} role="dialog" aria-modal="true" aria-label="Introducción del portafolio">
       <div className="alder-loader-stage" aria-hidden="true">
         <div className="alder-loader-columns">
-          {[0, 1, 2, 3].map((column) => (
+          {[0, 1, 2].map((column) => (
             <div className="alder-loader-column" key={column}>
-              {projects.slice(column * 2, column * 2 + 2).map((project, row) => {
-                const index = column * 2 + row;
-                const starts = ["-920%", "-680%", "-760%", "-990%", "-560%", "-840%", "-720%", "-610%"];
-                const depths = [-1480, 180, -920, -360, -1580, 80, -1120, -520];
-                const ends = ["780%", "620%", "940%", "560%", "880%", "700%", "1000%", "520%"];
-                const tops = ["10%", "56%", "16%", "60%", "8%", "54%", "18%", "58%"];
-                return <div className={`alder-loader-tile alder-loader-tile--${index + 1}`} key={project.number} style={{
-                  "--tile-start-x": starts[index],
-                  "--tile-start-z": `${depths[index]}px`,
-                  "--tile-end-x": ends[index],
-                  "--tile-top": tops[index],
-                  "--tile-delay": "0ms",
-                  "--tile-rotation": `${(index % 2 ? -5 : 4)}deg`
-                }}>
-                  <div className="alder-loader-art"><ProjectVisual type={project.visual}/></div>
-                </div>;
+              {introTools.slice(column * 3, column * 3 + 3).map((tool, row) => {
+                const index = column * 3 + row;
+                return <IntroToolTile tool={tool} index={index} column={column} key={tool.id}/>;
               })}
             </div>
           ))}
