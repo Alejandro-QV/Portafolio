@@ -12,7 +12,7 @@ varying float vSeed;
 void main() {
   vec2 clip = vec2((aPosition.x / uResolution.x) * 2.0 - 1.0, 1.0 - (aPosition.y / uResolution.y) * 2.0);
   gl_Position = vec4(clip, 0.0, 1.0);
-  gl_PointSize = aSize * uDpr;
+  gl_PointSize = max(aSize, 2.0) * uDpr;
   vColor = aColor;
   vSeed = aSeed;
 }
@@ -25,10 +25,10 @@ varying float vSeed;
 void main() {
   vec2 p = gl_PointCoord - 0.5;
   float diamond = abs(p.x) * (1.08 + 0.18 * sin(vSeed * 31.0)) + abs(p.y) * (0.94 + 0.16 * cos(vSeed * 19.0));
-  float edge = 0.5 - smoothstep(0.29, 0.49, diamond);
+  float edge = 1.0 - smoothstep(0.18, 0.48, diamond);
   if (edge < 0.04) discard;
   float glow = 0.82 + 0.18 * sin(vSeed * 47.0);
-  gl_FragColor = vec4(vColor * glow, edge);
+  gl_FragColor = vec4(min(vColor * glow * 1.12, 1.0), edge);
 }
 `;
 
@@ -94,7 +94,7 @@ function sampleArtwork(art, step = 2) {
       if (alpha < 18) continue;
       positions.push(x, y);
       colors.push(pixels[i] / 255, pixels[i + 1] / 255, pixels[i + 2] / 255);
-      sizes.push(1.05 + random() * 0.65);
+      sizes.push(1.55 + random() * 0.45);
       seeds.push(random());
     }
   }
@@ -198,6 +198,8 @@ export function ParticleReveal({ startDelay = 6550, reducedMotion = false }) {
         gl.uniform1f(gl.getUniformLocation(program, "uDpr"), dpr);
         gl.viewport(0, 0, canvas.width, canvas.height);
         gl.clearColor(0, 0, 0, 0);
+        gl.enable(gl.BLEND);
+        gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
         fallback.classList.remove("is-visible");
       } catch {
         showFallback();
