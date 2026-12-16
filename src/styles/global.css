@@ -1938,3 +1938,65 @@ html.lenis{scroll-behavior:auto}
   .particle-reveal-fallback{opacity:1!important}
   .particle-reveal-canvas{display:none}
 }
+
+
+/* ===== Intro particle-first: GAQV forms first, then the tool constellation ===== */
+.alder-loader-stage{
+  z-index:2;
+  perspective:1100px;
+  perspective-origin:50% 50%;
+}
+.alder-loader-columns{
+  position:absolute;inset:0;width:100%;height:100%;
+  display:block;transform:none;transform-style:preserve-3d;
+}
+.alder-loader-column{position:absolute;inset:0;width:100%;height:100%}
+.alder-loader-tile.alder-loader-tool{
+  left:50%;top:50%;
+  width:clamp(82px,7.2vw,116px);height:100px;
+  offset-path:ellipse(46% 38% at 50% 50%);
+  offset-anchor:center;offset-rotate:0deg;
+  opacity:0;
+  animation:alderParticleAppOrbit 8.4s linear var(--tile-delay) both;
+  will-change:offset-distance,transform,opacity,filter;
+}
+@keyframes alderParticleAppOrbit{
+  0%{
+    offset-distance:var(--tile-orbit-start);
+    opacity:0;transform:translate3d(0,0,0) scale(.04);
+    filter:blur(12px);
+  }
+  12%{
+    offset-distance:var(--tile-orbit-start);
+    opacity:.15;transform:translate3d(0,0,0) scale(.45);
+    filter:blur(6px);
+  }
+  22%{
+    offset-distance:var(--tile-orbit-start);
+    opacity:.98;transform:translate3d(0,0,0) scale(1);
+    filter:blur(0);
+  }
+  100%{
+    offset-distance:calc(var(--tile-orbit-start) + 100%);
+    opacity:.98;transform:translate3d(0,0,0) scale(1);
+    filter:blur(0);
+  }
+}
+.particle-reveal{z-index:3}
+.particle-reveal-canvas{opacity:1}
+.particle-reveal-canvas.is-active{opacity:1}
+.particle-reveal-fallback{z-index:1}
+@media(max-width:700px){
+  .alder-loader-tile.alder-loader-tool{
+    width:clamp(58px,17vw,76px);height:70px;
+    offset-path:ellipse(43% 35% at 50% 50%);
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  .alder-loader-tile.alder-loader-tool{
+    animation:none!important;offset-distance:var(--tile-orbit-start);
+    opacity:.92;filter:none;transform:none;
+  }
+  .particle-reveal-canvas{display:none}
+  .particle-reveal-fallback{opacity:1!important}
+}
