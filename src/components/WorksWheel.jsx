@@ -87,7 +87,12 @@ export function WorksWheel({ items, onSelect, label = "Selected projects" }) {
           if (image.decode) await image.decode();
           else await new Promise((resolve, reject) => { image.onload = resolve; image.onerror = reject; });
           URL.revokeObjectURL(url);
-          return image;
+          const bitmap = document.createElement("canvas");
+          bitmap.width = 1280;
+          bitmap.height = 720;
+          const bitmapContext = bitmap.getContext("2d", { alpha: false });
+          bitmapContext.drawImage(image, 0, 0, bitmap.width, bitmap.height);
+          return bitmap;
         } catch {
           URL.revokeObjectURL(url);
           return null;
@@ -147,7 +152,7 @@ export function WorksWheel({ items, onSelect, label = "Selected projects" }) {
 
     for (let cardIndex = first; cardIndex <= last; cardIndex++) {
       const image = images[positiveModulo(cardIndex, count)];
-      if (!image || !image.complete) continue;
+      if (!image || !image.width) continue;
       const center = (cardIndex - position) * (cardWidth + gap);
       const cardAngle = center / (2.15 * cardWidth);
       if (Math.abs(cardAngle) > 1.3 + 0.28) continue;
@@ -197,8 +202,6 @@ export function WorksWheel({ items, onSelect, label = "Selected projects" }) {
     else if (Math.abs(difference) < 0.00035) positionRef.current = targetRef.current;
     else positionRef.current += difference * (1 - Math.exp(-dt / 100));
 
-    const nextCentered = positiveModulo(Math.round(positionRef.current), Math.max(count, 1));
-    setCentered((previous) => previous === nextCentered ? previous : nextCentered);
     drawFrame();
 
     if (Math.abs(targetRef.current - positionRef.current) >= 0.00035) {
@@ -206,6 +209,7 @@ export function WorksWheel({ items, onSelect, label = "Selected projects" }) {
     } else {
       positionRef.current = targetRef.current;
       lastFrameRef.current = 0;
+      setCentered(positiveModulo(Math.round(positionRef.current), Math.max(count, 1)));
       drawFrame();
     }
   }, [count, drawFrame]);
