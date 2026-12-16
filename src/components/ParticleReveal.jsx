@@ -151,7 +151,7 @@ export function ParticleReveal({ startDelay = 0, reducedMotion = false, tools = 
         ctx.beginPath(); ctx.arc(x,y,p.r,0,Math.PI*2); ctx.fill();
       }
       ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
-      if (progress < 1 || lp < 1 || pointer) {
+      if (elapsed < 10050 || progress < 1 || lp < 1 || pointer) {
         if (pointer) {
           pointer.strength *= .91;
           if (pointer.strength < .5) pointer = null;
