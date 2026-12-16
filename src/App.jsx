@@ -165,7 +165,6 @@ function ProjectModal({ project, onClose }) {
 }
 
 export default function App() {
-  const [loadingProgress, setLoadingProgress] = useState(0);
   const [loadingExit, setLoadingExit] = useState(false);
   const [loadingDone, setLoadingDone] = useState(false);
   const [activeProject, setActiveProject] = useState(null);
@@ -210,36 +209,50 @@ export default function App() {
     window.scrollTo(0, 0);
     ScrollTrigger.clearScrollMemory("manual");
     document.body.style.overflow = "hidden";
-    const duration = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 250 : 850;
-    let frame;
-    let exitTimer;
-    let finishTimer;
-    let progress = 0;
-    let previousFrame = 0;
+
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const duration = reducedMotion ? 320 : 2120;
+    const exitDuration = reducedMotion ? 180 : 680;
+    let frame = 0;
+    let finishTimer = 0;
+    let startedAt = 0;
+    const previousFocus = document.activeElement;
+
+    const finishIntro = () => {
+      cancelAnimationFrame(frame);
+      window.clearTimeout(finishTimer);
+      setLoadingExit(true);
+      setLoadingDone(true);
+    };
 
     const tick = (now) => {
-      if (!previousFrame) previousFrame = now;
-      const elapsed = Math.min(now - previousFrame, 32);
-      previousFrame = now;
+      if (!startedAt) startedAt = now;
+      if (now - startedAt >= duration) {
+        setLoadingExit(true);
+        finishTimer = window.setTimeout(() => setLoadingDone(true), exitDuration);
+        return;
+      }
+      frame = requestAnimationFrame(tick);
+    };
 
-      progress = Math.min(100, progress + (elapsed / duration) * 100);
-      setLoadingProgress(progress);
-
-      if (progress < 100) {
-        frame = requestAnimationFrame(tick);
-      } else {
-        setLoadingProgress(100);
-        exitTimer = window.setTimeout(() => setLoadingExit(true), 200);
-        finishTimer = window.setTimeout(() => setLoadingDone(true), 1320);
+    const onKeyDown = (event) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        finishIntro();
       }
     };
 
+    window.addEventListener("keydown", onKeyDown);
     frame = requestAnimationFrame(tick);
+
     return () => {
       cancelAnimationFrame(frame);
-      window.clearTimeout(exitTimer);
       window.clearTimeout(finishTimer);
+      window.removeEventListener("keydown", onKeyDown);
       document.body.style.overflow = "";
+      if (previousFocus && previousFocus !== document.body && previousFocus.isConnected) {
+        previousFocus.focus?.({ preventScroll: true });
+      }
     };
   }, []);
 
@@ -510,25 +523,42 @@ export default function App() {
 
   return <>
     <a className="skip-link" href="#about">Saltar al contenido</a>
-    {!loadingDone && <div className={`intro-loader${loadingExit ? " is-exiting" : ""}`} aria-label="Cargando experiencia" aria-live="polite">
-      <div className="loader-topline"><span>GAQV / DIGITAL EXPERIENCE</span><span>PORTFOLIO · 2026</span></div>
-      <div className="loader-field" aria-hidden="true">
-        <i className="loader-beam loader-beam-a" />
-        <i className="loader-beam loader-beam-b" />
-        <i className="loader-node loader-node-a" />
-        <i className="loader-node loader-node-b" />
-        <i className="loader-node loader-node-c" />
+    {!loadingDone && <div className={`intro-loader alder-loader${loadingExit ? " is-exiting" : ""}`} role="dialog" aria-modal="true" aria-label="Introducción del portafolio">
+      <div className="alder-loader-stage" aria-hidden="true">
+        <div className="alder-loader-columns">
+          {[0, 1, 2, 3].map((column) => (
+            <div className="alder-loader-column" key={column}>
+              {projects.slice(column * 2, column * 2 + 2).map((project, row) => {
+                const index = column * 2 + row;
+                const starts = ["-920%", "-680%", "-760%", "-990%", "-560%", "-840%", "-720%", "-610%"];
+                const depths = [-1480, 180, -920, -360, -1580, 80, -1120, -520];
+                const ends = ["780%", "620%", "940%", "560%", "880%", "700%", "1000%", "520%"];
+                const tops = ["10%", "56%", "16%", "60%", "8%", "54%", "18%", "58%"];
+                return <div className={`alder-loader-tile alder-loader-tile--${index + 1}`} key={project.number} style={{
+                  "--tile-start-x": starts[index],
+                  "--tile-start-z": `${depths[index]}px`,
+                  "--tile-end-x": ends[index],
+                  "--tile-top": tops[index],
+                  "--tile-delay": `${(index % 4) * 35}ms`,
+                  "--tile-rotation": `${(index % 2 ? -5 : 4)}deg`
+                }}>
+                  <div className="alder-loader-art"><ProjectVisual type={project.visual}/></div>
+                </div>;
+              })}
+            </div>
+          ))}
+        </div>
       </div>
-      <div className="loader-center">
-        <div className="loader-orbit loader-orbit-a" />
-        <div className="loader-orbit loader-orbit-b" />
-        <span className="loader-kicker">PREPARANDO EL UNIVERSO</span>
-        <div className="loader-number"><span>{String(Math.floor(loadingProgress)).padStart(2, "0")}</span><i>%</i></div>
-        <div className="loader-track"><span style={{ width: `${loadingProgress}%` }} /></div>
-        <div className="loader-status">{loadingProgress < 32 ? "INICIALIZANDO SISTEMAS" : loadingProgress < 68 ? "CONECTANDO IDEAS" : loadingProgress < 100 ? "CONSTRUYENDO EXPERIENCIA" : "EXPERIENCIA LISTA"}</div>
-        <button className="loader-skip" type="button" onClick={() => { setLoadingExit(true); setLoadingDone(true); }}>SALTAR INTRO ↗</button>
+      <div className="alder-loader-lockup">
+        <div className="alder-lockup-copy alder-lockup-copy--base" aria-hidden="true">
+          <strong>GAQV</strong><span>DIGITAL EXPERIENCE · PORTFOLIO 2026</span>
+        </div>
+        <div className="alder-lockup-copy alder-lockup-copy--fill" aria-hidden="true">
+          <strong>GAQV</strong><span>DIGITAL EXPERIENCE · PORTFOLIO 2026</span>
+        </div>
+        <span className="alder-loader-accessible">Gabriel Alejandro Quispe Vasquez · Portafolio 2026</span>
       </div>
-      <div className="loader-bottomline"><span>CODE · DATA · EXPERIENCE</span><span>DESIGNED TO EXPLORE</span></div>
+      <button className="loader-skip alder-loader-skip" type="button" onClick={() => { setLoadingExit(true); setLoadingDone(true); }}>SALTAR INTRO <span aria-hidden="true">↗</span></button>
     </div>}
     <main className="site-shell" id="top">
     <ScrollProgress/>
