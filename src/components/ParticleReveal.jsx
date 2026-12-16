@@ -61,7 +61,7 @@ function makeArtwork(width, height) {
 
   const scale = Math.min(width / 1180, height / 560);
   const centerX = width / 2;
-  const top = height * 0.22;
+  const top = height * 0.30;
   const mainSize = Math.max(92, 206 * scale);
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
@@ -168,7 +168,7 @@ export function ParticleReveal({ startDelay = 6550, reducedMotion = false }) {
         const startPositions = new Float32Array(points.positions.length);
         for (let i = 0; i < count; i++) {
           const angle = random() * Math.PI * 2;
-          const radius = 6 + random() * 155;
+          const radius = Math.min(width, height) * (0.12 + random() * 0.55);
           startPositions[i * 2] = Math.cos(angle) * radius;
           startPositions[i * 2 + 1] = Math.sin(angle) * radius;
         }
