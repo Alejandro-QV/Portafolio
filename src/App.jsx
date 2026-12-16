@@ -388,6 +388,24 @@ export default function App() {
           }
         } catch { /* sin SplitText el titular simplemente se revela completo */ }
 
+        // La escena de sistemas se revela y se repliega con el mismo recorrido horizontal.
+        const systemsScene = gsap.timeline({
+          scrollTrigger: {
+            trigger: ".systems-transition",
+            containerAnimation: horizontalTween,
+            start: "left 96%",
+            end: "right 4%",
+            scrub: .7,
+            invalidateOnRefresh: true
+          }
+        });
+        systemsScene
+          .fromTo(".systems-transition-copy", { x: -100, opacity: 0, filter: "blur(9px)" }, { x: 0, opacity: 1, filter: "blur(0px)", duration: .34, ease: "power2.out" }, 0)
+          .fromTo(".systems-architecture", { x: 120, y: 34, rotateY: -15, scale: .91, opacity: 0 }, { x: 0, y: 0, rotateY: -5, scale: 1, opacity: 1, duration: .48, ease: "power2.out" }, .08)
+          .fromTo(".systems-node", { y: 22, scale: .88, opacity: .15 }, { y: 0, scale: 1, opacity: 1, duration: .34, stagger: .07, ease: "power2.out" }, .22)
+          .fromTo(".systems-terminal", { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: .24, ease: "power2.out" }, .36)
+          .fromTo(".systems-transition-index", { x: 36, opacity: 0 }, { x: 0, opacity: 1, duration: .18 }, .48);
+
         stopLusion = initLusion(horizontalTween);
 
         const motionTargets = MOTION_TARGETS;
