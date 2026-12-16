@@ -9,6 +9,7 @@ import { VisualPanel, ProjectVisual } from "./components/VisualSystems.jsx";
 import { CapabilityGraphic } from "./components/CapabilityGraphics.jsx";
 import { WorksWheel } from "./components/WorksWheel.jsx";
 import { initLusion } from "./animations/lusion.js";
+import { ParticleReveal } from "./components/ParticleReveal.jsx";
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
 
@@ -310,7 +311,7 @@ export default function App() {
     document.body.style.overflow = "hidden";
 
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const duration = reducedMotion ? 320 : 7200;
+    const duration = reducedMotion ? 320 : 8400;
     const exitDuration = reducedMotion ? 180 : 680;
     let frame = 0;
     let finishTimer = 0;
@@ -656,15 +657,8 @@ export default function App() {
           ))}
         </div>
       </div>
-      <div className="alder-loader-lockup">
-        <div className="alder-lockup-copy alder-lockup-copy--base" aria-hidden="true">
-          <strong>GAQV</strong><span>DIGITAL EXPERIENCE · PORTFOLIO 2026</span>
-        </div>
-        <div className="alder-lockup-copy alder-lockup-copy--fill" aria-hidden="true">
-          <strong>GAQV</strong><span>DIGITAL EXPERIENCE · PORTFOLIO 2026</span>
-        </div>
-        <span className="alder-loader-accessible">Gabriel Alejandro Quispe Vasquez · Portafolio 2026</span>
-      </div>
+      <ParticleReveal startDelay={6650} reducedMotion={window.matchMedia("(prefers-reduced-motion: reduce)").matches}/>
+      <span className="alder-loader-accessible">Gabriel Alejandro Quispe Vasquez · Portafolio 2026</span>
       <button className="loader-skip alder-loader-skip" type="button" onClick={() => { setLoadingExit(true); setLoadingDone(true); }}>SALTAR INTRO <span aria-hidden="true">↗</span></button>
     </div>}
     <main className="site-shell" id="top">
