@@ -25,7 +25,7 @@ function createWordMask(width, height) {
   return ctx.getImageData(0, 0, width, height).data;
 }
 
-export function ParticleReveal({ startDelay = 0, reducedMotion = false }) {
+export function ParticleReveal({ startDelay = 0, reducedMotion = false, tools = [] }) {
   const canvasRef = useRef(null);
   const fallbackRef = useRef(null);
 
@@ -49,6 +49,7 @@ export function ParticleReveal({ startDelay = 0, reducedMotion = false }) {
     let height = 0;
     let dpr = 1;
     let particles = [];
+    let logoParticles = [];
     let pointer = null;
 
     const build = () => {
@@ -83,11 +84,34 @@ export function ParticleReveal({ startDelay = 0, reducedMotion = false }) {
         }
       }
       particles = next;
+      logoParticles = [];
+      const rx = width * (width < 600 ? 0.405 : 0.435);
+      const ry = height * (width < 600 ? 0.315 : 0.355);
+      tools.forEach((tool, index) => {
+        const image = new Image(); image.crossOrigin = 'anonymous';
+        image.onload = () => {
+          if (!canvas.isConnected) return;
+          const stamp = document.createElement('canvas'); stamp.width = 64; stamp.height = 64;
+          const sc = stamp.getContext('2d', { willReadFrequently: true }); if (!sc) return;
+          const ratio = Math.min(54 / image.width, 54 / image.height);
+          const w = image.width * ratio, h = image.height * ratio;
+          sc.drawImage(image, (64-w)/2, (64-h)/2, w, h);
+          let data; try { data = sc.getImageData(0,0,64,64).data; } catch { return; }
+          const angle = index / tools.length * Math.PI * 2 - Math.PI / 2;
+          const cx = width/2 + Math.cos(angle)*rx, cy = height/2 + Math.sin(angle)*ry;
+          for (let py=0; py<64; py+=4) for (let px=0; px<64; px+=4) {
+            const k=(py*64+px)*4, alpha=data[k+3]/255; if(alpha<.25) continue;
+            logoParticles.push({ lx:(px-32)*(width<600?.38:.52), ly:(py-32)*(width<600?.38:.52), cx,cy, sx:random()*width, sy:random()*height, r:.7+random()*.35, a:alpha, color:'rgb('+data[k]+','+data[k+1]+','+data[k+2]+')', start:1450+index*18 });
+          }
+        };
+        image.src = tool.logo;
+      });
     };
 
     const render = (now) => {
       if (!started) return;
-      const progress = Math.min(1, Math.max(0, (now - startedAt) / 1900));
+      const elapsed = now - startedAt;
+      const progress = Math.min(1, Math.max(0, elapsed / 1900));
       const eased = 1 - Math.pow(1 - progress, 3);
       ctx.clearRect(0, 0, width, height);
       ctx.globalCompositeOperation = "lighter";
@@ -116,10 +140,18 @@ export function ParticleReveal({ startDelay = 0, reducedMotion = false }) {
         ctx.arc(px, py, p.radius, 0, Math.PI * 2);
         ctx.fill();
       }
-      ctx.globalAlpha = 1;
-      ctx.globalCompositeOperation = "source-over";
-
-      if (progress < 1 || pointer) {
+      const lp = Math.min(1, Math.max(0, (elapsed - 1450) / 1550));
+      const le = 1 - Math.pow(1-lp, 3);
+      const orbit = Math.max(0, elapsed-3000) / 8400 * Math.PI * 2;
+      for (const p of logoParticles) {
+        const tx=p.cx+p.lx*Math.cos(orbit)-p.ly*Math.sin(orbit);
+        const ty=p.cy+p.lx*Math.sin(orbit)+p.ly*Math.cos(orbit);
+        const x=p.sx+(tx-p.sx)*le, y=p.sy+(ty-p.sy)*le;
+        ctx.globalAlpha=p.a*Math.min(1,lp*1.7); ctx.fillStyle=p.color;
+        ctx.beginPath(); ctx.arc(x,y,p.r,0,Math.PI*2); ctx.fill();
+      }
+      ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+      if (progress < 1 || lp < 1 || pointer) {
         if (pointer) {
           pointer.strength *= .91;
           if (pointer.strength < .5) pointer = null;
