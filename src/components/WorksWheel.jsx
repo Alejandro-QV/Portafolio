@@ -9,6 +9,7 @@ const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 export function WorksWheel({ items, onSelect, label = "Selected projects" }) {
   const stageRef = useRef(null);
   const canvasRef = useRef(null);
+  const contextRef = useRef(null);
   const sourcesRef = useRef([]);
   const positionRef = useRef(0);
   const targetRef = useRef(0);
@@ -115,13 +116,14 @@ export function WorksWheel({ items, onSelect, label = "Selected projects" }) {
 
   const drawFrame = useCallback(() => {
     const canvas = canvasRef.current;
-    const context = canvas?.getContext("2d", { alpha: false });
+    const context = contextRef.current || canvas?.getContext("2d", { alpha: false });
+    if (context && !contextRef.current) contextRef.current = context;
     const images = sourcesRef.current;
     const width = size.width;
     const height = size.height;
     if (!canvas || !context || !width || !height || !count) return;
 
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     const pixelWidth = Math.round(width * dpr);
     const pixelHeight = Math.round(height * dpr);
     if (canvas.width !== pixelWidth || canvas.height !== pixelHeight) {
@@ -138,15 +140,17 @@ export function WorksWheel({ items, onSelect, label = "Selected projects" }) {
     const cardHeight = 0.68 * cardWidth;
     const gap = 0.068 * cardWidth;
     const position = positionRef.current;
-    const sliceCount = Math.ceil(cardWidth / 5);
+    const sliceCount = Math.ceil(cardWidth / 10);
     const sliceWidth = cardWidth / sliceCount;
-    const first = Math.floor(position) - 3;
-    const last = Math.ceil(position) + 3;
+    const first = Math.floor(position) - 2;
+    const last = Math.ceil(position) + 2;
 
     for (let cardIndex = first; cardIndex <= last; cardIndex++) {
       const image = images[positiveModulo(cardIndex, count)];
       if (!image || !image.complete) continue;
       const center = (cardIndex - position) * (cardWidth + gap);
+      const cardAngle = center / (2.15 * cardWidth);
+      if (Math.abs(cardAngle) > 1.3 + 0.28) continue;
       const sourceRatio = image.width / image.height;
       const targetRatio = cardWidth / cardHeight;
       let cropX = 0, cropY = 0, cropW = image.width, cropH = image.height;
@@ -177,8 +181,8 @@ export function WorksWheel({ items, onSelect, label = "Selected projects" }) {
         context.drawImage(
           image,
           sourceX, cropY, sourceSliceWidth + 0.5, cropH,
-          screenLeft - 0.225, (height - destHeight) / 2,
-          Math.max(0, screenRight - screenLeft) + 0.45, destHeight
+          screenLeft - 0.2, (height - destHeight) / 2,
+          Math.max(0, screenRight - screenLeft) + 0.4, destHeight
         );
       }
     }
