@@ -80,6 +80,10 @@ const introLogoSources = {
 
 function IntroToolMark({ tool }) {
   const fallbacks = {
+    excel: [
+      "https://cdn.jsdelivr.net/gh/microsoft/PowerBI-Icons@main/SVG/Excel.svg",
+      "https://cdn.jsdelivr.net/gh/devicons/devicon@v2.16.0/icons/microsoftoffice/microsoftoffice-original.svg"
+    ],
     sql: [
       "https://raw.githubusercontent.com/devicons/devicon/v2.16.0/icons/microsoftsqlserver/microsoftsqlserver-plain.svg",
       "https://cdn.jsdelivr.net/gh/devicons/devicon@v2.16.0/icons/microsoftsqlserver/microsoftsqlserver-original.svg",
