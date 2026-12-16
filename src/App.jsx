@@ -113,7 +113,7 @@ function IntroToolTile({ tool, index, column }) {
   return <div className={`alder-loader-tile alder-loader-tile--${index+1} alder-loader-tool alder-loader-tool--${tool.id}`} style={{
     "--tile-start-x":starts[index],"--tile-start-z":`${depths[index]}px`,
     "--tile-end-x":ends[index],"--tile-top":tops[index],
-    "--tile-delay":"0ms","--tile-rotation":`${index%2?-5:4}deg`
+    "--tile-delay":"0ms","--tile-rotation":`${index%2?-5:4}deg`,"--tile-orbit-start":`${index*5}%`
   }}>
     <div className="alder-loader-art alder-loader-tool-art">
       <strong>{tool.name}</strong>
@@ -300,7 +300,7 @@ export default function App() {
     document.body.style.overflow = "hidden";
 
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const duration = reducedMotion ? 320 : 3200;
+    const duration = reducedMotion ? 320 : 7200;
     const exitDuration = reducedMotion ? 180 : 680;
     let frame = 0;
     let finishTimer = 0;
