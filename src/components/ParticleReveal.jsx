@@ -87,7 +87,7 @@ export function ParticleReveal({ startDelay = 0, reducedMotion = false, tools = 
       logoParticles = [];
       const rx = width * (width < 600 ? 0.43 : 0.46);
       const ry = height * (width < 600 ? 0.35 : 0.38);
-      tools.forEach((tool, index) => {
+      tools.forEach((tool) => {
         const image = new Image(); image.crossOrigin = 'anonymous';
         image.onload = () => {
           if (!canvas.isConnected) return;
@@ -97,11 +97,13 @@ export function ParticleReveal({ startDelay = 0, reducedMotion = false, tools = 
           const w = image.width * ratio, h = image.height * ratio;
           sc.drawImage(image, (64-w)/2, (64-h)/2, w, h);
           let data; try { data = sc.getImageData(0,0,64,64).data; } catch { return; }
-          const angle = index / tools.length * Math.PI * 2 - Math.PI / 2;
+          const toolIndex = tools.findIndex((entry) => entry.id === tool.id);
+          if (toolIndex < 0) return;
+          const angle = toolIndex / tools.length * Math.PI * 2 - Math.PI / 2;
           const cx = width/2 + Math.cos(angle)*rx, cy = height/2 + Math.sin(angle)*ry;
           for (let py=0; py<64; py+=4) for (let px=0; px<64; px+=4) {
             const k=(py*64+px)*4, alpha=data[k+3]/255; if(alpha<.25) continue;
-            logoParticles.push({ lx:(px-32)*(width<600?.82:1.05), ly:(py-32)*(width<600?.82:1.05), cx,cy, sx:random()*width, sy:random()*height, r:.72+random()*.38, a:alpha, color:'rgb('+data[k]+','+data[k+1]+','+data[k+2]+')', start:1450+index*8 });
+            logoParticles.push({ toolId: tool.id, lx:(px-32)*(width<600?.82:1.05), ly:(py-32)*(width<600?.82:1.05), cx,cy, sx:random()*width, sy:random()*height, r:.72+random()*.38, a:alpha, color:'rgb('+data[k]+','+data[k+1]+','+data[k+2]+')', start:1450+index*8 });
           }
         };
         image.src = tool.logo;
@@ -211,7 +213,7 @@ export function ParticleReveal({ startDelay = 0, reducedMotion = false, tools = 
       canvas.removeEventListener("pointermove", onPointer);
       canvas.removeEventListener("pointerdown", onPointer);
     };
-  }, [startDelay, reducedMotion]);
+  }, [startDelay, reducedMotion, tools]);
 
   return <div className="particle-reveal" aria-hidden="true">
     <canvas ref={canvasRef} className="particle-reveal-canvas" />
