@@ -82,7 +82,7 @@ function IntroToolMark({ tool }) {
   const fallbacks = {
     excel: [
       "https://cdn.jsdelivr.net/gh/microsoft/PowerBI-Icons@main/SVG/Excel.svg",
-      "https://cdn.jsdelivr.net/gh/devicons/devicon@v2.16.0/icons/microsoftoffice/microsoftoffice-original.svg"
+      "https://cdn.jsdelivr.net/npm/simple-icons@v15/icons/microsoftexcel.svg"
     ],
     sql: [
       "https://raw.githubusercontent.com/devicons/devicon/v2.16.0/icons/microsoftsqlserver/microsoftsqlserver-plain.svg",
@@ -95,9 +95,12 @@ function IntroToolMark({ tool }) {
     ]
   };
   const sources = [introLogoSources[tool.id], ...(fallbacks[tool.id] || [])];
+  const excelFallback = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect x="17" y="5" width="42" height="54" rx="5" fill="#217346"/><path d="M25 5h27v54H25z" fill="#185C37"/><path d="M5 16h31v32H5z" rx="3" fill="#107C41"/><path d="m12 23 6 9-6 9h6l3-5 3 5h6l-6-9 6-9h-6l-3 5-3-5z" fill="#fff"/><path d="M37 17h14M37 26h14M37 35h14M37 44h14" stroke="#fff" stroke-opacity=".72" stroke-width="2"/></svg>'
+  );
   return <img
     src={sources[0]}
-    alt={`Logotipo oficial de ${tool.name}`}
+    alt={`Logotipo de ${tool.name}`}
     loading="eager"
     decoding="async"
     draggable="false"
@@ -106,6 +109,9 @@ function IntroToolMark({ tool }) {
       if (current < sources.length) {
         event.currentTarget.dataset.fallbackIndex = String(current);
         event.currentTarget.src = sources[current];
+      } else if (tool.id === "excel" && event.currentTarget.dataset.localFallback !== "1") {
+        event.currentTarget.dataset.localFallback = "1";
+        event.currentTarget.src = excelFallback;
       }
     }}
   />;
