@@ -13,6 +13,7 @@ export function WorksWheel({ items, onSelect, label = "Selected projects" }) {
   const positionRef = useRef(0);
   const targetRef = useRef(0);
   const frameRef = useRef(0);
+  const animateRef = useRef(null);
   const lastFrameRef = useRef(0);
   const snapTimerRef = useRef(0);
   const dragRef = useRef(null);
@@ -100,7 +101,7 @@ export function WorksWheel({ items, onSelect, label = "Selected projects" }) {
   }, [count, items]);
 
   const requestDraw = useCallback(() => {
-    if (!frameRef.current) frameRef.current = requestAnimationFrame(animate);
+    if (!frameRef.current && animateRef.current) frameRef.current = requestAnimationFrame(animateRef.current);
   }, []);
 
   const snap = useCallback(() => {
@@ -204,6 +205,8 @@ export function WorksWheel({ items, onSelect, label = "Selected projects" }) {
       drawFrame();
     }
   }, [count, drawFrame]);
+
+  animateRef.current = animate;
 
   useEffect(() => {
     if (ready && size.width && size.height) {
