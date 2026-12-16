@@ -207,7 +207,6 @@ export function ParticleReveal({ startDelay = 6550, reducedMotion = false }) {
         gl.uniform1f(gl.getUniformLocation(program, "uDpr"), dpr);
         gl.viewport(0, 0, canvas.width, canvas.height);
         gl.clearColor(0, 0, 0, 0);
-        canvas.style.opacity = "1";
         fallback.classList.remove("is-visible");
       } catch {
         showFallback();
@@ -291,7 +290,7 @@ export function ParticleReveal({ startDelay = 6550, reducedMotion = false }) {
       if (disposed || started) return;
       if (gl) {
         gl.deleteProgram(program);
-        Object.values(buffers || {}).forEach((value) => { if (value && typeof value === "object" && "constructor" in value === false) gl.deleteBuffer(value); });
+        ["position", "color", "size", "seed"].forEach((key) => { if (buffers?.[key]) gl.deleteBuffer(buffers[key]); });
       }
       setup();
     });
@@ -312,7 +311,7 @@ export function ParticleReveal({ startDelay = 6550, reducedMotion = false }) {
       canvas.removeEventListener("pointermove", onPointerMove);
       canvas.removeEventListener("pointerdown", onPointerMove);
       if (gl) {
-        Object.values(buffers || {}).forEach((value) => { if (value && value.buffer === undefined && typeof value === "object") { try { gl.deleteBuffer(value); } catch {} } });
+        ["position", "color", "size", "seed"].forEach((key) => { if (buffers?.[key]) { try { gl.deleteBuffer(buffers[key]); } catch {} } });
         if (program) gl.deleteProgram(program);
       }
     };
