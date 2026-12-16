@@ -167,6 +167,26 @@ export function WorksWheel({ items, onSelect, label = "Selected projects" }) {
         cropY = (image.height - cropH) / 2;
       }
 
+      const centerScale = (1.85) / (1.85 + 2.15 * (1 - Math.cos(cardAngle)));
+      const projectedCenterX = width / 2 + 2.15 * cardWidth * Math.sin(cardAngle) * centerScale;
+      const projectedHeight = cardHeight * centerScale;
+      const labelTitle = items[positiveModulo(cardIndex, count)]?.title || "";
+      context.save();
+      context.globalAlpha = clamp(0.42 + centerScale * 0.58, 0.45, 1);
+      context.textAlign = "center";
+      context.textBaseline = "bottom";
+      context.font = `600 ${Math.max(10, 17 * centerScale)}px Inter, Arial, sans-serif`;
+      context.fillStyle = "#f2f7f5";
+      context.shadowColor = "rgba(0,0,0,.72)";
+      context.shadowBlur = 9 * centerScale;
+      context.fillText(
+        labelTitle,
+        projectedCenterX,
+        (height - projectedHeight) / 2 - 13 * centerScale,
+        cardWidth * centerScale * 0.92
+      );
+      context.restore();
+
       for (let slice = 0; slice < sliceCount; slice++) {
         const localLeft = slice * sliceWidth - cardWidth / 2;
         const localRight = (slice + 1) * sliceWidth - cardWidth / 2;
