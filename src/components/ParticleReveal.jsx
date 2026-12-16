@@ -66,11 +66,11 @@ export function ParticleReveal({ startDelay = 0, reducedMotion = false }) {
         return;
       }
       const random = seeded(0x6a09e667);
-      const step = width < 600 ? 2.8 : 2.5;
+      const step = width < 600 ? 3 : 3;
       const next = [];
       for (let y = 0; y < height; y += step) {
         for (let x = 0; x < width; x += step) {
-          const alpha = mask[(y * width + x) * 4 + 3];
+          const alpha = mask[(Math.floor(y) * width + Math.floor(x)) * 4 + 3];
           if (alpha < 36) continue;
           next.push({
             x, y,
