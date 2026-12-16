@@ -1826,3 +1826,62 @@ html.lenis{scroll-behavior:auto}
   .alder-loader-tool--excel .alder-tool-mark img,
   .alder-loader-tool--powerbi .alder-tool-mark img{width:32px;height:32px;max-width:32px;max-height:32px}
 }
+
+
+
+/* Intro finale: la órbita se congela un instante y las herramientas se dispersan para revelar el Hero. */
+.alder-loader-tile.alder-loader-tool{
+  animation:alderOrbitBurst 7.2s cubic-bezier(.22,.7,.18,1) var(--tile-delay) both;
+  transform-origin:center;
+  will-change:offset-distance,transform,opacity,filter;
+}
+@keyframes alderOrbitBurst{
+  0%{
+    offset-distance:var(--tile-orbit-start);
+    opacity:0;
+    transform:translate3d(0,0,-120px) scale(.82) rotateY(var(--tile-rotation));
+    filter:blur(2px);
+  }
+  8%{
+    opacity:.96;
+    filter:blur(0);
+  }
+  75%{
+    offset-distance:calc(var(--tile-orbit-start) + 75%);
+    opacity:.96;
+    transform:translate3d(0,0,0) scale(1) rotateY(0);
+    filter:blur(0);
+  }
+  83%{
+    offset-distance:calc(var(--tile-orbit-start) + 75%);
+    opacity:.96;
+    transform:translate3d(0,0,0) scale(1) rotateY(0);
+  }
+  100%{
+    offset-distance:calc(var(--tile-orbit-start) + 75%);
+    opacity:0;
+    transform:translate3d(var(--burst-x),var(--burst-y),520px) scale(.28) rotateY(22deg);
+    filter:blur(8px);
+  }
+}
+.alder-loader.alder-loader.is-exiting .alder-loader-lockup{
+  animation:alderLockupRelease .68s cubic-bezier(.16,1,.3,1) both;
+}
+@keyframes alderLockupRelease{
+  0%{transform:scale(1);opacity:1;filter:blur(0)}
+  45%{transform:scale(1.12);opacity:.9;filter:blur(1px)}
+  100%{transform:scale(1.34);opacity:0;filter:blur(12px)}
+}
+@media(max-width:700px){
+  @keyframes alderOrbitBurst{
+    0%{offset-distance:var(--tile-orbit-start);opacity:0;transform:translate3d(0,0,-70px) scale(.82)}
+    8%{opacity:.96;filter:blur(0)}
+    75%{offset-distance:calc(var(--tile-orbit-start) + 75%);opacity:.96;transform:translate3d(0,0,0) scale(1)}
+    83%{offset-distance:calc(var(--tile-orbit-start) + 75%);opacity:.96;transform:translate3d(0,0,0) scale(1)}
+    100%{offset-distance:calc(var(--tile-orbit-start) + 75%);opacity:0;transform:translate3d(var(--burst-x),var(--burst-y),300px) scale(.2);filter:blur(6px)}
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  .alder-loader-tile.alder-loader-tool{animation:none!important;opacity:.9}
+  .alder-loader.alder-loader.is-exiting .alder-loader-lockup{animation:none}
+}
