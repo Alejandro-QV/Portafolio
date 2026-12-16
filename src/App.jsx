@@ -52,7 +52,8 @@ const introTools = [
   { id:"git", name:"GIT", sub:"VERSION CONTROL", mark:"GIT" },
   { id:"github", name:"GITHUB", sub:"REPOSITORIES", mark:"GH" },
   { id:"vscode", name:"VS CODE", sub:"DEVELOPMENT", mark:"CODE" },
-  { id:"powerautomate", name:"POWER AUTOMATE", sub:"WORKFLOW AUTOMATION", mark:"FLOW" }
+  { id:"powerautomate", name:"POWER AUTOMATE", sub:"WORKFLOW AUTOMATION", mark:"FLOW" },
+  { id:"docker", name:"DOCKER", sub:"CONTAINERS", mark:"DOCKER" }
 ];
 
 const introLogoSources = {
@@ -73,7 +74,8 @@ const introLogoSources = {
   git: "https://cdn.jsdelivr.net/gh/devicons/devicon@v2.16.0/icons/git/git-original.svg",
   github: "https://cdn.simpleicons.org/github/FFFFFF",
   vscode: "https://cdn.jsdelivr.net/gh/devicons/devicon@v2.16.0/icons/vscode/vscode-original.svg",
-  powerautomate: "https://raw.githubusercontent.com/loryanstrant/MicrosoftCloudLogos/main/logos/power-automate/2020-2025-powerautomate-scalable.svg"
+  powerautomate: "https://raw.githubusercontent.com/loryanstrant/MicrosoftCloudLogos/main/logos/power-automate/2020-2025-powerautomate-scalable.svg",
+  docker: "https://cdn.simpleicons.org/docker/2496ED"
 };
 
 function IntroToolMark({ tool }) {
@@ -106,19 +108,14 @@ function IntroToolMark({ tool }) {
 }
 
 function IntroToolTile({ tool, index, column }) {
-  const starts = ["-920%","-680%","-760%","-990%","-560%","-840%","-720%","-610%","-880%","-740%","-960%","-620%","-830%","-570%","-890%","-690%","-1020%","-780%"];
-  const depths = [-1480,180,-920,-360,-1580,80,-1120,-520,-760,-1320,240,-680,-1540,-240,-1040,120,-880,-420];
-  const ends = ["780%","620%","940%","560%","880%","700%","1000%","520%","840%","960%","600%","820%","540%","1080%","680%","900%","580%","760%"];
-  const tops = ["5%","23%","41%","59%","77%","9%","27%","45%","63%","81%","13%","31%","49%","67%","85%","17%","35%","53%"];
   return <div className={`alder-loader-tile alder-loader-tile--${index+1} alder-loader-tool alder-loader-tool--${tool.id}`} style={{
-    "--tile-start-x":starts[index],"--tile-start-z":`${depths[index]}px`,
-    "--tile-end-x":ends[index],"--tile-top":tops[index],
-    "--tile-delay":"0ms","--tile-rotation":`${index%2?-5:4}deg`,"--tile-orbit-start":`${index*5}%`
+    "--tile-delay":"0ms",
+    "--tile-rotation":`${index%2?-5:4}deg`,
+    "--tile-orbit-start":`${index * (100 / introTools.length)}%`
   }}>
     <div className="alder-loader-art alder-loader-tool-art">
       <strong>{tool.name}</strong>
       <div className="alder-tool-mark"><IntroToolMark tool={tool}/></div>
-      <span>{tool.sub}</span>
     </div>
   </div>;
 }
