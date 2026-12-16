@@ -657,7 +657,11 @@ export default function App() {
           ))}
         </div>
       </div>
-      <ParticleReveal startDelay={0} reducedMotion={window.matchMedia("(prefers-reduced-motion: reduce)").matches}/>
+      <ParticleReveal
+        startDelay={0}
+        reducedMotion={window.matchMedia('(prefers-reduced-motion: reduce)').matches}
+        tools={introTools.map((tool) => ({ id: tool.id, logo: introLogoSources[tool.id] }))}
+      />
       <button className="loader-skip alder-loader-skip" type="button" onClick={() => { setLoadingExit(true); setLoadingDone(true); }}>SALTAR INTRO <span aria-hidden="true">↗</span></button>
     </div>}
     <main className="site-shell" id="top">
