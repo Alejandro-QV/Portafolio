@@ -118,10 +118,13 @@ function IntroToolMark({ tool }) {
 }
 
 function IntroToolTile({ tool, index, column }) {
+  const angle = (index / introTools.length) * Math.PI * 2 - Math.PI / 2;
   return <div className={`alder-loader-tile alder-loader-tile--${index+1} alder-loader-tool alder-loader-tool--${tool.id}`} style={{
     "--tile-delay":"0ms",
     "--tile-rotation":`${index%2?-5:4}deg`,
-    "--tile-orbit-start":`${index * (100 / introTools.length)}%`
+    "--tile-orbit-start":`${index * (100 / introTools.length)}%`,
+    "--burst-x":`${(Math.cos(angle) * 76).toFixed(2)}vw`,
+    "--burst-y":`${(Math.sin(angle) * 76).toFixed(2)}vh`
   }}>
     <div className="alder-loader-art alder-loader-tool-art">
       <strong>{tool.name}</strong>
