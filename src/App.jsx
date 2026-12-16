@@ -73,7 +73,7 @@ const introLogoSources = {
   git: "https://cdn.jsdelivr.net/gh/devicons/devicon@v2.16.0/icons/git/git-original.svg",
   github: "https://cdn.jsdelivr.net/gh/devicons/devicon@v2.16.0/icons/github/github-original.svg",
   vscode: "https://cdn.jsdelivr.net/gh/devicons/devicon@v2.16.0/icons/vscode/vscode-original.svg",
-  powerautomate: "https://cdn.simpleicons.org/microsoftpowerautomate/0066FF"
+  powerautomate: "https://raw.githubusercontent.com/loryanstrant/MicrosoftCloudLogos/main/logos/power-automate/2020-2025-powerautomate-scalable.svg"
 };
 
 function IntroToolMark({ tool }) {
@@ -84,7 +84,7 @@ function IntroToolMark({ tool }) {
       "https://cdn.jsdelivr.net/gh/devicons/devicon@v2.16.0/icons/azuresqldatabase/azuresqldatabase-original.svg"
     ],
     powerautomate: [
-      "https://cdn.jsdelivr.net/npm/simple-icons@v11/icons/microsoftpowerautomate.svg",
+      "https://commons.wikimedia.org/wiki/Special:Redirect/file/Microsoft%20Power%20Automate.svg",
       "https://cdn.jsdelivr.net/gh/devicons/devicon@v2.16.0/icons/powerplatform/powerplatform-original.svg"
     ]
   };
@@ -116,8 +116,9 @@ function IntroToolTile({ tool, index, column }) {
     "--tile-delay":"0ms","--tile-rotation":`${index%2?-5:4}deg`
   }}>
     <div className="alder-loader-art alder-loader-tool-art">
+      <strong>{tool.name}</strong>
       <div className="alder-tool-mark"><IntroToolMark tool={tool}/></div>
-      <strong>{tool.name}</strong><span>{tool.sub}</span>
+      <span>{tool.sub}</span>
     </div>
   </div>;
 }
