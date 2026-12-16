@@ -657,7 +657,7 @@ export default function App() {
           ))}
         </div>
       </div>
-      <ParticleReveal startDelay={6650} reducedMotion={window.matchMedia("(prefers-reduced-motion: reduce)").matches}/>
+      <ParticleReveal startDelay={0} reducedMotion={window.matchMedia("(prefers-reduced-motion: reduce)").matches}/>
       <span className="alder-loader-accessible">Gabriel Alejandro Quispe Vasquez · Portafolio 2026</span>
       <button className="loader-skip alder-loader-skip" type="button" onClick={() => { setLoadingExit(true); setLoadingDone(true); }}>SALTAR INTRO <span aria-hidden="true">↗</span></button>
     </div>}
