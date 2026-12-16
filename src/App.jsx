@@ -50,16 +50,40 @@ const introLogoSources = {
   sap: "https://cdn.simpleicons.org/sap/0FA6D6",
   unigis: "https://www.unigis.com/wp-content/uploads/2019/02/logotipo-mobil-unigis-1.svg",
   python: "https://cdn.simpleicons.org/python/FFD43B",
-  powerbi: "https://cdn.simpleicons.org/powerbi/F2C811",
+  powerbi: "https://cdn.jsdelivr.net/gh/microsoft/PowerBI-Icons@main/SVG/Power-BI.svg",
   excel: "https://cdn.simpleicons.org/microsoftexcel/217346",
-  sql: "https://cdn.simpleicons.org/microsoftsqlserver/CC2927",
+  sql: "https://cdn.jsdelivr.net/gh/devicons/devicon@v2.16.0/icons/microsoftsqlserver/microsoftsqlserver-original.svg",
   javascript: "https://cdn.simpleicons.org/javascript/F7DF1E",
   react: "https://cdn.simpleicons.org/react/61DAFB",
   three: "https://cdn.simpleicons.org/threedotjs/FFFFFF"
 };
 
 function IntroToolMark({ tool }) {
-  return <img src={introLogoSources[tool.id]} alt={`Logotipo oficial de ${tool.name}`} loading="eager" decoding="async" draggable="false"/>;
+  const fallbacks = {
+    powerbi: [
+      "https://raw.githubusercontent.com/microsoft/PowerBI-Icons/main/SVG/Power-BI.svg",
+      "https://cdn.jsdelivr.net/gh/microsoft/PowerBI-Icons@main/SVG/Power-BI.svg"
+    ],
+    sql: [
+      "https://raw.githubusercontent.com/devicons/devicon/v2.16.0/icons/microsoftsqlserver/microsoftsqlserver-original.svg",
+      "https://cdn.jsdelivr.net/gh/devicons/devicon@v2.16.0/icons/microsoftsqlserver/microsoftsqlserver-original.svg"
+    ]
+  };
+  const sources = [introLogoSources[tool.id], ...(fallbacks[tool.id] || [])];
+  return <img
+    src={sources[0]}
+    alt={`Logotipo oficial de ${tool.name}`}
+    loading="eager"
+    decoding="async"
+    draggable="false"
+    onError={(event) => {
+      const current = Number(event.currentTarget.dataset.fallbackIndex || 0) + 1;
+      if (current < sources.length) {
+        event.currentTarget.dataset.fallbackIndex = String(current);
+        event.currentTarget.src = sources[current];
+      }
+    }}
+  />;
 }
 
 function IntroToolTile({ tool, index, column }) {
