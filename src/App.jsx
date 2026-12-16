@@ -388,29 +388,32 @@ export default function App() {
           }
         } catch { /* sin SplitText el titular simplemente se revela completo */ }
 
-        // La escena de sistemas se revela y se repliega con el mismo recorrido horizontal.
+        // La sección se abre desde una unión central: dos hojas salen hacia los bordes.
+        // El reveal ocupa el primer tramo de entrada para que se perciba como transición, no como animación de contenido.
         const systemsScene = gsap.timeline({
           scrollTrigger: {
             trigger: ".systems-transition",
             containerAnimation: horizontalTween,
-            start: "left 96%",
-            end: "right 4%",
-            scrub: .7,
+            start: "left 100%",
+            end: "left 48%",
+            scrub: .65,
             invalidateOnRefresh: true
           }
         });
         systemsScene
-          .fromTo(".systems-transition-copy", { x: -100, opacity: 0, filter: "blur(9px)" }, { x: 0, opacity: 1, filter: "blur(0px)", duration: .34, ease: "power2.out" }, 0)
-          .fromTo(".systems-architecture", { x: 120, y: 34, rotateY: -15, scale: .91, opacity: 0 }, { x: 0, y: 0, rotateY: -5, scale: 1, opacity: 1, duration: .48, ease: "power2.out" }, .08)
-          .fromTo(".systems-node", { y: 22, scale: .88, opacity: .15 }, { y: 0, scale: 1, opacity: 1, duration: .34, stagger: .07, ease: "power2.out" }, .22)
-          .fromTo(".systems-terminal", { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: .24, ease: "power2.out" }, .36)
-          .fromTo(".systems-transition-index", { x: 36, opacity: 0 }, { x: 0, opacity: 1, duration: .18 }, .48);
+          .fromTo(".systems-reveal-half--left", { xPercent: 0 }, { xPercent: -101, duration: .58, ease: "power3.inOut" }, 0)
+          .fromTo(".systems-reveal-half--right", { xPercent: 0 }, { xPercent: 101, duration: .58, ease: "power3.inOut" }, 0)
+          .fromTo(".systems-reveal-seam", { scaleY: 1, opacity: 1 }, { scaleY: 0, opacity: 0, duration: .38, ease: "power2.in" }, 0)
+          .fromTo(".systems-transition-copy", { x: -42, opacity: 0, filter: "blur(8px)" }, { x: 0, opacity: 1, filter: "blur(0px)", duration: .38, ease: "power2.out" }, .42)
+          .fromTo(".systems-architecture", { x: 52, y: 18, rotateY: -10, scale: .96, opacity: 0 }, { x: 0, y: 0, rotateY: -5, scale: 1, opacity: 1, duration: .42, ease: "power2.out" }, .46)
+          .fromTo(".systems-node", { y: 12, scale: .94, opacity: .25 }, { y: 0, scale: 1, opacity: 1, duration: .3, stagger: .035, ease: "power2.out" }, .68)
+          .fromTo(".systems-transition-index", { y: 12, opacity: 0 }, { y: 0, opacity: 1, duration: .2 }, .82);
 
         stopLusion = initLusion(horizontalTween);
 
         const motionTargets = MOTION_TARGETS;
         const targets = gsap.utils.toArray(motionTargets).filter((element) => {
-          if (element.closest(".navigation") || element.matches(".mask-title")) return false;
+          if (element.closest(".navigation,.systems-transition") || element.matches(".mask-title")) return false;
           const parent = element.parentElement?.closest(motionTargets);
           return !parent;
         });
@@ -588,6 +591,7 @@ export default function App() {
         </section>
 
         <section className="horizontal-panel systems-transition" aria-label="Ingeniería, sistemas y automatización">
+          <div className="systems-reveal" aria-hidden="true"><span className="systems-reveal-half systems-reveal-half--left"></span><span className="systems-reveal-half systems-reveal-half--right"></span><span className="systems-reveal-seam"></span></div>
           <div className="systems-transition-backdrop" aria-hidden="true">
             <div className="systems-orbit systems-orbit--one"></div>
             <div className="systems-orbit systems-orbit--two"></div>
