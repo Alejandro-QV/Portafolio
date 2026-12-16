@@ -52,7 +52,7 @@ const introLogoSources = {
   python: "https://cdn.simpleicons.org/python/FFD43B",
   powerbi: "https://cdn.jsdelivr.net/gh/microsoft/PowerBI-Icons@main/SVG/Power-BI.svg",
   excel: "https://cdn.simpleicons.org/microsoftexcel/217346",
-  sql: "https://cdn.jsdelivr.net/gh/devicons/devicon@v2.16.0/icons/microsoftsqlserver/microsoftsqlserver-original.svg",
+  sql: "https://cdn.jsdelivr.net/gh/devicons/devicon@v2.16.0/icons/microsoftsqlserver/microsoftsqlserver-plain.svg",
   javascript: "https://cdn.simpleicons.org/javascript/F7DF1E",
   react: "https://cdn.simpleicons.org/react/61DAFB",
   three: "https://cdn.simpleicons.org/threedotjs/FFFFFF"
@@ -60,13 +60,10 @@ const introLogoSources = {
 
 function IntroToolMark({ tool }) {
   const fallbacks = {
-    powerbi: [
-      "https://raw.githubusercontent.com/microsoft/PowerBI-Icons/main/SVG/Power-BI.svg",
-      "https://cdn.jsdelivr.net/gh/microsoft/PowerBI-Icons@main/SVG/Power-BI.svg"
-    ],
     sql: [
-      "https://raw.githubusercontent.com/devicons/devicon/v2.16.0/icons/microsoftsqlserver/microsoftsqlserver-original.svg",
-      "https://cdn.jsdelivr.net/gh/devicons/devicon@v2.16.0/icons/microsoftsqlserver/microsoftsqlserver-original.svg"
+      "https://raw.githubusercontent.com/devicons/devicon/v2.16.0/icons/microsoftsqlserver/microsoftsqlserver-plain.svg",
+      "https://cdn.jsdelivr.net/gh/devicons/devicon@v2.16.0/icons/microsoftsqlserver/microsoftsqlserver-plain.svg",
+      "https://cdn.jsdelivr.net/gh/devicons/devicon@v2.16.0/icons/azuresqldatabase/azuresqldatabase-original.svg"
     ]
   };
   const sources = [introLogoSources[tool.id], ...(fallbacks[tool.id] || [])];
