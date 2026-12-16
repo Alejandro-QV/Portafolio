@@ -1729,3 +1729,45 @@ html.lenis{scroll-behavior:auto}
   .alder-loader-tile{animation:none;offset-distance:var(--tile-orbit-start);opacity:.9}
   .alder-loader-tool-art{animation:none;transform:scale(.92)}
 }
+
+
+/* Clean orbit layout: individual official marks and readable names, no backing cards. */
+.alder-loader-tile.alder-loader-tool{
+  width:clamp(82px,7.2vw,116px);height:100px;aspect-ratio:auto;
+  overflow:visible;border:0;border-radius:0;background:transparent;
+  box-shadow:none;opacity:1;
+}
+.alder-loader-tile.alder-loader-tool:before{content:none;display:none}
+.alder-loader-tool-art{
+  width:100%;height:100%;padding:0;gap:9px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  color:#f4f7f8;text-align:center;
+  transform:none;animation:none;
+  filter:drop-shadow(0 4px 12px rgba(0,0,0,.55));
+}
+.alder-loader-tool-art strong{
+  order:0;display:block;width:100%;margin:0;
+  color:#f5f8fa;font:700 clamp(10px,.78vw,13px)/1.1 "Space Grotesk",sans-serif;
+  letter-spacing:.055em;text-align:center;text-shadow:0 2px 9px rgba(0,0,0,.95);
+  white-space:normal;text-wrap:balance;
+}
+.alder-tool-mark{
+  order:1;flex:0 0 auto;width:clamp(38px,3.4vw,54px);height:clamp(38px,3.4vw,54px);
+  display:grid;place-items:center;
+}
+.alder-tool-mark img{
+  display:block;width:100%;height:100%;max-width:100%;max-height:100%;
+  object-fit:contain;object-position:center;filter:drop-shadow(0 2px 8px rgba(0,0,0,.28));
+}
+.alder-loader-tool--github .alder-tool-mark img{filter:drop-shadow(0 0 8px rgba(255,255,255,.18))}
+.alder-loader-tool--docker .alder-tool-mark img{filter:drop-shadow(0 0 10px rgba(36,150,237,.25))}
+@media(max-width:700px){
+  .alder-loader-tile.alder-loader-tool{width:clamp(58px,17vw,76px);height:70px}
+  .alder-loader-tool-art{gap:5px}
+  .alder-loader-tool-art strong{font-size:clamp(7px,2vw,9px);letter-spacing:.025em}
+  .alder-tool-mark{width:clamp(27px,7vw,34px);height:clamp(27px,7vw,34px)}
+  .alder-loader-tile{offset-path:ellipse(44% 36% at 50% 50%)}
+}
+@media(prefers-reduced-motion:reduce){
+  .alder-loader-tool-art{transform:none;animation:none}
+}
