@@ -61,28 +61,20 @@ function makeArtwork(width, height) {
 
   const scale = Math.min(width / 1180, height / 560);
   const centerX = width / 2;
-  const top = height * 0.30;
-  const mainSize = Math.max(112, 238 * scale);
+  const centerY = height / 2;
+  const mainSize = Math.max(104, 218 * scale);
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.font = `700 ${mainSize}px "Space Grotesk", Arial, sans-serif`;
+  ctx.font = `500 ${mainSize}px "Space Grotesk", Arial, sans-serif`;
   ctx.shadowColor = "rgba(114,244,229,.36)";
-  ctx.shadowBlur = 24 * scale;
-  const mainGradient = ctx.createLinearGradient(centerX - mainSize * 1.4, top, centerX + mainSize * 1.4, top + mainSize);
+  ctx.shadowBlur = 12 * scale;
+  const mainGradient = ctx.createLinearGradient(centerX - mainSize * 1.4, centerY - mainSize / 2, centerX + mainSize * 1.4, centerY + mainSize / 2);
   mainGradient.addColorStop(0, "#f3f7f4");
   mainGradient.addColorStop(.48, "#72f4e5");
   mainGradient.addColorStop(1, "#c9f36a");
   ctx.fillStyle = mainGradient;
-  ctx.fillText("GAQV", centerX, top);
+  ctx.fillText("GAQV", centerX, centerY);
   ctx.shadowBlur = 0;
-
-  const lineSize = Math.max(20, 34 * scale);
-  ctx.font = `600 ${lineSize}px "DM Mono", "Courier New", monospace`;
-  ctx.letterSpacing = `${Math.max(2, 5 * scale)}px`;
-  ctx.fillStyle = "#eef4f0";
-  ctx.fillText("GABRIEL ALEJANDRO", centerX, top + mainSize * .92);
-  ctx.fillStyle = "#72f4e5";
-  ctx.fillText("QUISPE VASQUEZ", centerX, top + mainSize * .92 + lineSize * 1.8);
 
   return canvas;
 }
@@ -102,7 +94,7 @@ function sampleArtwork(art, step = 2) {
       if (alpha < 18) continue;
       positions.push(x, y);
       colors.push(pixels[i] / 255, pixels[i + 1] / 255, pixels[i + 2] / 255);
-      sizes.push(2.6 + random() * 1.5);
+      sizes.push(1.05 + random() * 0.65);
       seeds.push(random());
     }
   }
@@ -162,7 +154,7 @@ export function ParticleReveal({ startDelay = 6550, reducedMotion = false }) {
         program = makeProgram(gl);
         const artwork = makeArtwork(width, height);
         if (!artwork) throw new Error("Canvas 2D unavailable");
-        points = sampleArtwork(artwork, width < 600 ? 2.5 : 2);
+        points = sampleArtwork(artwork, width < 600 ? 3.2 : 3);
         const count = points.positions.length / 2;
         const random = seeded(0xbb67ae85);
         const startPositions = new Float32Array(points.positions.length);
@@ -320,8 +312,6 @@ export function ParticleReveal({ startDelay = 6550, reducedMotion = false }) {
     <canvas ref={canvasRef} className="particle-reveal-canvas" />
     <div ref={fallbackRef} className="particle-reveal-fallback">
       <strong>GAQV</strong>
-      <span>GABRIEL ALEJANDRO</span>
-      <span>QUISPE VASQUEZ</span>
     </div>
   </div>;
 }
