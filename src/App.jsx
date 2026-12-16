@@ -43,7 +43,16 @@ const introTools = [
   { id:"sql", name:"SQL SERVER", sub:"DATABASE", mark:"SQL" },
   { id:"javascript", name:"JAVASCRIPT", sub:"DEVELOPMENT", mark:"JS" },
   { id:"react", name:"REACT", sub:"FRONTEND", mark:"⚛" },
-  { id:"three", name:"THREE.JS", sub:"REAL-TIME 3D", mark:"3D" }
+  { id:"three", name:"THREE.JS", sub:"REAL-TIME 3D", mark:"3D" },
+  { id:"java", name:"JAVA", sub:"PROGRAMMING", mark:"JAVA" },
+  { id:"csharp", name:"C#", sub:"PROGRAMMING", mark:"C#" },
+  { id:"html5", name:"HTML5", sub:"WEB STRUCTURE", mark:"HTML" },
+  { id:"css3", name:"CSS3", sub:"WEB STYLING", mark:"CSS" },
+  { id:"nodejs", name:"NODE.JS", sub:"RUNTIME", mark:"NODE" },
+  { id:"git", name:"GIT", sub:"VERSION CONTROL", mark:"GIT" },
+  { id:"github", name:"GITHUB", sub:"REPOSITORIES", mark:"GH" },
+  { id:"vscode", name:"VS CODE", sub:"DEVELOPMENT", mark:"CODE" },
+  { id:"powerautomate", name:"POWER AUTOMATE", sub:"WORKFLOW AUTOMATION", mark:"FLOW" }
 ];
 
 const introLogoSources = {
@@ -55,15 +64,28 @@ const introLogoSources = {
   sql: "https://cdn.jsdelivr.net/gh/devicons/devicon@v2.16.0/icons/microsoftsqlserver/microsoftsqlserver-plain.svg",
   javascript: "https://cdn.simpleicons.org/javascript/F7DF1E",
   react: "https://cdn.simpleicons.org/react/61DAFB",
-  three: "https://cdn.simpleicons.org/threedotjs/FFFFFF"
+  three: "https://cdn.simpleicons.org/threedotjs/FFFFFF",
+  java: "https://cdn.jsdelivr.net/gh/devicons/devicon@v2.16.0/icons/java/java-original.svg",
+  csharp: "https://cdn.jsdelivr.net/gh/devicons/devicon@v2.16.0/icons/csharp/csharp-original.svg",
+  html5: "https://cdn.jsdelivr.net/gh/devicons/devicon@v2.16.0/icons/html5/html5-original.svg",
+  css3: "https://cdn.jsdelivr.net/gh/devicons/devicon@v2.16.0/icons/css3/css3-original.svg",
+  nodejs: "https://cdn.jsdelivr.net/gh/devicons/devicon@v2.16.0/icons/nodejs/nodejs-original.svg",
+  git: "https://cdn.jsdelivr.net/gh/devicons/devicon@v2.16.0/icons/git/git-original.svg",
+  github: "https://cdn.jsdelivr.net/gh/devicons/devicon@v2.16.0/icons/github/github-original.svg",
+  vscode: "https://cdn.jsdelivr.net/gh/devicons/devicon@v2.16.0/icons/vscode/vscode-original.svg",
+  powerautomate: "https://cdn.simpleicons.org/microsoftpowerautomate/0066FF"
 };
 
 function IntroToolMark({ tool }) {
   const fallbacks = {
     sql: [
       "https://raw.githubusercontent.com/devicons/devicon/v2.16.0/icons/microsoftsqlserver/microsoftsqlserver-plain.svg",
-      "https://cdn.jsdelivr.net/gh/devicons/devicon@v2.16.0/icons/microsoftsqlserver/microsoftsqlserver-plain.svg",
+      "https://cdn.jsdelivr.net/gh/devicons/devicon@v2.16.0/icons/microsoftsqlserver/microsoftsqlserver-original.svg",
       "https://cdn.jsdelivr.net/gh/devicons/devicon@v2.16.0/icons/azuresqldatabase/azuresqldatabase-original.svg"
+    ],
+    powerautomate: [
+      "https://cdn.jsdelivr.net/npm/simple-icons@v11/icons/microsoftpowerautomate.svg",
+      "https://cdn.jsdelivr.net/gh/devicons/devicon@v2.16.0/icons/powerplatform/powerplatform-original.svg"
     ]
   };
   const sources = [introLogoSources[tool.id], ...(fallbacks[tool.id] || [])];
@@ -84,10 +106,10 @@ function IntroToolMark({ tool }) {
 }
 
 function IntroToolTile({ tool, index, column }) {
-  const starts = ["-920%","-680%","-760%","-990%","-560%","-840%","-720%","-610%","-880%"];
-  const depths = [-1480,180,-920,-360,-1580,80,-1120,-520,-760];
-  const ends = ["780%","620%","940%","560%","880%","700%","1000%","520%","840%"];
-  const tops = ["7%","36%","66%","10%","39%","69%","8%","40%","70%"];
+  const starts = ["-920%","-680%","-760%","-990%","-560%","-840%","-720%","-610%","-880%","-740%","-960%","-620%","-830%","-570%","-890%","-690%","-1020%","-780%"];
+  const depths = [-1480,180,-920,-360,-1580,80,-1120,-520,-760,-1320,240,-680,-1540,-240,-1040,120,-880,-420];
+  const ends = ["780%","620%","940%","560%","880%","700%","1000%","520%","840%","960%","600%","820%","540%","1080%","680%","900%","580%","760%"];
+  const tops = ["5%","23%","41%","59%","77%","9%","27%","45%","63%","81%","13%","31%","49%","67%","85%","17%","35%","53%"];
   return <div className={`alder-loader-tile alder-loader-tile--${index+1} alder-loader-tool alder-loader-tool--${tool.id}`} style={{
     "--tile-start-x":starts[index],"--tile-start-z":`${depths[index]}px`,
     "--tile-end-x":ends[index],"--tile-top":tops[index],
@@ -613,10 +635,10 @@ export default function App() {
     {!loadingDone && <div className={`intro-loader alder-loader${loadingExit ? " is-exiting" : ""}`} role="dialog" aria-modal="true" aria-label="Introducción del portafolio">
       <div className="alder-loader-stage" aria-hidden="true">
         <div className="alder-loader-columns">
-          {[0, 1, 2].map((column) => (
+          {[0, 1, 2, 3].map((column) => (
             <div className="alder-loader-column" key={column}>
-              {introTools.slice(column * 3, column * 3 + 3).map((tool, row) => {
-                const index = column * 3 + row;
+              {introTools.slice(column * 5, column * 5 + 5).map((tool, row) => {
+                const index = column * 5 + row;
                 return <IntroToolTile tool={tool} index={index} column={column} key={tool.id}/>;
               })}
             </div>
