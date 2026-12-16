@@ -1771,3 +1771,18 @@ html.lenis{scroll-behavior:auto}
 @media(prefers-reduced-motion:reduce){
   .alder-loader-tool-art{transform:none;animation:none}
 }
+
+
+/* Normalize every tool mark to the same visual frame, overriding legacy per-logo sizing. */
+.alder-loader-tile.alder-loader-tool .alder-tool-mark{
+  width:54px;height:54px;flex:0 0 54px;
+  display:grid;place-items:center;
+}
+.alder-loader-tile.alder-loader-tool .alder-tool-mark img{
+  width:42px;height:42px;max-width:42px;max-height:42px;
+  object-fit:contain;object-position:center;
+}
+@media(max-width:700px){
+  .alder-loader-tile.alder-loader-tool .alder-tool-mark{width:34px;height:34px;flex-basis:34px}
+  .alder-loader-tile.alder-loader-tool .alder-tool-mark img{width:29px;height:29px;max-width:29px;max-height:29px}
+}
