@@ -569,6 +569,51 @@ export default function App() {
           <HeroScene/>
         </section>
 
+        <section className="horizontal-panel systems-transition" aria-label="Ingeniería, sistemas y automatización">
+          <div className="systems-transition-backdrop" aria-hidden="true">
+            <div className="systems-orbit systems-orbit--one"></div>
+            <div className="systems-orbit systems-orbit--two"></div>
+            <div className="systems-grid"></div>
+          </div>
+          <div className="systems-transition-copy">
+            <span className="systems-kicker">01 / SYSTEMS IN MOTION · GAQV</span>
+            <h2>IDEAS INTO<br/><em>WORKING SYSTEMS.</em></h2>
+            <p>Conectar procesos. Automatizar tareas. Dar sentido a los datos.</p>
+            <div className="systems-terminal" aria-hidden="true">
+              <div className="systems-terminal-top"><span></span><span></span><span></span><b>workflow.py</b></div>
+              <div className="systems-terminal-code">
+                <span><i>01</i><b>input</b> <em>→</em> SAP / TMS</span>
+                <span><i>02</i><b>process</b> <em>→</em> Python automation</span>
+                <span><i>03</i><b>transform</b> <em>→</em> structured data</span>
+                <span><i>04</i><b>output</b> <em>→</em> decisions<span className="systems-cursor">_</span></span>
+              </div>
+            </div>
+          </div>
+          <div className="systems-architecture" aria-hidden="true">
+            <div className="systems-architecture-label">LIVE SYSTEM MAP <span>● CONNECTED</span></div>
+            <svg className="systems-map" viewBox="0 0 760 520" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="sysFlow" x1="80" y1="260" x2="680" y2="260" gradientUnits="userSpaceOnUse"><stop stopColor="#72F4E5" stopOpacity=".12"/><stop offset=".52" stopColor="#72F4E5"/><stop offset="1" stopColor="#C9F36A" stopOpacity=".7"/></linearGradient>
+                <filter id="sysGlow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="7" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+              </defs>
+              <path className="systems-wire systems-wire-main" d="M115 260H645" stroke="url(#sysFlow)" strokeWidth="2"/>
+              <path className="systems-wire" d="M255 260V112H380V74M380 112H525V168M380 260V402H525V352M525 260V168M525 260H645" stroke="#72F4E5" strokeOpacity=".34" strokeWidth="1.5" strokeDasharray="5 9"/>
+              <path className="systems-wire" d="M115 260V402H235V352M255 260V168H115" stroke="#72F4E5" strokeOpacity=".24" strokeWidth="1.5" strokeDasharray="4 8"/>
+              <g className="systems-node systems-node--sap" transform="translate(48 214)"><rect width="134" height="92" rx="8" fill="#101E25" stroke="#72F4E5" strokeOpacity=".7"/><text x="18" y="31" fill="#72F4E5" fontSize="10" letterSpacing="2">01 / SOURCE</text><text x="18" y="59" fill="#F3F5EF" fontSize="22" fontWeight="600">SAP</text><text x="18" y="77" fill="#9BAEAA" fontSize="9">OPERATIONS DATA</text></g>
+              <g className="systems-node systems-node--tms" transform="translate(188 214)"><rect width="134" height="92" rx="8" fill="#101E25" stroke="#72F4E5" strokeOpacity=".7"/><text x="18" y="31" fill="#72F4E5" fontSize="10" letterSpacing="2">02 / ROUTING</text><text x="18" y="59" fill="#F3F5EF" fontSize="22" fontWeight="600">TMS</text><text x="18" y="77" fill="#9BAEAA" fontSize="9">FLOW CONTROL</text></g>
+              <g className="systems-node systems-node--python" transform="translate(368 214)"><rect width="150" height="92" rx="8" fill="#14251F" stroke="#C9F36A" strokeOpacity=".8"/><text x="18" y="31" fill="#C9F36A" fontSize="10" letterSpacing="2">03 / ENGINE</text><text x="18" y="59" fill="#F3F5EF" fontSize="22" fontWeight="600">PYTHON</text><text x="18" y="77" fill="#B3C2A9" fontSize="9">AUTOMATION</text></g>
+              <g className="systems-node systems-node--data" transform="translate(568 214)"><rect width="144" height="92" rx="8" fill="#101E25" stroke="#72F4E5" strokeOpacity=".7"/><text x="18" y="31" fill="#72F4E5" fontSize="10" letterSpacing="2">04 / OUTPUT</text><text x="18" y="59" fill="#F3F5EF" fontSize="22" fontWeight="600">INSIGHTS</text><text x="18" y="77" fill="#9BAEAA" fontSize="9">DATA / DECISIONS</text></g>
+              <g className="systems-satellite" transform="translate(318 32)"><rect width="124" height="48" rx="6" fill="#101E25" stroke="#72F4E5" strokeOpacity=".45"/><text x="15" y="20" fill="#9BAEAA" fontSize="8" letterSpacing="1.5">INTEGRATION</text><text x="15" y="36" fill="#F3F5EF" fontSize="12">API / CONNECT</text></g>
+              <g className="systems-satellite" transform="translate(470 376)"><rect width="124" height="48" rx="6" fill="#101E25" stroke="#72F4E5" strokeOpacity=".45"/><text x="15" y="20" fill="#9BAEAA" fontSize="8" letterSpacing="1.5">ANALYTICS</text><text x="15" y="36" fill="#F3F5EF" fontSize="12">SQL / POWER BI</text></g>
+              <g className="systems-satellite" transform="translate(172 376)"><rect width="124" height="48" rx="6" fill="#101E25" stroke="#72F4E5" strokeOpacity=".45"/><text x="15" y="20" fill="#9BAEAA" fontSize="8" letterSpacing="1.5">INTERACTION</text><text x="15" y="36" fill="#F3F5EF" fontSize="12">WEB / 3D</text></g>
+              <circle className="systems-pulse" cx="115" cy="260" r="5" fill="#C9F36A" filter="url(#sysGlow)"/><circle className="systems-pulse systems-pulse--two" cx="115" cy="260" r="3" fill="#72F4E5"/>
+              <circle cx="255" cy="260" r="4" fill="#72F4E5"/><circle cx="443" cy="260" r="4" fill="#C9F36A"/><circle cx="645" cy="260" r="4" fill="#72F4E5"/>
+            </svg>
+            <div className="systems-architecture-foot"><span>INPUT → PROCESS → OUTPUT</span><span>SYS.MAP / 001</span></div>
+          </div>
+          <span className="systems-transition-index">ENGINEERING · AUTOMATION · DATA</span>
+        </section>
+
         <section className="horizontal-panel intro-band" id="about">
           <div className="ghost-word on-light" aria-hidden="true" data-from="30" data-to="-30">ABOUT</div>
           <VisualPanel type="about" className="about-visual"/>
