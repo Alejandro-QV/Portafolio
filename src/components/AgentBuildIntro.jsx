@@ -284,8 +284,12 @@ function buildAgentTimeline(root, progressRef) {
 
 function revealContent(root) {
   root.querySelectorAll(".agent-final-module").forEach((module) => {
-    module.style.opacity = "1";
-    module.querySelector(".agent-final-content")?.classList.add("is-revealed");
+    gsap.set(module, { autoAlpha: 1 });
+    const content = module.querySelector(".agent-final-content");
+    if (content) {
+      content.classList.add("is-revealed");
+      gsap.set(content, { autoAlpha: 1, y: 0, filter: "blur(0px)", clearProps: "transform" });
+    }
   });
 }
 
