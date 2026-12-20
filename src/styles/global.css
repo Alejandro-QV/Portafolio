@@ -2639,3 +2639,95 @@ html, body, #root, .site-shell,
   .capability-row { grid-template-columns:28px minmax(0,1fr) 90px !important; }
   .contact-section { column-gap:22px !important; }
 }
+
+
+/* TEXT FLOW FIX: content sections grow with their copy.
+   Fixed 100svh boxes were forcing text blocks to compete for the same space. */
+@media (min-width: 0px) {
+  .horizontal-track > .horizontal-panel:not(.agent-intro-panel),
+  .horizontal-panel:not(.agent-intro-panel) {
+    box-sizing: border-box !important;
+    flex: 0 0 auto !important;
+    height: auto !important;
+    min-height: 100svh !important;
+    max-height: none !important;
+    overflow: visible !important;
+    contain: none !important;
+  }
+
+  .horizontal-panel:not(.agent-intro-panel) > * {
+    max-height: none;
+  }
+
+  .systems-transition,
+  .intro-band,
+  .work-section,
+  .capabilities-section,
+  .contact-section {
+    height: auto !important;
+    min-height: 100svh !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  .intro-layout,
+  .intro-aside,
+  .systems-transition-copy,
+  .systems-architecture,
+  .work-section .section-heading,
+  .capabilities-heading,
+  .capability-row,
+  .skills-overview,
+  .learning-notes,
+  .contact-section > *,
+  .github-showcase,
+  .github-repo-card {
+    min-height: 0 !important;
+    max-height: none !important;
+  }
+
+  .intro-layout h2,
+  .intro-aside p,
+  .systems-transition-copy h2,
+  .systems-transition-copy p,
+  .section-heading h2,
+  .section-heading p,
+  .capability-copy h3,
+  .capability-copy p,
+  .skills-overview h3,
+  .skills-overview p,
+  .learning-notes h3,
+  .learning-notes p,
+  .contact-section h2,
+  .contact-lead,
+  .github-showcase-heading h3,
+  .github-repo-card strong,
+  .github-repo-card p {
+    position: relative !important;
+    inset: auto !important;
+    overflow: visible;
+    white-space: normal;
+    overflow-wrap: break-word;
+    word-break: normal;
+  }
+}
+
+/* Small screens use the same natural text flow, never a clipped one-screen stack. */
+@media (max-width: 800px) {
+  .horizontal-track > .horizontal-panel:not(.agent-intro-panel),
+  .horizontal-panel:not(.agent-intro-panel),
+  .systems-transition,
+  .intro-band,
+  .work-section,
+  .capabilities-section,
+  .contact-section {
+    height: auto !important;
+    min-height: 100svh !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+  .capability-row {
+    flex: 0 0 auto !important;
+    min-height: 0 !important;
+  }
+}
