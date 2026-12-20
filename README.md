@@ -1,56 +1,65 @@
-# Portafolio inmersivo
+# Portafolio inmersivo · GAQV
 
-Portafolio personal construido con React, Vite, Three.js y GSAP. Diseñado como una experiencia narrativa que conecta identidad, experiencia, proyectos y habilidades mediante escenas visuales y desplazamiento.
+Portafolio personal de Gabriel Alejandro Quispe Vasquez. Experiencia web narrativa construida con React y Vite, con una escena 3D interactiva, animaciones GSAP y navegación horizontal en escritorio.
 
 ## Stack
-- React + Vite
-- Three.js mediante React Three Fiber y Drei
-- GSAP + ScrollTrigger para narrativa y movimiento
-- GitHub Pages para publicación estática
 
-## Requisitos
-- Node.js LTS
-- npm
+- React 19 + Vite 7
+- Three.js + React Three Fiber
+- GSAP, ScrollTrigger y SplitText
+- CSS responsive
+- GitHub Pages mediante GitHub Actions
+
+> El proyecto no utiliza React Three Drei en sus dependencias actuales.
 
 ## Desarrollo local
+
+Requisitos: Node.js 22 o una versión LTS compatible y npm.
+
 ```bash
-npm install
+npm ci
 npm run dev
 ```
 
-## Compilar
+## Compilación local
+
 ```bash
 npm run build
 npm run preview
 ```
 
-## Publicar en GitHub Pages
-El proyecto está configurado con la ruta base `/Portafolio/`.
+## Publicación
 
-1. En GitHub, abre **Settings → Pages**.
-2. En **Build and deployment**, selecciona **GitHub Actions**.
-3. Añade un workflow que instale dependencias, ejecute `npm run build` y publique la carpeta `dist`.
+Cada push a `main` ejecuta `.github/workflows/deploy.yml`. El workflow compila el sitio principal y prepara las experiencias alojadas en los submódulos de `vendor/` antes de publicar `dist/` en GitHub Pages.
+
+La ruta base de Vite es `/Portafolio/`.
 
 ## Estructura
+
 ```
-public/
-  models/       Modelos GLB/GLTF
-  textures/     Texturas de escenas
 src/
-  animations/   Secuencias GSAP y ScrollTrigger
-  assets/       Recursos importados
-  components/   Componentes reutilizables
-  scenes/       Escenarios 3D
-  styles/       Estilos globales y temáticos
+  animations/   Animaciones GSAP y efectos de interacción
+  components/  Navegación, proyectos, gráficos y agentes visuales
+  scenes/      Escenas 3D y control de renderizado
+  styles/      Estilos globales y de introducción
   App.jsx
   main.jsx
+public/
+  basav/       Visualización BASAV
+  maze/        Visualización Maze Solver
+vendor/        Experiencias externas enlazadas como submódulos Git
+.github/
+  workflows/   Compilación y despliegue
 ```
 
-## Próximas etapas
-1. Definir dirección artística y narrativa visual.
-2. Construir escenas 3D por sección y sincronizar cámara con scroll.
-3. Incorporar proyectos reales, capturas y resultados verificables.
-4. Optimizar carga, accesibilidad y experiencia móvil.
-5. Automatizar despliegue con GitHub Actions.
+## Experiencias incluidas
 
-> El contenido inicial es una base de desarrollo. Revisar y validar datos, enlaces y métricas antes de publicar.
+- Control Tower
+- EcoRuta 3D
+- Synergia y Synergia Landing
+- Boulder Escape
+- Operación Extracción
+- Maze Solver
+- BASAV · TTII BI
+
+Las experiencias de `vendor/` se mantienen en sus repositorios de origen y se incorporan al despliegue mediante submódulos.
