@@ -2275,3 +2275,259 @@ html, body, #root, .site-shell,
     max-height: 100svh !important;
   }
 }
+
+/* PANEL COMPOSITION: keep every element inside its own viewport.
+   The cover's edge-led editorial language is reused without its central void. */
+.horizontal-track > .horizontal-panel {
+  position:relative!important;
+  display:flex!important;
+  flex-direction:column!important;
+  justify-content:center;
+  padding:clamp(30px,5.2vh,64px) clamp(28px,5.2vw,88px)!important;
+  overflow:hidden!important;
+  isolation:isolate;
+}
+
+/* Systems: copy and live map share the full width, with no dead center. */
+.systems-transition {
+  display:grid!important;
+  grid-template-columns:minmax(0,.88fr) minmax(0,1.12fr)!important;
+  align-items:center!important;
+  gap:clamp(24px,3.4vw,58px)!important;
+  padding:clamp(68px,9vh,100px) clamp(30px,5vw,82px)!important;
+}
+.systems-transition-copy,.systems-architecture {min-width:0;width:100%;max-width:none}
+.systems-transition-copy h2 {font-size:clamp(2.7rem,5.4vw,6rem)!important;margin:clamp(14px,2.4vh,28px) 0 14px!important}
+.systems-terminal {margin-top:clamp(14px,2.4vh,28px)!important}
+.systems-architecture {padding:clamp(12px,1.8vw,26px)!important}
+.systems-map {max-height:54svh;object-fit:contain}
+.systems-transition-index {bottom:18px!important}
+
+/* About: editorial two-column composition, content fills the panel rather than spilling. */
+.intro-band {
+  display:flex!important;
+  flex-direction:column!important;
+  justify-content:center!important;
+  padding:clamp(76px,9vh,100px) clamp(30px,5.5vw,90px) clamp(42px,6vh,64px)!important;
+}
+.intro-meta {flex:0 0 auto;padding-bottom:10px!important;font-size:.52rem!important}
+.intro-layout {
+  display:grid!important;
+  grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr)!important;
+  align-items:center!important;
+  gap:clamp(24px,4vw,64px)!important;
+  min-height:0;width:100%;padding-top:clamp(18px,3vh,34px)!important;
+}
+.intro-layout h2 {
+  max-width:100%!important;
+  font-size:clamp(2.8rem,5.1vw,6rem)!important;
+  line-height:.94!important;
+}
+.intro-aside {
+  max-width:none!important;
+  margin:0!important;
+  font-size:clamp(.72rem,.86vw,.88rem)!important;
+  line-height:1.55!important;
+}
+.intro-aside p {margin:0 0 9px!important}
+.tiny-cross {margin-bottom:8px!important;font-size:1.35rem!important}
+.about-tags {gap:5px!important;margin:10px 0!important}
+.about-tags span {font-size:.43rem!important;padding:5px 7px!important}
+.portfolio-stats {margin:10px 0!important}
+.journey-block {margin-top:10px!important}
+.journey-item {padding:7px 0!important}
+.text-link {margin-top:10px!important;padding-bottom:6px!important}
+.intro-band .panel-index {bottom:14px!important}
+
+/* Selected work: wheel owns the available middle area; headings stay compact. */
+.work-section {
+  display:flex!important;
+  flex-direction:column!important;
+  justify-content:flex-start!important;
+  gap:clamp(8px,1.2vh,14px)!important;
+  padding:clamp(72px,8.5vh,92px) clamp(28px,5vw,82px) 34px!important;
+}
+.work-section .section-heading {
+  flex:0 0 auto;
+  align-items:end!important;
+  gap:24px!important;
+  margin:0!important;
+}
+.work-section .section-heading h2 {font-size:clamp(2.7rem,5vw,5.4rem)!important;margin-top:8px!important}
+.work-section .section-heading>p {max-width:300px;font-size:.72rem;line-height:1.5;margin:0 0 4px!important}
+.work-section .project-filters {flex:0 0 auto;margin:0!important;gap:7px}
+.work-section .works-wheel {
+  flex:1 1 0!important;
+  width:100%!important;
+  min-height:0!important;
+  height:auto!important;
+  max-height:100%!important;
+  margin:0!important;
+}
+.work-section .work-footnote {flex:0 0 auto;margin:0!important;padding-top:8px!important;font-size:.45rem!important}
+.work-section .panel-index {bottom:10px!important}
+
+/* Expertise: dense editorial grid. Every capability, toolkit and field note stays in this panel. */
+.capabilities-section {
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) minmax(0,.9fr)!important;
+  grid-template-rows:auto repeat(3,minmax(0,1fr)) minmax(0,1.12fr)!important;
+  column-gap:clamp(22px,4vw,64px)!important;
+  row-gap:0!important;
+  align-content:stretch!important;
+  justify-content:stretch!important;
+  padding:clamp(70px,8vh,90px) clamp(28px,5vw,82px) 28px!important;
+}
+.capabilities-heading {
+  grid-column:1/-1;
+  display:flex!important;
+  align-items:center;
+  justify-content:space-between;
+  gap:20px;
+  min-height:0;
+  margin:0!important;
+}
+.capabilities-heading h2 {font-size:clamp(2.5rem,4.5vw,4.8rem)!important;margin:6px 0!important}
+.capabilities-heading .capabilities-visual {width:clamp(120px,18vw,250px);height:76px;flex:0 0 auto}
+.capability-row {
+  grid-column:1/-1;
+  display:grid!important;
+  grid-template-columns:38px minmax(0,1fr) minmax(130px,.28fr)!important;
+  align-items:center!important;
+  gap:clamp(12px,2vw,28px)!important;
+  min-height:0!important;
+  padding:clamp(7px,1.1vh,13px) 0!important;
+}
+.capability-copy h3 {font-size:clamp(1.35rem,2.45vw,2.6rem)!important;margin:4px 0!important;line-height:1!important}
+.capability-copy p {font-size:clamp(.68rem,.78vw,.8rem)!important;line-height:1.42!important;margin:4px 0!important}
+.capability-copy small {margin-top:5px!important;font-size:.43rem!important}
+.capability-graphic {height:clamp(54px,8vh,90px)!important}
+.skills-overview {
+  grid-column:1;
+  display:grid!important;
+  grid-template-columns:.7fr 1.3fr;
+  align-items:center;
+  gap:12px;
+  min-height:0;
+  margin:0!important;
+  padding:12px 0 0!important;
+  border-top:1px solid rgba(15,20,12,.2);
+}
+.skills-overview h3 {font-size:clamp(1.15rem,1.8vw,1.8rem)!important;margin:5px 0!important;line-height:1.02}
+.skills-overview p {font-size:.62rem!important;line-height:1.35!important;margin:5px 0!important}
+.skills-groups {display:grid!important;grid-template-columns:1fr 1fr;gap:7px 12px}
+.skills-groups>div:last-child {grid-column:1/-1}
+.skills-groups>div>span {font-size:.42rem!important}
+.skills-groups>div>p {display:flex;flex-wrap:wrap;gap:4px;margin:4px 0!important}
+.skills-groups b {font-size:.46rem!important;padding:3px 5px;border:1px solid rgba(15,20,12,.16)}
+.learning-notes {
+  grid-column:2;
+  min-height:0;
+  margin:0!important;
+  padding:12px 0 0!important;
+  border-top:1px solid rgba(15,20,12,.2);
+}
+.learning-notes>div:first-child h3 {font-size:clamp(1rem,1.6vw,1.5rem)!important;margin:5px 0!important}
+.learning-notes>div:first-child p {font-size:.58rem!important;line-height:1.35!important;margin:4px 0 7px!important}
+.learning-note-grid {display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.learning-note-grid article {min-width:0}
+.learning-note-grid article>span {font-size:.38rem!important}
+.learning-note-grid h4 {font-size:.57rem!important;line-height:1.2!important;margin:4px 0!important}
+.learning-note-grid p {font-size:.48rem!important;line-height:1.3!important;margin:3px 0!important}
+.capabilities-section .panel-index {bottom:8px!important}
+
+/* Contact: headline and repository showcase sit side by side, not in a long stack. */
+.contact-section {
+  display:grid!important;
+  grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)!important;
+  grid-template-rows:auto 1fr auto auto!important;
+  align-items:center;
+  column-gap:clamp(24px,5vw,80px)!important;
+  row-gap:clamp(10px,2vh,20px)!important;
+  padding:clamp(76px,9vh,100px) clamp(28px,5vw,82px) 30px!important;
+}
+.contact-top {grid-column:1/-1;align-self:start;font-size:.48rem!important}
+.contact-section h2 {grid-column:1;align-self:end;font-size:clamp(3.4rem,7.4vw,8.4rem)!important;line-height:.84!important;margin:0!important}
+.contact-lead {grid-column:1;align-self:start;max-width:390px;margin:0!important;font-size:clamp(.75rem,.95vw,.95rem)!important;line-height:1.5}
+.github-showcase {
+  grid-column:2;grid-row:2/4;align-self:center;min-width:0;width:100%;
+  padding:clamp(12px,1.6vw,22px)!important;
+}
+.github-showcase-heading h3 {font-size:clamp(1rem,1.7vw,1.65rem)!important;line-height:1.12!important;margin:6px 0 12px!important}
+.github-repo-grid {display:grid!important;grid-template-columns:1fr!important;gap:7px!important}
+.github-repo-card {padding:9px 11px!important}
+.github-repo-card p {font-size:.58rem!important;line-height:1.35!important;margin:4px 0!important}
+.github-repo-card strong {font-size:.75rem!important}
+.github-repo-meta,.github-repo-top {font-size:.42rem!important}
+.github-all-link {margin-top:8px!important;font-size:.45rem!important}
+.contact-bottom {grid-column:1/-1;align-self:end;margin-top:0!important;padding-top:10px!important}
+.contact-section .panel-index {bottom:8px!important}
+
+/* Short viewports compress the composition proportionally instead of clipping copy. */
+@media (max-height:760px) and (min-width:801px) {
+  .horizontal-track > .horizontal-panel {padding-top:62px!important;padding-bottom:22px!important}
+  .systems-transition {gap:22px!important}
+  .systems-transition-copy h2 {font-size:clamp(2.4rem,4.6vw,4.8rem)!important}
+  .systems-map {max-height:48svh}
+  .intro-layout h2 {font-size:clamp(2.5rem,4.4vw,4.8rem)!important}
+  .capabilities-section {padding-top:62px!important}
+  .capability-row {padding:4px 0!important}
+  .capability-graphic {height:54px!important}
+  .contact-section h2 {font-size:clamp(3rem,6.5vw,6rem)!important}
+}
+
+/* On narrow screens retain the one-screen page rhythm and let dense panels
+   scroll internally, so no text leaks over the next section. */
+@media (max-width:800px) {
+  .horizontal-track > .horizontal-panel {
+    justify-content:flex-start!important;
+    padding:86px 7vw 28px!important;
+    overflow-x:hidden!important;
+    overflow-y:auto!important;
+    overscroll-behavior-y:contain;
+    scrollbar-width:thin;
+  }
+  .systems-transition {
+    display:flex!important;flex-direction:column!important;gap:16px!important;
+    padding-top:86px!important;
+  }
+  .systems-transition-copy h2 {font-size:clamp(2.5rem,10vw,4.3rem)!important;margin:12px 0!important}
+  .systems-terminal {margin-top:12px!important}
+  .systems-architecture {padding:10px!important}
+  .systems-map {max-height:34svh}
+  .intro-layout {grid-template-columns:1fr!important;gap:18px!important;padding-top:20px!important}
+  .intro-layout h2 {font-size:clamp(2.6rem,10vw,4.8rem)!important}
+  .intro-aside {font-size:.78rem!important}
+  .work-section .section-heading {display:flex!important;flex-direction:column;align-items:flex-start!important;gap:8px!important}
+  .work-section .section-heading h2 {font-size:clamp(2.6rem,10vw,4.5rem)!important}
+  .work-section .section-heading>p {max-width:100%;font-size:.68rem}
+  .work-section .works-wheel {flex:0 0 52svh!important;height:52svh!important;min-height:330px!important}
+  .capabilities-section {
+    display:flex!important;flex-direction:column!important;gap:0!important;
+  }
+  .capabilities-heading {flex:0 0 auto;min-height:90px}
+  .capabilities-heading h2 {font-size:clamp(2.3rem,9vw,4rem)!important}
+  .capability-row {flex:0 0 auto;grid-template-columns:28px minmax(0,1fr) 76px!important;gap:10px!important;padding:12px 0!important}
+  .capability-copy h3 {font-size:clamp(1.15rem,5vw,1.8rem)!important}
+  .capability-copy p {font-size:.68rem!important}
+  .capability-graphic {height:58px!important}
+  .skills-overview {display:block!important;flex:0 0 auto;padding:14px 0!important}
+  .skills-groups {grid-template-columns:1fr 1fr!important}
+  .learning-notes {flex:0 0 auto;padding:14px 0!important}
+  .learning-note-grid {grid-template-columns:1fr!important;gap:8px}
+  .learning-note-grid p {font-size:.58rem!important}
+  .contact-section {
+    display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:14px!important;
+  }
+  .contact-section h2 {font-size:clamp(3.2rem,13vw,5.8rem)!important;margin:10px 0 0!important}
+  .github-showcase {padding:12px!important}
+  .github-repo-grid {grid-template-columns:1fr!important}
+  .contact-bottom {flex-direction:row!important;align-items:center!important;gap:12px!important}
+}
+@media (max-width:480px) {
+  .horizontal-track > .horizontal-panel {padding-left:6vw!important;padding-right:6vw!important}
+  .intro-meta {font-size:.43rem!important}
+  .work-section .works-wheel {flex-basis:48svh!important;height:48svh!important;min-height:300px!important}
+  .contact-top span:last-child {display:none}
+  .contact-bottom {flex-direction:column!important;align-items:flex-start!important}
+}
