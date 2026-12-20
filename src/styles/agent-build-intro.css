@@ -401,3 +401,29 @@
   min-height:100svh!important;
 }
 .agent-replay-persistent{display:none!important}
+
+
+/* PORTAFOLIO word must fit as a whole at every desktop and mobile width. */
+.agent-back-title {
+  left:3vw !important;
+  width:94vw !important;
+  max-width:94vw !important;
+  text-align:center !important;
+  white-space:nowrap !important;
+  font-size:clamp(56px,12vw,220px) !important;
+  line-height:.88 !important;
+  letter-spacing:-.085em !important;
+  overflow:visible !important;
+  transform:none !important;
+}
+@media (max-width:700px) {
+  .agent-back-title {
+    left:4vw !important;
+    width:92vw !important;
+    max-width:92vw !important;
+    font-size:clamp(32px,10vw,68px) !important;
+    letter-spacing:-.075em !important;
+    white-space:nowrap !important;
+    text-align:center !important;
+  }
+}
