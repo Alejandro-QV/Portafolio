@@ -135,7 +135,7 @@ function buildTimeline(root, progressRef, onComplete) {
     const startY = target.y;
     const endX = target.x + target.width;
     const endY = target.y + target.height;
-    const startAt = 0.96 + index * 0.12;
+    const startAt = 0.96;
     const tl = gsap.timeline();
 
     // Viaje recto desde el centro orbital hasta el punto de inicio del arrastre.
@@ -186,16 +186,29 @@ function buildTimeline(root, progressRef, onComplete) {
           ease: "power2.out",
         });
     });
+    // Segunda acción: después de cerrar el rectángulo, el cursor recorre cada
+    // carácter y lo va escribiendo, siguiendo su posición real en pantalla.
     if (textSplit?.chars?.length) {
-      tl.to(textSplit.chars, {
-        autoAlpha: 1,
-        duration: 0.018,
-        stagger: { each: 0.035, from: "start" },
-        ease: "none",
-      }, "+=0.12");
+      textSplit.chars.forEach((char, charIndex) => {
+        const charRect = relativeRect(char, canvas);
+        const charX = charRect.x + charRect.width + 1;
+        const charY = charRect.y - 2;
+        const moveDuration = charIndex === 0 ? 0.12 : 0.026;
+        tl.to(cursor, {
+          x: charX,
+          y: charY,
+          duration: moveDuration,
+          ease: "none",
+        }, charIndex === 0 ? "+=0.12" : ">");
+        tl.to(char, {
+          autoAlpha: 1,
+          duration: 0.012,
+          ease: "none",
+        }, "<");
+      });
     }
-    tl.to(cursor, { autoAlpha: 0, duration: 0.18 }, "+=0.18");
-    master.add(tl, startAt);
+    tl.to(cursor, { autoAlpha: 0, duration: 0.2 }, "+=0.16");
+    master.add(tl, 0.96);
   });
 
   if (utilityChars.length) {
