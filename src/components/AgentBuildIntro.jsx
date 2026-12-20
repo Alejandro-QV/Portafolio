@@ -87,7 +87,10 @@ function createGhosts(root, mobile) {
 // Crea los cursores con una etiqueta persistente y un estado de acción.
 function createAgents(root) {
   const layer = root.querySelector(".agent-agent-layer");
-  const agents = AGENTES.slice(0, window.matchMedia("(max-width: 700px)").matches ? 3 : NUM_AGENTES);
+  const mobile = window.matchMedia("(max-width: 700px)").matches;
+  const agents = AGENTES.slice(0, mobile ? 3 : NUM_AGENTES);
+  const count = root.querySelector(".agent-active-count");
+  if (count) count.textContent = (mobile ? 3 : NUM_AGENTES) + " ACTIVE";
   return agents.map((agent, index) => {
     const cursor = document.createElement("div");
     cursor.className = "agent-cursor";
