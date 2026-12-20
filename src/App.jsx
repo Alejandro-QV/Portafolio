@@ -276,227 +276,142 @@ export default function App() {
   useEffect(() => {
     if (!loadingDone) return;
     if ("scrollRestoration" in window.history) window.history.scrollRestoration = "manual";
-    window.scrollTo(0, 0);
+    window.scrollTo({ top: 0, behavior: "instant" });
     ScrollTrigger.clearScrollMemory("manual");
-    const initialTrack = document.querySelector(".horizontal-track");
-    if (initialTrack) gsap.set(initialTrack, { x: 0, clearProps: "transform" });
     document.documentElement.classList.add("app-ready");
+
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const desktop = window.matchMedia("(min-width: 801px)").matches;
     const viewport = document.querySelector(".horizontal-viewport");
     const track = document.querySelector(".horizontal-track");
+    const panels = track ? [...track.querySelectorAll(":scope > .horizontal-panel")] : [];
     let context;
-    let stopSmooth, stopLusion;
-    const appSplits = [];
+    let activePanel = null;
 
-    if (!reduce && desktop && viewport && track) {
-      // Scroll nativo: evita que Lenis compita con ScrollTrigger al invertir la rueda.
-      // El scrub de GSAP conserva la inercia visual y permite retroceder de forma inmediata.
-      context = gsap.context(() => {
-        let activeAgentPanel = null;
-        const syncActivePanel = (self) => {
-          if (!self) return;
-          document.documentElement.style.setProperty("--journey-progress", self.progress.toFixed(4));
-          // El panel se considera activo cuando ocupa el centro de la pantalla.
-          const probe = self.progress * (track.scrollWidth - window.innerWidth) + window.innerWidth * .5;
-          const panel = [...track.children].find((item) => probe >= item.offsetLeft && probe < item.offsetLeft + item.offsetWidth) || null;
-          const light = !!panel?.matches(".intro-band,.capabilities-section,.contact-section");
-          const nav = document.querySelector(".navigation");
-          if (nav && nav.classList.contains("on-light") !== light) nav.classList.toggle("on-light", light);
+    const syncActivePanel = () => {
+      if (!panels.length) return;
+      const probe = window.innerHeight * 0.52;
+      const panel = panels.find((item) => {
+        const rect = item.getBoundingClientRect();
+        return rect.top <= probe && rect.bottom > probe;
+      }) || panels.reduce((closest, item) => {
+        const rect = item.getBoundingClientRect();
+        const distance = Math.min(Math.abs(rect.top - probe), Math.abs(rect.bottom - probe));
+        return !closest || distance < closest.distance ? { item, distance } : closest;
+      }, null)?.item || null;
 
-          if (panel !== activeAgentPanel) {
-            activeAgentPanel?.classList.remove("is-agent-active");
-            activeAgentPanel = panel;
-            activeAgentPanel?.classList.add("is-agent-active");
-            window.dispatchEvent(new CustomEvent("portfolio:active-panel", { detail: { panel: activeAgentPanel } }));
-          }
-        };
+      const index = Math.max(0, panels.indexOf(panel));
+      document.documentElement.style.setProperty("--journey-progress", (panels.length > 1 ? index / (panels.length - 1) : 0).toFixed(4));
+      const light = !!panel?.matches(".intro-band,.capabilities-section,.contact-section");
+      document.querySelector(".navigation")?.classList.toggle("on-light", light);
 
-        const horizontalTween = gsap.to(track, {
-          x: () => -(track.scrollWidth - window.innerWidth),
-          ease: "none",
-          scrollTrigger: {
-            trigger: viewport,
-            pin: true,
-            scrub: .6,
-            onUpdate: syncActivePanel,
-            onRefresh: syncActivePanel,
-            start: "top top",
-            end: () => `+=${Math.max(1, track.scrollWidth - window.innerWidth)}`,
-            invalidateOnRefresh: true,
-            anticipatePin: 1
-          }
-        });
+      if (panel !== activePanel) {
+        activePanel?.classList.remove("is-agent-active");
+        activePanel = panel;
+        activePanel?.classList.add("is-agent-active");
+        window.dispatchEvent(new CustomEvent("portfolio:active-panel", { detail: { panel: activePanel } }));
+      }
+    };
 
-        // Sincroniza también el panel inicial, antes del primer movimiento de rueda.
-        syncActivePanel(horizontalTween.scrollTrigger);
-
-        // Parallax: el texto del hero se queda atrás y se desvanece; la rejilla de cada tarjeta se desliza más lento que la tarjeta.
-        gsap.to(".hero-content", { x: 150, opacity: .1, ease: "none", scrollTrigger: { trigger: viewport, start: "top top", end: () => `+=${Math.round(window.innerWidth * .85)}`, scrub: true, invalidateOnRefresh: true } });
-        gsap.utils.toArray(".project-art .art-grid").forEach((grid) => {
-          gsap.fromTo(grid, { xPercent: 9 }, { xPercent: -9, ease: "none", scrollTrigger: { trigger: grid.closest(".project-art"), containerAnimation: horizontalTween, start: "left right", end: "right left", scrub: true } });
-        });
-
-        // Los titulares controlados por agentes se revelan aquí, carácter por carácter.
-        // Se evita que ScrollTrigger y SplitText compitan con SectionAgentMotion.
-
-        // La sección se abre desde una unión central: dos hojas salen hacia los bordes.
-        // El reveal ocupa el primer tramo de entrada para que se perciba como transición, no como animación de contenido.
-        const systemsScene = gsap.timeline({
-          scrollTrigger: {
-            trigger: ".systems-transition",
-            containerAnimation: horizontalTween,
-            start: "left 100%",
-            end: "left 48%",
-            scrub: .65,
-            invalidateOnRefresh: true
-          }
-        });
-        systemsScene
-          .fromTo(".systems-reveal-half--left", { xPercent: 0 }, { xPercent: -101, duration: .58, ease: "power3.inOut" }, 0)
-          .fromTo(".systems-reveal-half--right", { xPercent: 0 }, { xPercent: 101, duration: .58, ease: "power3.inOut" }, 0)
-          .fromTo(".systems-reveal-seam", { scaleY: 1, opacity: 1 }, { scaleY: 0, opacity: 0, duration: .38, ease: "power2.in" }, 0)
-          .fromTo(".systems-transition-copy", { x: -42, opacity: 0, filter: "blur(8px)" }, { x: 0, opacity: 1, filter: "blur(0px)", duration: .38, ease: "power2.out" }, .42)
-          .fromTo(".systems-architecture", { x: 52, y: 18, rotateY: -10, scale: .96, opacity: 0 }, { x: 0, y: 0, rotateY: -5, scale: 1, opacity: 1, duration: .42, ease: "power2.out" }, .46)
-          .fromTo(".systems-node", { y: 12, scale: .94, opacity: .25 }, { y: 0, scale: 1, opacity: 1, duration: .3, stagger: .035, ease: "power2.out" }, .68)
-          .fromTo(".systems-transition-index", { y: 12, opacity: 0 }, { y: 0, opacity: 1, duration: .2 }, .82);
-
-        stopLusion = initLusion(horizontalTween);
-
-        const motionTargets = MOTION_TARGETS;
-        const targets = gsap.utils.toArray(motionTargets).filter((element) => {
-          if (element.closest(".navigation,.systems-transition") || element.matches(".mask-title")) return false;
-          // SectionAgentMotion owns the reveal and opacity of every panel it is mounted in.
-          if (element.closest(".horizontal-panel")?.querySelector(".page-agent-layer")) return false;
-          const parent = element.parentElement?.closest(motionTargets);
-          return !parent;
-        });
-
-        // Entradas y salidas ligadas al scroll (scrub): cada tipo de elemento entra y sale distinto.
-        const span = { containerAnimation: horizontalTween, start: "left 98%", end: "right 2%", scrub: .5, invalidateOnRefresh: true };
-        targets.forEach((element, index) => {
-          const bounds = element.getBoundingClientRect();
-          const centerY = bounds.top + bounds.height / 2;
-          const up = centerY < window.innerHeight * .5 || (Math.abs(centerY - window.innerHeight * .5) < 100 && index % 2 === 0);
-          const dir = up ? -1 : 1;
-
-          // Las tarjetas de proyecto conservan su inclinación CSS: entrada por toggle y cortina (lusion.js).
-          if (element.matches(".project-art")) {
-            gsap.fromTo(element, { y: dir * 90, opacity: 0, scale: .92, rotation: dir * 2.5, immediateRender: false }, { y: 0, opacity: 1, scale: 1, rotation: 0, duration: 1.2, ease: "power4.out", clearProps: "transform", scrollTrigger: { trigger: element, containerAnimation: horizontalTween, start: "left 88%", toggleActions: "play reverse play reverse", invalidateOnRefresh: true } });
-            return;
+    context = gsap.context(() => {
+      if (!reduce) {
+        // Vertical reveals: each element enters as its section reaches the viewport.
+        gsap.utils.toArray(".horizontal-panel").forEach((panel) => {
+          const isSystems = panel.classList.contains("systems-transition");
+          if (isSystems) {
+            const scene = gsap.timeline({
+              scrollTrigger: {
+                trigger: panel,
+                start: "top 82%",
+                toggleActions: "play reverse play reverse",
+              },
+            });
+            scene
+              .fromTo(".systems-reveal-half--left", { xPercent: 0 }, { xPercent: -101, duration: .7, ease: "power3.inOut" }, 0)
+              .fromTo(".systems-reveal-half--right", { xPercent: 0 }, { xPercent: 101, duration: .7, ease: "power3.inOut" }, 0)
+              .fromTo(".systems-reveal-seam", { scaleY: 1, opacity: 1 }, { scaleY: 0, opacity: 0, duration: .48, ease: "power2.in" }, 0)
+              .fromTo(".systems-transition-copy", { y: 38, opacity: 0, filter: "blur(8px)" }, { y: 0, opacity: 1, filter: "blur(0px)", duration: .65, ease: "power2.out" }, .3)
+              .fromTo(".systems-architecture", { y: 48, rotateX: -8, scale: .96, opacity: 0 }, { y: 0, rotateX: 0, scale: 1, opacity: 1, duration: .72, ease: "power2.out" }, .38)
+              .fromTo(".systems-node", { y: 16, scale: .94, opacity: .25 }, { y: 0, scale: 1, opacity: 1, duration: .4, stagger: .05, ease: "power2.out" }, .58)
+              .fromTo(".systems-transition-index", { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: .3 }, .75);
           }
 
-          let from, to;
-          if (element.matches("h1,h2,h3,h4")) {
-            from = { y: dir * 120, rotationX: dir * 75, skewY: 7, opacity: 0, transformPerspective: 900, transformOrigin: up ? "50% 0%" : "50% 100%" };
-            to = { y: dir * -110, rotationX: dir * -60, skewY: -5, opacity: 0, transformPerspective: 900, transformOrigin: up ? "50% 100%" : "50% 0%" };
-          } else if (element.matches(VISUAL_TARGETS)) {
-            from = { scale: .55, rotation: dir * 10, opacity: 0, y: dir * 60 };
-            to = { scale: .6, rotation: dir * -10, opacity: 0, y: dir * -60 };
-          } else if (element.matches(".project-tags,.about-tags,.hero-tags,.project-card-top,.intro-meta,.contact-top,.contact-bottom,.panel-index,.art-index")) {
-            from = { x: 140, opacity: 0, scale: .94 };
-            to = { x: -160, opacity: 0, scale: .96 };
-          } else if (element.matches("a,button")) {
-            from = { scale: .5, y: dir * 40, opacity: 0 };
-            to = { scale: .6, y: dir * -40, opacity: 0 };
-          } else {
-            from = { y: dir * 70, x: 40, opacity: 0, skewX: -4 };
-            to = { y: dir * -55, x: -60, opacity: 0, skewX: 4 };
-          }
-
-          const tl = gsap.timeline({ defaults: { ease: "none" }, scrollTrigger: { ...span, trigger: element } });
-          tl.fromTo(element, { ...from, immediateRender: false }, { y: 0, x: 0, rotationX: 0, rotation: 0, skewX: 0, skewY: 0, scale: 1, opacity: 1, duration: .26, ease: "power3.out" })
-            .to(element, { duration: .46 })
-            .to(element, { ...to, duration: .28, ease: "power2.in" });
-        });
-
-        // Transiciones cinematográficas de paneles desactivadas: provocaban la pantalla negra.
-
-      }, viewport);
-
-      const navigate = (event) => {
-        const anchor = event.target.closest('a[href^="#"]');
-        if (!anchor) return;
-        const id = anchor.getAttribute("href").slice(1);
-        const target = document.getElementById(id);
-        if (!target) return;
-        const panel = target.classList.contains("horizontal-panel") ? target : target.closest(".horizontal-panel");
-        if (!panel) return;
-        event.preventDefault();
-        const maxX = Math.max(1, track.scrollWidth - window.innerWidth);
-        const progress = Math.min(1, Math.max(0, panel.offsetLeft / maxX));
-        const trigger = ScrollTrigger.getAll().find(item => item.trigger === viewport);
-        if (trigger) {
-          const top = trigger.start + progress * (trigger.end - trigger.start);
-          if (window.__lenis) window.__lenis.scrollTo(top, { duration: 2, easing: (t) => 1 - Math.pow(1 - t, 4) });
-          else window.scrollTo({ top, behavior: "smooth" });
-        }
-      };
-      document.addEventListener("click", navigate);
-      const refresh = () => ScrollTrigger.refresh();
-      window.addEventListener("load", refresh);
-      const timer = window.setTimeout(refresh, 250);
-      return () => {
-        document.removeEventListener("click", navigate);
-        window.removeEventListener("load", refresh);
-        window.clearTimeout(timer);
-        stopLusion?.();
-        appSplits.forEach((split) => split.revert());
-        appSplits.length = 0;
-        context?.revert();
-        stopSmooth?.();
-        document.querySelectorAll(".horizontal-panel.is-agent-active").forEach((panel) => panel.classList.remove("is-agent-active"));
-        document.querySelector(".navigation")?.classList.remove("on-light");
-        document.documentElement.classList.remove("app-ready");
-      };
-    } else if (!reduce && !desktop) {
-      context = gsap.context(() => {
-        const motionTargets = MOTION_TARGETS;
-        const targets = gsap.utils.toArray(motionTargets).filter((element) => {
-          if (element.closest(".navigation")) return false;
-          // Mobile uses the same section agents; avoid a second opacity/transform controller.
-          if (element.closest(".horizontal-panel")?.querySelector(".page-agent-layer")) return false;
-          return !element.parentElement?.closest(motionTargets);
-        });
-
-        targets.forEach((element, index) => {
-          const bounds = element.getBoundingClientRect();
-          const fromAbove = bounds.top + bounds.height / 2 < window.innerHeight * .5 || index % 2 === 0;
-          const isVisual = element.matches(VISUAL_TARGETS);
-
-          gsap.fromTo(element, {
-            y: fromAbove ? -64 : 64,
-            immediateRender: false,
-            opacity: 0,
-            scale: isVisual ? .95 : .99
-          }, {
-            y: 0,
-            opacity: 1,
-            scale: 1,
-            duration: isVisual ? 1.05 : .9,
-            ease: "power3.out",
-            clearProps: "transform",
-            scrollTrigger: {
-              trigger: element,
-              start: "top 91%",
-              toggleActions: "play reverse play reverse"
-            }
+          const targets = gsap.utils.toArray(
+            ":scope > .reveal, .section-heading, .project-filters, .works-wheel, .capability-row, .skills-overview, .learning-notes, .github-showcase, .contact-lead",
+            panel
+          );
+          targets.forEach((element, index) => {
+            gsap.fromTo(element,
+              { y: index % 2 === 0 ? 54 : 34, opacity: 0, filter: "blur(5px)" },
+              {
+                y: 0, opacity: 1, filter: "blur(0px)",
+                duration: .78, delay: Math.min(index * .035, .2),
+                ease: "power3.out", clearProps: "transform,filter",
+                scrollTrigger: {
+                  trigger: element,
+                  start: "top 91%",
+                  toggleActions: "play reverse play reverse",
+                },
+              }
+            );
           });
         });
+
+        gsap.utils.toArray(".project-art .art-grid").forEach((grid) => {
+          gsap.fromTo(grid, { yPercent: 7 }, {
+            yPercent: -7, ease: "none",
+            scrollTrigger: {
+              trigger: grid.closest(".project-art"),
+              start: "top bottom",
+              end: "bottom top",
+              scrub: true,
+            },
+          });
+        });
+      }
+
+      panels.forEach((panel) => {
+        ScrollTrigger.create({
+          trigger: panel,
+          start: "top 52%",
+          end: "bottom 52%",
+          onEnter: syncActivePanel,
+          onEnterBack: syncActivePanel,
+          onRefresh: syncActivePanel,
+        });
       });
-      const refresh = () => ScrollTrigger.refresh();
-      window.addEventListener("load", refresh);
-      const timer = window.setTimeout(refresh, 250);
-      return () => {
-        window.removeEventListener("load", refresh);
-        window.clearTimeout(timer);
-        context?.revert();
-        document.documentElement.classList.remove("app-ready");
-      };
-    }
+    }, viewport || document.body);
+
+    const navigate = (event) => {
+      const anchor = event.target.closest('a[href^="#"]');
+      if (!anchor) return;
+      const id = anchor.getAttribute("href").slice(1);
+      const target = document.getElementById(id);
+      if (!target) return;
+      event.preventDefault();
+      target.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+      if (window.history?.replaceState) window.history.replaceState(null, "", "#" + id);
+    };
+
+    document.addEventListener("click", navigate);
+    const refresh = () => {
+      ScrollTrigger.refresh();
+      syncActivePanel();
+    };
+    window.addEventListener("load", refresh);
+    window.addEventListener("resize", refresh);
+    window.addEventListener("scroll", syncActivePanel, { passive: true });
+    const timer = window.setTimeout(refresh, 300);
+    refresh();
 
     return () => {
+      document.removeEventListener("click", navigate);
+      window.removeEventListener("load", refresh);
+      window.removeEventListener("resize", refresh);
+      window.removeEventListener("scroll", syncActivePanel);
+      window.clearTimeout(timer);
       context?.revert();
+      panels.forEach((panel) => panel.classList.remove("is-agent-active"));
+      document.querySelector(".navigation")?.classList.remove("on-light");
       document.documentElement.classList.remove("app-ready");
     };
   }, [loadingDone]);
