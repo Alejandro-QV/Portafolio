@@ -122,7 +122,7 @@ export function SectionAgentMotion() {
       particles = [];
       if (reset) {
         visualTargets.forEach((element) => {
-          gsap.set(element, { clearProps: "opacity,visibility" });
+          gsap.set(element, { clearProps: "opacity,visibility,filter" });
         });
       }
       visualTargets = [];
@@ -178,6 +178,8 @@ export function SectionAgentMotion() {
               element: particle,
               fromX: destinationX + Math.cos(angle) * distance,
               fromY: destinationY + Math.sin(angle) * distance,
+              toX: destinationX,
+              toY: destinationY,
             };
           });
         }
@@ -272,10 +274,10 @@ export function SectionAgentMotion() {
           { autoAlpha: 1, filter: "blur(0px)", duration: 0.82, ease: "power2.out" },
           2.24
         );
-        visualParticles.forEach(({ element, fromX, fromY }) => {
+        visualParticles.forEach(({ element, fromX, fromY, toX, toY }) => {
           timeline.fromTo(element,
             { x: fromX, y: fromY, autoAlpha: 0, scale: 0.25 },
-            { x: "+=0", y: "+=0", autoAlpha: 0.9, scale: 1, duration: 0.42, ease: "power2.out" },
+            { x: toX, y: toY, autoAlpha: 0.9, scale: 1, duration: 0.42, ease: "power2.out" },
             2.22
           );
           timeline.to(element, {
