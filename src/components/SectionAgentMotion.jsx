@@ -143,10 +143,10 @@ export function SectionAgentMotion() {
       const jobs = targets.map((target) => {
         const rect = target.element.getBoundingClientRect();
         const box = {
-          x: rect.left - hostRect.left - 5,
-          y: rect.top - hostRect.top - 5,
-          width: Math.max(8, rect.width + 10),
-          height: Math.max(8, rect.height + 10),
+          x: rect.left - hostRect.left - 2,
+          y: rect.top - hostRect.top - 2,
+          width: Math.max(5, rect.width + 4),
+          height: Math.max(5, rect.height + 4),
         };
         const selection = document.createElement("div");
         selection.className = "page-agent-selection";
@@ -157,17 +157,17 @@ export function SectionAgentMotion() {
         if (!target.text) {
           visualTargets.push(target.element);
           gsap.set(target.element, { autoAlpha: 0 });
-          const particleCount = Math.min(34, Math.max(18, Math.round((box.width * box.height) / 9500)));
+          const particleCount = Math.min(16, Math.max(8, Math.round((box.width * box.height) / 22000)));
           visualParticles = Array.from({ length: particleCount }, (_, particleIndex) => {
             const particle = document.createElement("i");
             particle.className = "page-agent-particle";
-            particle.style.setProperty("--particle-size", (2 + (particleIndex % 3)) + "px");
+            particle.style.setProperty("--particle-size", (1.5 + (particleIndex % 2)) + "px");
             host.appendChild(particle);
             particles.push(particle);
             const destinationX = box.x + Math.random() * box.width;
             const destinationY = box.y + Math.random() * box.height;
             const angle = (Math.PI * 2 * particleIndex) / particleCount + Math.random() * 0.35;
-            const distance = 28 + Math.random() * 82;
+            const distance = 18 + Math.random() * 42;
             gsap.set(particle, {
               x: destinationX,
               y: destinationY,
@@ -189,7 +189,7 @@ export function SectionAgentMotion() {
           cursors.push(cursor);
           gsap.set(cursor, { x: centerX - 2, y: centerY - 1, autoAlpha: 1 });
           const tag = cursor.querySelector(".page-agent-cursor__tag");
-          tag.textContent = name + " · " + (target.text ? "CONTENT" : "VISUAL");
+          tag.textContent = name.slice(0, 1);
           return cursor;
         });
 
@@ -232,7 +232,7 @@ export function SectionAgentMotion() {
         onUpdate: () => jobs.forEach(({ agents }, jobIndex) => {
           agents.forEach((cursor, agentIndex) => {
             const angle = orbit.angle + (Math.PI * 2 * agentIndex) / agents.length;
-            const radius = 10 + jobIndex * 2;
+            const radius = 5 + jobIndex * 0.8;
             gsap.set(cursor, {
               x: centerX + Math.cos(angle) * radius - 2,
               y: centerY + Math.sin(angle) * radius - 1,
