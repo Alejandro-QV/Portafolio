@@ -55,7 +55,7 @@
  .agent-guides{display:none}
  .agent-replay-persistent{display:none}
 }
-@media(prefers-reduced-motion:reduce){.agent-intro{display:none!important}.agent-replay-persistent{display:none}}
+@media(prefers-reduced-motion:reduce){.agent-replay-persistent{display:none}}
 
 
 /* Cursor language carried from the intro into every content panel. */
