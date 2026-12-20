@@ -5,8 +5,9 @@ import "../styles/agent-build-intro.css";
 
 gsap.registerPlugin(SplitText);
 
-const COLORS = ["#38bdf8", "#f8fafc", "#a78bfa", "#2dd4bf", "#ff8066"];
+const COLORS = ["#38bdf8", "#f8fafc", "#a78bfa", "#2dd4bf", "#ff8066", "#fbbf24"];
 const AGENTS = [
+  { name: "TITLE", target: "title" },
   { name: "LAYOUT", target: "nav" },
   { name: "IDENTITY", target: "hero" },
   { name: "COPY", target: "about" },
@@ -304,7 +305,7 @@ export function AgentBuildIntro({ onComplete }) {
       <div className="agent-intro__ambient" />
       <div className="agent-intro__canvas">
         <div className="agent-intro__eyebrow">GAQV / LIVE LAYOUT SESSION <span>CONTENT ARRANGEMENT</span></div>
-        <div className="agent-back-title" aria-hidden="true">PORTAFOLIO</div>
+        <div className="agent-back-title" data-text="title" aria-hidden="true">PORTAFOLIO</div>
 
         <div className="agent-layout">
           <div className="agent-copy-nav" data-text="nav">
