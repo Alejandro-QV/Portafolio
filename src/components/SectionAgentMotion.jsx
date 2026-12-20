@@ -218,7 +218,11 @@ export function SectionAgentMotion() {
 
     // Do not lose activation if the intro and App effects finish in different cycles.
     const readyObserver = new MutationObserver(() => {
-      if (!document.documentElement.classList.contains("app-ready")) return;
+      if (!document.documentElement.classList.contains("app-ready")) {
+        if (running) clearOverlay();
+        completed = false;
+        return;
+      }
       if (mobile ? panelVisible : panel.classList.contains("is-agent-active")) play();
     });
     readyObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
