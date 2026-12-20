@@ -47,7 +47,6 @@ const TARGETS = {
 
 const CORNERS = ["NORTH", "EAST", "SOUTH", "WEST"];
 const ACTIVE_EVENT = "portfolio:active-panel";
-const REDUCED_QUERY = "(prefers-reduced-motion: reduce";
 const MOBILE_QUERY = "(max-width: 800px)";
 
 function makeCursor(layer, name, index) {
@@ -210,14 +209,16 @@ export function SectionAgentMotion() {
 
       // La carga visual y la escritura empiezan juntas en todos los objetivos.
       timeline.add(() => selections.forEach((selection) => selection.classList.add("is-loading")), 1.05);
-      const allChars = jobs.flatMap(({ split }) => split?.chars || []);
-      if (allChars.length) {
-        timeline.to(allChars, {
-          autoAlpha: 1,
-          duration: 0.025,
-          stagger: { each: 0.012, from: "start" },
-          ease: "none",
-        }, 1.05);
+      const textJobs = jobs.filter(({ split }) => split?.chars?.length);
+      if (textJobs.length) {
+        textJobs.forEach(({ split }) => {
+          timeline.to(split.chars, {
+            autoAlpha: 1,
+            duration: 0.025,
+            stagger: { each: 0.025, from: "start" },
+            ease: "none",
+          }, 1.05);
+        });
       } else {
         timeline.to({}, { duration: 0.42 }, 1.05);
       }
