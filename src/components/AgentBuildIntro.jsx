@@ -306,8 +306,10 @@ export function AgentBuildIntro({ onComplete }) {
       });
     };
 
-    play();
-    replayRef.current = play;
+    if (!reducedMotion) {
+      play();
+      replayRef.current = play;
+    }
     let touchStartY = 0;
     const onWheel = (event) => {
       if (!readyRef.current || event.deltaY <= 0) return;
