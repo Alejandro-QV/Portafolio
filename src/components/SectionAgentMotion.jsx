@@ -277,7 +277,7 @@ export function SectionAgentMotion() {
         clearOverlay({ reset: true });
         return;
       }
-      if (isMobile.matches ? panelVisible : panel.classList.contains("is-agent-active")) play();
+      updateVisibility();
     };
     const readyObserver = new MutationObserver(onReadyChange);
     readyObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
