@@ -1539,7 +1539,9 @@ html.lenis{scroll-behavior:auto}
 .intro-loader.alder-loader.is-exiting .alder-lockup-copy--fill{animation:none;clip-path:inset(0 0 0 0)}
 @media(max-width:700px){
   .alder-loader-columns{width:170vw;transform:rotateY(25deg) scale(.9)}
-  .alder-loader-tile{width:clamp(126px,31vw,205px)}\n  .alder-loader-tool-art strong{font-size:clamp(10px,2.5vw,15px)}\n  .alder-tool-mark{width:clamp(58px,16vw,94px);height:clamp(36px,10vw,58px)}
+  .alder-loader-tile{width:clamp(126px,31vw,205px)}
+  .alder-loader-tool-art strong{font-size:clamp(10px,2.5vw,15px)}
+  .alder-tool-mark{width:clamp(58px,16vw,94px);height:clamp(36px,10vw,58px)}
   .alder-lockup-copy{gap:10px}
   .alder-lockup-copy strong{font-size:clamp(4.3rem,19vw,7rem)}
   .alder-lockup-copy span{font-size:.44rem;letter-spacing:.15em}
