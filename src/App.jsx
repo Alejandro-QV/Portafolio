@@ -268,7 +268,7 @@ function ProjectModal({ project, onClose }) {
 }
 
 export default function App() {
-  const [loadingExit, setLoadingExit] = useState(false);
+
   const [loadingDone, setLoadingDone] = useState(false);
   const [activeProject, setActiveProject] = useState(null);
   const [language, setLanguage] = useState("es");
@@ -596,6 +596,7 @@ export default function App() {
   return <>
     <a className="skip-link" href="#about">Saltar al contenido</a>
     {!loadingDone && <AgentBuildIntro onComplete={setLoadingDone} />}
+    {loadingDone && <button className="agent-replay-persistent" type="button" onClick={() => setLoadingDone(false)}>↻ REPLAY INTRO</button>}
     <main className="site-shell" id="top">
     <ScrollProgress/>
     <Navigation language={language} labels={labels} onLanguageChange={() => setLanguage((v) => v === "es" ? "en" : "es")}/>
