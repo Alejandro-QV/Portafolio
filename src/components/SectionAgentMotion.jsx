@@ -59,7 +59,7 @@ function makeCursor(layer, name, index) {
   const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
   path.setAttribute("d", "M2 1 21 17 12 18 8 28Z");
   path.setAttribute("fill", "currentColor");
-  path.setAttribute("stroke", "#071018");
+  path.setAttribute("stroke", "#14100B");
   path.setAttribute("stroke-width", "1.2");
   pointer.appendChild(path);
   const tag = document.createElement("span");
@@ -307,6 +307,11 @@ export function SectionAgentMotion() {
 
     const updateVisibility = () => {
       if (!panel.isConnected) return;
+      // Modo pila: todas las secciones miden lo mismo y se solapan; manda el panel activo, no la geometría.
+      if (document.documentElement.classList.contains("stack-mode")) {
+        if (panel.classList.contains("is-agent-active")) play(); else clearOverlay({ reset: true });
+        return;
+      }
       const rect = panel.getBoundingClientRect();
       const inViewport = rect.bottom > 0 && rect.top < window.innerHeight &&
         rect.left < window.innerWidth * 0.62 && rect.right > window.innerWidth * 0.38;

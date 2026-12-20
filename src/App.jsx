@@ -1,21 +1,20 @@
 import { useEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { SplitText } from "gsap/SplitText";
 import { AgentBuildIntro } from "./components/AgentBuildIntro.jsx";
 import { Navigation } from "./components/Navigation.jsx";
 import { ScrollProgress } from "./components/ScrollProgress.jsx";
 import { VisualPanel, ProjectVisual } from "./components/VisualSystems.jsx";
 import { CapabilityGraphic } from "./components/CapabilityGraphics.jsx";
 import { WorksWheel } from "./components/WorksWheel.jsx";
-import { initLusion } from "./animations/lusion.js";
 import { SectionAgentMotion } from "./components/SectionAgentMotion.jsx";
 
-gsap.registerPlugin(ScrollTrigger, SplitText);
+gsap.registerPlugin(ScrollTrigger);
 
-// Elementos que se revelan al hacer scroll (antes la lista estaba copiada 2 veces y citaba paneles inexistentes).
-const MOTION_TARGETS = ".horizontal-panel:not(.hero-panel) :is(h1,h2,h3,h4,p,a,button,span,small,strong,em,img,picture,video,svg,.project-art,.capability-signal,.hero-hud,.hero-index,.intro-meta,.project-card-top,.project-tags,.art-index,.contact-top,.contact-bottom,.panel-index)";
-const VISUAL_TARGETS = "img,picture,video,svg,.project-art,.capability-signal";
+// Modo "pila": cada sección ocupa una pantalla y se parte en dos para revelar la siguiente.
+// Se activa solo en pantallas amplias y sin "reducir movimiento"; si no, flujo vertical normal.
+const STACK_QUERY = "(min-width: 1000px) and (min-height: 680px) and (prefers-reduced-motion: no-preference)";
+const LIGHT_PANELS = ".intro-band,.capabilities-section,.toolkit-section,.contact-section";
 
 const projects = [
   { number:"01", category:"AUTOMATION / PYTHON / SAP", title:"CONTROL TOWER", summary:"De procesos manuales a decisiones visibles.", description:"Una herramienta que conecta SAP, Python y Excel para automatizar reportes operativos, clasificar entregas y dar visibilidad a la operación TMS.", detail:"CONTROL TOWER reúne automatizaciones operativas en una aplicación de escritorio. Su objetivo es reducir tareas repetitivas de extracción y clasificación para que la información de traslados sea más rápida de consultar.", focus:"Automatización de reportes TTII y TTNN a partir de información de SAP, con procesamiento en Python y generación de archivos Excel clasificados.", components:["Extracción de información desde SAP GUI","Procesamiento y clasificación de entregas","Generación de reportes Excel","Interfaz de escritorio para ejecutar módulos"], tags:["Python","SAP S/4HANA","Excel","UNIGIS TMS"], visual:"control", year:"2026" },
@@ -265,239 +264,152 @@ export default function App() {
   }, [loadingDone]);
 
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const cards = gsap.utils.toArray(".project-grid .project-card");
-    if (!cards.length) return;
-    gsap.fromTo(cards, { y: 34, opacity: 0, rotateX: 3, transformPerspective: 900 }, {
-      y: 0, opacity: 1, rotateX: 0, duration: .72, stagger: .085, ease: "power3.out", clearProps: "transform"
-    });
-  }, [projectFilter]);
-
-  useEffect(() => {
     if (!loadingDone) return;
     if ("scrollRestoration" in window.history) window.history.scrollRestoration = "manual";
     window.scrollTo(0, 0);
     ScrollTrigger.clearScrollMemory("manual");
-    const initialTrack = document.querySelector(".horizontal-track");
-    if (initialTrack) gsap.set(initialTrack, { x: 0, clearProps: "transform" });
-    document.documentElement.classList.add("app-ready");
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const desktop = false; // Una sola experiencia vertical en escritorio y móvil.
-    const viewport = document.querySelector(".horizontal-viewport");
+
+    const root = document.documentElement;
+    const scroller = document.querySelector(".stack-scroller");
     const track = document.querySelector(".horizontal-track");
-    let context;
-    let stopSmooth, stopLusion;
-    const appSplits = [];
+    const seam = document.querySelector(".stack-seam");
+    if (!scroller || !track) return;
+    const panels = [...track.children].filter((el) => el.matches(".horizontal-panel"));
+    const last = panels.length - 1;
+    const nav = () => document.querySelector(".navigation");
+    root.classList.add("app-ready");
 
-    if (!reduce && desktop && viewport && track) {
-      // Scroll nativo: evita que Lenis compita con ScrollTrigger al invertir la rueda.
-      // El scrub de GSAP conserva la inercia visual y permite retroceder de forma inmediata.
-      context = gsap.context(() => {
-        let activeAgentPanel = null;
-        const syncActivePanel = (self) => {
-          if (!self) return;
-          document.documentElement.style.setProperty("--journey-progress", self.progress.toFixed(4));
-          // El panel se considera activo cuando ocupa el centro de la pantalla.
-          const probe = self.progress * (track.scrollWidth - window.innerWidth) + window.innerWidth * .5;
-          const panel = [...track.children].find((item) => probe >= item.offsetLeft && probe < item.offsetLeft + item.offsetWidth) || null;
-          const light = !!panel?.matches(".intro-band,.capabilities-section,.contact-section");
-          const nav = document.querySelector(".navigation");
-          if (nav && nav.classList.contains("on-light") !== light) nav.classList.toggle("on-light", light);
+    // Marca el panel activo (agentes, color del menú) y avisa a SectionAgentMotion.
+    let active = null;
+    const activate = (panel) => {
+      if (panel === active) return;
+      active?.classList.remove("is-agent-active");
+      active = panel;
+      active?.classList.add("is-agent-active");
+      nav()?.classList.toggle("on-light", !!panel?.matches(LIGHT_PANELS));
+      window.dispatchEvent(new CustomEvent("portfolio:active-panel", { detail: { panel } }));
+    };
 
-          if (panel !== activeAgentPanel) {
-            activeAgentPanel?.classList.remove("is-agent-active");
-            activeAgentPanel = panel;
-            activeAgentPanel?.classList.add("is-agent-active");
-            window.dispatchEvent(new CustomEvent("portfolio:active-panel", { detail: { panel: activeAgentPanel } }));
-          }
-        };
-
-        const horizontalTween = gsap.to(track, {
-          x: () => -(track.scrollWidth - window.innerWidth),
-          ease: "none",
-          scrollTrigger: {
-            trigger: viewport,
-            pin: true,
-            scrub: .6,
-            onUpdate: syncActivePanel,
-            onRefresh: syncActivePanel,
-            start: "top top",
-            end: () => `+=${Math.max(1, track.scrollWidth - window.innerWidth)}`,
-            invalidateOnRefresh: true,
-            anticipatePin: 1
-          }
-        });
-
-        // Sincroniza también el panel inicial, antes del primer movimiento de rueda.
-        syncActivePanel(horizontalTween.scrollTrigger);
-
-        // Parallax: el texto del hero se queda atrás y se desvanece; la rejilla de cada tarjeta se desliza más lento que la tarjeta.
-        gsap.to(".hero-content", { x: 150, opacity: .1, ease: "none", scrollTrigger: { trigger: viewport, start: "top top", end: () => `+=${Math.round(window.innerWidth * .85)}`, scrub: true, invalidateOnRefresh: true } });
-        gsap.utils.toArray(".project-art .art-grid").forEach((grid) => {
-          gsap.fromTo(grid, { xPercent: 9 }, { xPercent: -9, ease: "none", scrollTrigger: { trigger: grid.closest(".project-art"), containerAnimation: horizontalTween, start: "left right", end: "right left", scrub: true } });
-        });
-
-        // Los titulares controlados por agentes se revelan aquí, carácter por carácter.
-        // Se evita que ScrollTrigger y SplitText compitan con SectionAgentMotion.
-
-        // La sección se abre desde una unión central: dos hojas salen hacia los bordes.
-        // El reveal ocupa el primer tramo de entrada para que se perciba como transición, no como animación de contenido.
-        const systemsScene = gsap.timeline({
-          scrollTrigger: {
-            trigger: ".systems-transition",
-            containerAnimation: horizontalTween,
-            start: "left 100%",
-            end: "left 48%",
-            scrub: .65,
-            invalidateOnRefresh: true
-          }
-        });
-        systemsScene
-          .fromTo(".systems-reveal-half--left", { xPercent: 0 }, { xPercent: -101, duration: .58, ease: "power3.inOut" }, 0)
-          .fromTo(".systems-reveal-half--right", { xPercent: 0 }, { xPercent: 101, duration: .58, ease: "power3.inOut" }, 0)
-          .fromTo(".systems-reveal-seam", { scaleY: 1, opacity: 1 }, { scaleY: 0, opacity: 0, duration: .38, ease: "power2.in" }, 0)
-          .fromTo(".systems-transition-copy", { x: -42, opacity: 0, filter: "blur(8px)" }, { x: 0, opacity: 1, filter: "blur(0px)", duration: .38, ease: "power2.out" }, .42)
-          .fromTo(".systems-architecture", { x: 52, y: 18, rotateY: -10, scale: .96, opacity: 0 }, { x: 0, y: 0, rotateY: -5, scale: 1, opacity: 1, duration: .42, ease: "power2.out" }, .46)
-          .fromTo(".systems-node", { y: 12, scale: .94, opacity: .25 }, { y: 0, scale: 1, opacity: 1, duration: .3, stagger: .035, ease: "power2.out" }, .68)
-          .fromTo(".systems-transition-index", { y: 12, opacity: 0 }, { y: 0, opacity: 1, duration: .2 }, .82);
-
-        stopLusion = initLusion(horizontalTween);
-
-        const motionTargets = MOTION_TARGETS;
-        const targets = gsap.utils.toArray(motionTargets).filter((element) => {
-          if (element.closest(".navigation,.systems-transition") || element.matches(".mask-title")) return false;
-          // SectionAgentMotion owns the reveal and opacity of every panel it is mounted in.
-          if (element.closest(".horizontal-panel")?.querySelector(".page-agent-layer")) return false;
-          const parent = element.parentElement?.closest(motionTargets);
-          return !parent;
-        });
-
-        // Entradas y salidas ligadas al scroll (scrub): cada tipo de elemento entra y sale distinto.
-        const span = { containerAnimation: horizontalTween, start: "left 98%", end: "right 2%", scrub: .5, invalidateOnRefresh: true };
-        targets.forEach((element, index) => {
-          const bounds = element.getBoundingClientRect();
-          const centerY = bounds.top + bounds.height / 2;
-          const up = centerY < window.innerHeight * .5 || (Math.abs(centerY - window.innerHeight * .5) < 100 && index % 2 === 0);
-          const dir = up ? -1 : 1;
-
-          // Las tarjetas de proyecto conservan su inclinación CSS: entrada por toggle y cortina (lusion.js).
-          if (element.matches(".project-art")) {
-            gsap.fromTo(element, { y: dir * 90, opacity: 0, scale: .92, rotation: dir * 2.5, immediateRender: false }, { y: 0, opacity: 1, scale: 1, rotation: 0, duration: 1.2, ease: "power4.out", clearProps: "transform", scrollTrigger: { trigger: element, containerAnimation: horizontalTween, start: "left 88%", toggleActions: "play reverse play reverse", invalidateOnRefresh: true } });
-            return;
-          }
-
-          let from, to;
-          if (element.matches("h1,h2,h3,h4")) {
-            from = { y: dir * 120, rotationX: dir * 75, skewY: 7, opacity: 0, transformPerspective: 900, transformOrigin: up ? "50% 0%" : "50% 100%" };
-            to = { y: dir * -110, rotationX: dir * -60, skewY: -5, opacity: 0, transformPerspective: 900, transformOrigin: up ? "50% 100%" : "50% 0%" };
-          } else if (element.matches(VISUAL_TARGETS)) {
-            from = { scale: .55, rotation: dir * 10, opacity: 0, y: dir * 60 };
-            to = { scale: .6, rotation: dir * -10, opacity: 0, y: dir * -60 };
-          } else if (element.matches(".project-tags,.about-tags,.hero-tags,.project-card-top,.intro-meta,.contact-top,.contact-bottom,.panel-index,.art-index")) {
-            from = { x: 140, opacity: 0, scale: .94 };
-            to = { x: -160, opacity: 0, scale: .96 };
-          } else if (element.matches("a,button")) {
-            from = { scale: .5, y: dir * 40, opacity: 0 };
-            to = { scale: .6, y: dir * -40, opacity: 0 };
-          } else {
-            from = { y: dir * 70, x: 40, opacity: 0, skewX: -4 };
-            to = { y: dir * -55, x: -60, opacity: 0, skewX: 4 };
-          }
-
-          const tl = gsap.timeline({ defaults: { ease: "none" }, scrollTrigger: { ...span, trigger: element } });
-          tl.fromTo(element, { ...from, immediateRender: false }, { y: 0, x: 0, rotationX: 0, rotation: 0, skewX: 0, skewY: 0, scale: 1, opacity: 1, duration: .26, ease: "power3.out" })
-            .to(element, { duration: .46 })
-            .to(element, { ...to, duration: .28, ease: "power2.in" });
-        });
-
-        // Transiciones cinematográficas de paneles desactivadas: provocaban la pantalla negra.
-
-      }, viewport);
-
-      const navigate = (event) => {
-        const anchor = event.target.closest('a[href^="#"]');
-        if (!anchor) return;
-        const id = anchor.getAttribute("href").slice(1);
-        const target = document.getElementById(id);
-        if (!target) return;
-        const panel = target.classList.contains("horizontal-panel") ? target : target.closest(".horizontal-panel");
-        if (!panel) return;
-        event.preventDefault();
-        const maxX = Math.max(1, track.scrollWidth - window.innerWidth);
-        const progress = Math.min(1, Math.max(0, panel.offsetLeft / maxX));
-        const trigger = ScrollTrigger.getAll().find(item => item.trigger === viewport);
-        if (trigger) {
-          const top = trigger.start + progress * (trigger.end - trigger.start);
-          if (window.__lenis) window.__lenis.scrollTo(top, { duration: 2, easing: (t) => 1 - Math.pow(1 - t, 4) });
-          else window.scrollTo({ top, behavior: "smooth" });
-        }
-      };
-      document.addEventListener("click", navigate);
-      const refresh = () => ScrollTrigger.refresh();
-      window.addEventListener("load", refresh);
-      const timer = window.setTimeout(refresh, 250);
-      return () => {
-        document.removeEventListener("click", navigate);
-        window.removeEventListener("load", refresh);
-        window.clearTimeout(timer);
-        stopLusion?.();
-        appSplits.forEach((split) => split.revert());
-        appSplits.length = 0;
-        context?.revert();
-        stopSmooth?.();
-        document.querySelectorAll(".horizontal-panel.is-agent-active").forEach((panel) => panel.classList.remove("is-agent-active"));
-        document.querySelector(".navigation")?.classList.remove("on-light");
-        document.documentElement.classList.remove("app-ready");
-      };
-    } else if (!reduce && !desktop) {
-      context = gsap.context(() => {
-        const motionTargets = MOTION_TARGETS;
-        const targets = gsap.utils.toArray(motionTargets).filter((element) => {
-          if (element.closest(".navigation")) return false;
-          // Mobile uses the same section agents; avoid a second opacity/transform controller.
-          if (element.closest(".horizontal-panel")?.querySelector(".page-agent-layer")) return false;
-          return !element.parentElement?.closest(motionTargets);
-        });
-
-        targets.forEach((element, index) => {
-          const bounds = element.getBoundingClientRect();
-          const fromAbove = bounds.top + bounds.height / 2 < window.innerHeight * .5 || index % 2 === 0;
-          const isVisual = element.matches(VISUAL_TARGETS);
-
-          gsap.fromTo(element, {
-            y: fromAbove ? -64 : 64,
-            immediateRender: false,
-            opacity: 0,
-            scale: isVisual ? .95 : .99
-          }, {
-            y: 0,
-            opacity: 1,
-            scale: 1,
-            duration: isVisual ? 1.05 : .9,
-            ease: "power3.out",
-            clearProps: "transform",
-            scrollTrigger: {
-              trigger: element,
-              start: "top 91%",
-              toggleActions: "play reverse play reverse"
-            }
-          });
-        });
+    // Garantía anti-cortes: si el contenido de una pantalla excede su alto, se reduce solo lo necesario.
+    const fit = () => {
+      panels.forEach((panel) => {
+        const inner = panel.querySelector(":scope > .panel-fit");
+        if (!inner) return;
+        inner.style.zoom = "";
+        if (!root.classList.contains("stack-mode")) return;
+        // Con el contenido centrado, el desborde superior no cuenta en scrollHeight: se mide alineado arriba.
+        inner.style.justifyContent = "flex-start";
+        const needed = inner.scrollHeight, available = inner.clientHeight;
+        inner.style.justifyContent = "";
+        if (needed > available + 1) inner.style.zoom = Math.max(.5, (available / needed) * .97).toFixed(3);
       });
-      const refresh = () => ScrollTrigger.refresh();
-      window.addEventListener("load", refresh);
-      const timer = window.setTimeout(refresh, 250);
-      return () => {
-        window.removeEventListener("load", refresh);
-        window.clearTimeout(timer);
-        context?.revert();
-        document.documentElement.classList.remove("app-ready");
+    };
+
+    const mm = gsap.matchMedia();
+
+    mm.add(STACK_QUERY, () => {
+      root.classList.add("stack-mode");
+      root.style.setProperty("--stack-len", String(panels.length));
+      panels.forEach((panel, i) => { panel.style.zIndex = String(panels.length - i); });
+      gsap.set(panels, { "--g": "0%" });
+
+      const sync = (progress) => {
+        const pos = progress * last;
+        const lo = Math.min(last, Math.floor(pos + 1e-4));
+        const current = Math.min(last, Math.round(pos));
+        panels.forEach((panel, i) => {
+          panel.classList.toggle("is-hidden", i < lo || i > lo + 1);
+          panel.classList.toggle("is-current", i === current);
+        });
+        activate(panels[current]);
       };
-    }
+
+      const tl = gsap.timeline({
+        defaults: { ease: "none" },
+        scrollTrigger: {
+          trigger: scroller, start: "top top", end: "bottom bottom", scrub: .5,
+          invalidateOnRefresh: true,
+          onUpdate: (self) => sync(self.progress),
+          onRefresh: (self) => sync(self.progress)
+        }
+      });
+
+      for (let i = 0; i < last; i += 1) {
+        const out = panels[i], next = panels[i + 1];
+        const outFit = out.querySelector(":scope > .panel-fit");
+        const nextFit = next.querySelector(":scope > .panel-fit");
+        // La sección actual se abre desde el centro como dos puertas y deja ver la siguiente.
+        tl.fromTo(out, { "--g": "0%" }, { "--g": "50%", duration: 1, ease: "power2.inOut" }, i);
+        if (outFit) tl.fromTo(outFit, { scale: 1 }, { scale: 1.05, duration: 1, ease: "power1.in" }, i);
+        if (nextFit) tl.fromTo(nextFit, { scale: .95 }, { scale: 1, duration: 1, ease: "power2.out" }, i);
+        if (seam) {
+          tl.fromTo(seam, { scaleY: 0, opacity: 0 }, { scaleY: 1, opacity: 1, duration: .22, ease: "power2.out" }, i)
+            .to(seam, { opacity: 0, duration: .3, ease: "power1.in" }, i + .7);
+        }
+      }
+
+      ScrollTrigger.addEventListener("refreshInit", fit);
+      fit();
+      // Contenido que llega después (repos de GitHub, cambio de idioma, filtros): se vuelve a ajustar.
+      let frame = 0;
+      const mutations = new MutationObserver(() => { cancelAnimationFrame(frame); frame = requestAnimationFrame(fit); });
+      panels.forEach((panel) => { const inner = panel.querySelector(":scope > .panel-fit"); if (inner) mutations.observe(inner, { childList: true, subtree: true, characterData: true }); });
+      document.fonts?.ready.then(() => { fit(); ScrollTrigger.refresh(); });
+
+      return () => {
+        mutations.disconnect();
+        cancelAnimationFrame(frame);
+        ScrollTrigger.removeEventListener("refreshInit", fit);
+        root.classList.remove("stack-mode");
+        root.style.removeProperty("--stack-len");
+        panels.forEach((panel) => {
+          panel.style.zIndex = "";
+          panel.style.removeProperty("--g");
+          panel.classList.remove("is-hidden", "is-current");
+          const inner = panel.querySelector(":scope > .panel-fit");
+          if (inner) { inner.style.zoom = ""; gsap.set(inner, { clearProps: "transform" }); }
+        });
+        gsap.set(seam, { clearProps: "all" });
+      };
+    });
+
+    // Flujo vertical normal (pantallas pequeñas o "reducir movimiento"): nada se recorta ni se fija.
+    mm.add(`not all and ${STACK_QUERY}`, () => {
+      root.classList.add("flow-mode");
+      const onScroll = () => {
+        const probe = window.innerHeight * .35;
+        activate(panels.find((panel) => { const r = panel.getBoundingClientRect(); return r.top <= probe && r.bottom > probe; }) || panels[0]);
+      };
+      window.addEventListener("scroll", onScroll, { passive: true });
+      onScroll();
+      return () => { window.removeEventListener("scroll", onScroll); root.classList.remove("flow-mode"); };
+    });
+
+    // Los enlaces del menú llevan al tramo exacto de cada sección dentro de la pila.
+    const onAnchor = (event) => {
+      const anchor = event.target.closest('a[href^="#"]');
+      if (!anchor || !root.classList.contains("stack-mode")) return;
+      const target = document.getElementById(anchor.getAttribute("href").slice(1));
+      const panel = target?.closest(".horizontal-panel");
+      if (!panel) return;
+      const trigger = ScrollTrigger.getAll().find((item) => item.trigger === scroller);
+      if (!trigger) return;
+      event.preventDefault();
+      window.scrollTo({ top: trigger.start + (panels.indexOf(panel) / last) * (trigger.end - trigger.start), behavior: "smooth" });
+    };
+    document.addEventListener("click", onAnchor);
+    const refresh = () => ScrollTrigger.refresh();
+    window.addEventListener("load", refresh);
+    const timer = window.setTimeout(refresh, 250);
 
     return () => {
-      context?.revert();
-      document.documentElement.classList.remove("app-ready");
+      document.removeEventListener("click", onAnchor);
+      window.removeEventListener("load", refresh);
+      window.clearTimeout(timer);
+      mm.revert();
+      active?.classList.remove("is-agent-active");
+      nav()?.classList.remove("on-light");
+      root.classList.remove("app-ready", "stack-mode", "flow-mode");
     };
   }, [loadingDone]);
 
@@ -506,6 +418,7 @@ export default function App() {
     <main className="site-shell" id="top">
     <ScrollProgress/>
     <Navigation language={language} labels={labels} onLanguageChange={() => setLanguage((v) => v === "es" ? "en" : "es")}/>
+    <div className="stack-scroller">
     <div className="horizontal-viewport">
       <div className="horizontal-track">
         <section className="horizontal-panel agent-intro-panel" aria-label="Portada del portafolio">
@@ -513,14 +426,14 @@ export default function App() {
         </section>
         <section className="horizontal-panel systems-transition" aria-label="Ingeniería, sistemas y automatización">
           <SectionAgentMotion/>
-          <div className="systems-reveal" aria-hidden="true"><span className="systems-reveal-half systems-reveal-half--left"></span><span className="systems-reveal-half systems-reveal-half--right"></span><span className="systems-reveal-seam"></span></div>
           <div className="systems-transition-backdrop" aria-hidden="true">
             <div className="systems-orbit systems-orbit--one"></div>
             <div className="systems-orbit systems-orbit--two"></div>
             <div className="systems-grid"></div>
           </div>
+          <div className="panel-fit systems-fit">
           <div className="systems-transition-copy">
-            <span className="systems-kicker">01 / SYSTEMS IN MOTION · GAQV</span>
+            <span className="systems-kicker">00 / SYSTEMS IN MOTION · GAQV</span>
             <h2>IDEAS INTO<br/><em>WORKING SYSTEMS.</em></h2>
             <p>Conectar procesos. Automatizar tareas. Dar sentido a los datos.</p>
             <div className="systems-terminal" aria-hidden="true">
@@ -537,39 +450,44 @@ export default function App() {
             <div className="systems-architecture-label">LIVE SYSTEM MAP <span>● CONNECTED</span></div>
             <svg className="systems-map" viewBox="0 0 760 520" fill="none" xmlns="http://www.w3.org/2000/svg">
               <defs>
-                <linearGradient id="sysFlow" x1="80" y1="260" x2="680" y2="260" gradientUnits="userSpaceOnUse"><stop stopColor="#72F4E5" stopOpacity=".12"/><stop offset=".52" stopColor="#72F4E5"/><stop offset="1" stopColor="#C9F36A" stopOpacity=".7"/></linearGradient>
+                <linearGradient id="sysFlow" x1="80" y1="260" x2="680" y2="260" gradientUnits="userSpaceOnUse"><stop stopColor="#F4AE72" stopOpacity=".12"/><stop offset=".52" stopColor="#F4AE72"/><stop offset="1" stopColor="#F3806A" stopOpacity=".7"/></linearGradient>
                 <filter id="sysGlow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="7" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
               </defs>
               <path className="systems-wire systems-wire-main" d="M115 260H645" stroke="url(#sysFlow)" strokeWidth="2"/>
-              <path className="systems-wire" d="M255 260V112H380V74M380 112H525V168M380 260V402H525V352M525 260V168M525 260H645" stroke="#72F4E5" strokeOpacity=".34" strokeWidth="1.5" strokeDasharray="5 9"/>
-              <path className="systems-wire" d="M115 260V402H235V352M255 260V168H115" stroke="#72F4E5" strokeOpacity=".24" strokeWidth="1.5" strokeDasharray="4 8"/>
-              <g className="systems-node systems-node--sap" transform="translate(48 214)"><rect width="134" height="92" rx="8" fill="#101E25" stroke="#72F4E5" strokeOpacity=".7"/><text x="18" y="31" fill="#72F4E5" fontSize="10" letterSpacing="2">01 / SOURCE</text><text x="18" y="59" fill="#F3F5EF" fontSize="22" fontWeight="600">SAP</text><text x="18" y="77" fill="#9BAEAA" fontSize="9">OPERATIONS DATA</text></g>
-              <g className="systems-node systems-node--tms" transform="translate(188 214)"><rect width="134" height="92" rx="8" fill="#101E25" stroke="#72F4E5" strokeOpacity=".7"/><text x="18" y="31" fill="#72F4E5" fontSize="10" letterSpacing="2">02 / ROUTING</text><text x="18" y="59" fill="#F3F5EF" fontSize="22" fontWeight="600">TMS</text><text x="18" y="77" fill="#9BAEAA" fontSize="9">FLOW CONTROL</text></g>
-              <g className="systems-node systems-node--python" transform="translate(368 214)"><rect width="150" height="92" rx="8" fill="#14251F" stroke="#C9F36A" strokeOpacity=".8"/><text x="18" y="31" fill="#C9F36A" fontSize="10" letterSpacing="2">03 / ENGINE</text><text x="18" y="59" fill="#F3F5EF" fontSize="22" fontWeight="600">PYTHON</text><text x="18" y="77" fill="#B3C2A9" fontSize="9">AUTOMATION</text></g>
-              <g className="systems-node systems-node--data" transform="translate(568 214)"><rect width="144" height="92" rx="8" fill="#101E25" stroke="#72F4E5" strokeOpacity=".7"/><text x="18" y="31" fill="#72F4E5" fontSize="10" letterSpacing="2">04 / OUTPUT</text><text x="18" y="59" fill="#F3F5EF" fontSize="22" fontWeight="600">INSIGHTS</text><text x="18" y="77" fill="#9BAEAA" fontSize="9">DATA / DECISIONS</text></g>
-              <g className="systems-satellite" transform="translate(318 32)"><rect width="124" height="48" rx="6" fill="#101E25" stroke="#72F4E5" strokeOpacity=".45"/><text x="15" y="20" fill="#9BAEAA" fontSize="8" letterSpacing="1.5">INTEGRATION</text><text x="15" y="36" fill="#F3F5EF" fontSize="12">API / CONNECT</text></g>
-              <g className="systems-satellite" transform="translate(470 376)"><rect width="124" height="48" rx="6" fill="#101E25" stroke="#72F4E5" strokeOpacity=".45"/><text x="15" y="20" fill="#9BAEAA" fontSize="8" letterSpacing="1.5">ANALYTICS</text><text x="15" y="36" fill="#F3F5EF" fontSize="12">SQL / POWER BI</text></g>
-              <g className="systems-satellite" transform="translate(172 376)"><rect width="124" height="48" rx="6" fill="#101E25" stroke="#72F4E5" strokeOpacity=".45"/><text x="15" y="20" fill="#9BAEAA" fontSize="8" letterSpacing="1.5">INTERACTION</text><text x="15" y="36" fill="#F3F5EF" fontSize="12">WEB / 3D</text></g>
-              <circle className="systems-pulse" cx="115" cy="260" r="5" fill="#C9F36A" filter="url(#sysGlow)"/><circle className="systems-pulse systems-pulse--two" cx="115" cy="260" r="3" fill="#72F4E5"/>
-              <circle cx="255" cy="260" r="4" fill="#72F4E5"/><circle cx="443" cy="260" r="4" fill="#C9F36A"/><circle cx="645" cy="260" r="4" fill="#72F4E5"/>
+              <path className="systems-wire" d="M255 260V112H380V74M380 112H525V168M380 260V402H525V352M525 260V168M525 260H645" stroke="#F4AE72" strokeOpacity=".34" strokeWidth="1.5" strokeDasharray="5 9"/>
+              <path className="systems-wire" d="M115 260V402H235V352M255 260V168H115" stroke="#F4AE72" strokeOpacity=".24" strokeWidth="1.5" strokeDasharray="4 8"/>
+              <g className="systems-node systems-node--sap" transform="translate(48 214)"><rect width="134" height="92" rx="8" fill="#221B13" stroke="#F4AE72" strokeOpacity=".7"/><text x="18" y="31" fill="#F4AE72" fontSize="10" letterSpacing="2">01 / SOURCE</text><text x="18" y="59" fill="#F9F3EB" fontSize="22" fontWeight="600">SAP</text><text x="18" y="77" fill="#B1A498" fontSize="9">OPERATIONS DATA</text></g>
+              <g className="systems-node systems-node--tms" transform="translate(188 214)"><rect width="134" height="92" rx="8" fill="#221B13" stroke="#F4AE72" strokeOpacity=".7"/><text x="18" y="31" fill="#F4AE72" fontSize="10" letterSpacing="2">02 / ROUTING</text><text x="18" y="59" fill="#F9F3EB" fontSize="22" fontWeight="600">TMS</text><text x="18" y="77" fill="#B1A498" fontSize="9">FLOW CONTROL</text></g>
+              <g className="systems-node systems-node--python" transform="translate(368 214)"><rect width="150" height="92" rx="8" fill="#251B14" stroke="#F3806A" strokeOpacity=".8"/><text x="18" y="31" fill="#F3806A" fontSize="10" letterSpacing="2">03 / ENGINE</text><text x="18" y="59" fill="#F9F3EB" fontSize="22" fontWeight="600">PYTHON</text><text x="18" y="77" fill="#C0B5AB" fontSize="9">AUTOMATION</text></g>
+              <g className="systems-node systems-node--data" transform="translate(568 214)"><rect width="144" height="92" rx="8" fill="#221B13" stroke="#F4AE72" strokeOpacity=".7"/><text x="18" y="31" fill="#F4AE72" fontSize="10" letterSpacing="2">04 / OUTPUT</text><text x="18" y="59" fill="#F9F3EB" fontSize="22" fontWeight="600">INSIGHTS</text><text x="18" y="77" fill="#B1A498" fontSize="9">DATA / DECISIONS</text></g>
+              <g className="systems-satellite" transform="translate(318 32)"><rect width="124" height="48" rx="6" fill="#221B13" stroke="#F4AE72" strokeOpacity=".45"/><text x="15" y="20" fill="#B1A498" fontSize="8" letterSpacing="1.5">INTEGRATION</text><text x="15" y="36" fill="#F9F3EB" fontSize="12">API / CONNECT</text></g>
+              <g className="systems-satellite" transform="translate(470 376)"><rect width="124" height="48" rx="6" fill="#221B13" stroke="#F4AE72" strokeOpacity=".45"/><text x="15" y="20" fill="#B1A498" fontSize="8" letterSpacing="1.5">ANALYTICS</text><text x="15" y="36" fill="#F9F3EB" fontSize="12">SQL / POWER BI</text></g>
+              <g className="systems-satellite" transform="translate(172 376)"><rect width="124" height="48" rx="6" fill="#221B13" stroke="#F4AE72" strokeOpacity=".45"/><text x="15" y="20" fill="#B1A498" fontSize="8" letterSpacing="1.5">INTERACTION</text><text x="15" y="36" fill="#F9F3EB" fontSize="12">WEB / 3D</text></g>
+              <circle className="systems-pulse" cx="115" cy="260" r="5" fill="#F3806A" filter="url(#sysGlow)"/><circle className="systems-pulse systems-pulse--two" cx="115" cy="260" r="3" fill="#F4AE72"/>
+              <circle cx="255" cy="260" r="4" fill="#F4AE72"/><circle cx="443" cy="260" r="4" fill="#F3806A"/><circle cx="645" cy="260" r="4" fill="#F4AE72"/>
             </svg>
             <div className="systems-architecture-foot"><span>INPUT → PROCESS → OUTPUT</span><span>SYS.MAP / 001</span></div>
           </div>
           <span className="systems-transition-index">ENGINEERING · AUTOMATION · DATA</span>
+          </div>
         </section>
 
         <section className="horizontal-panel intro-band" id="about">
           <SectionAgentMotion/>
           <div className="ghost-word on-light" aria-hidden="true" data-from="30" data-to="-30">ABOUT</div>
           <VisualPanel type="about" className="about-visual"/>
-          <div className="intro-meta reveal"><span>01 / A LITTLE ABOUT ME</span><span>LIMA, PERÚ · 2026</span></div>
-          <div className="intro-layout">
-            <h2 className="reveal">{labels.intro} <em>{labels.accent}</em></h2>
-            <div className="intro-aside reveal">
-              <span className="tiny-cross">✳</span>
-              <p>Soy estudiante de Ingeniería de Sistemas en UPN y Planner TMS. Me muevo entre operaciones, automatización, desarrollo y creatividad digital.</p>
-              <p>Me interesa entender problemas complejos y convertirlos en experiencias, sistemas y soluciones que tengan sentido.</p>
-              <div className="about-tags"><span>OPERATIONS</span><span>AUTOMATION</span><span>DEVELOPMENT</span><span>DIGITAL CREATIVITY</span></div>
+          <div className="panel-fit about-fit">
+            <div className="intro-meta reveal"><span>01 / A LITTLE ABOUT ME</span><span>LIMA, PERÚ · 2026</span></div>
+            <div className="intro-layout">
+              <h2 className="reveal">{labels.intro} <em>{labels.accent}</em></h2>
+              <div className="intro-aside reveal">
+                <p>Soy estudiante de Ingeniería de Sistemas en UPN y Planner TMS. Me muevo entre operaciones, automatización, desarrollo y creatividad digital.</p>
+                <p>Me interesa entender problemas complejos y convertirlos en experiencias, sistemas y soluciones que tengan sentido.</p>
+                <div className="about-tags"><span>OPERATIONS</span><span>AUTOMATION</span><span>DEVELOPMENT</span><span>DIGITAL CREATIVITY</span></div>
+                <a href="#work" className="text-link">CONOCE LO QUE CONSTRUYO <span>↘</span></a>
+              </div>
+            </div>
+            <div className="intro-foot">
               <div className="portfolio-stats">
                 <div><strong>{projects.length.toString().padStart(2,"0")}</strong><span>{language === "es" ? "Proyectos" : "Projects"}</span></div>
                 <div><strong>{capabilities.length.toString().padStart(2,"0")}</strong><span>{language === "es" ? "Áreas" : "Focus areas"}</span></div>
@@ -580,15 +498,15 @@ export default function App() {
                 <article className="journey-item"><i aria-hidden="true"/><div><strong>Ingeniería de Sistemas</strong><span>Universidad Privada del Norte · En formación</span></div></article>
                 <article className="journey-item"><i aria-hidden="true"/><div><strong>Operaciones y tecnología</strong><span>Planner TMS · Procesos, coordinación y mejora operativa</span></div></article>
               </div>
-              <a href="#work" className="text-link">CONOCE LO QUE CONSTRUYO <span>↘</span></a>
             </div>
           </div>
-          <span className="panel-index">01 — 04</span>
+          <span className="panel-index">01 — 05</span>
         </section>
 
         <section className="horizontal-panel work-section" id="work">
           <SectionAgentMotion/>
           <div className="ghost-word on-dark" aria-hidden="true" data-from="4" data-to="-40">SELECTED WORK</div>
+          <div className="panel-fit work-fit">
           <div className="section-heading reveal">
             <div><span className="section-kicker">02 / SELECTED WORK</span><h2 className="mask-title agent-controlled">{labels.work}<br/><em>{labels.workAccent}</em></h2></div>
             <p>Una selección de proyectos donde la ingeniería, el diseño y la curiosidad se convierten en algo tangible.</p>
@@ -597,14 +515,17 @@ export default function App() {
             {[["ALL",labels.all],["AUTOMATION",labels.automation],["3D",labels.threeD],["WEB",labels.web],["DATA",labels.data]].map(([key,label])=><button key={key} type="button" className={projectFilter===key?"is-active":""} aria-pressed={projectFilter===key} onClick={()=>setProjectFilter(key)}>{label}</button>)}
           </div>
           <WorksWheel key={projectFilter} items={filteredProjects} onSelect={setActiveProject} label={language === "es" ? "Obras '26" : "Selected work"} />
-          <div className="work-footnote"><span>FOUR EXPERIMENTS. ONE CURIOSITY.</span><span>KEEP MOVING →</span></div>
-          <span className="panel-index">02 — 04</span>
+          <div className="work-footnote"><span>EIGHT EXPERIMENTS. ONE CURIOSITY.</span><span>KEEP MOVING →</span></div>
+          </div>
+          <span className="panel-index">02 — 05</span>
         </section>
 
         <section className="horizontal-panel capabilities-section" id="capabilities">
           <SectionAgentMotion/>
           <div className="ghost-word on-light" aria-hidden="true" data-from="30" data-to="-30">CRAFT</div>
+          <div className="panel-fit capabilities-fit">
           <div className="capabilities-heading reveal"><span className="section-kicker">03 / WHAT I DO</span><h2 className="mask-title agent-controlled">Different tools.<br/><em>One mindset.</em></h2><VisualPanel type="capabilities" className="capabilities-visual"/></div>
+          <div className="capability-grid">
           {capabilities.map((item,index)=><article className="capability-row" key={item.id}>
             <div className="capability-number">{item.id}</div>
             <div className="capability-copy"><span>{item.title}</span><h3>{item.headline}</h3><p>{item.copy}</p><small>{item.stack}</small></div>
@@ -612,6 +533,15 @@ export default function App() {
               <CapabilityGraphic index={index}/>
             </div>
           </article>)}
+          </div>
+          </div>
+          <span className="panel-index">03 — 05</span>
+        </section>
+
+        <section className="horizontal-panel toolkit-section" id="toolkit" aria-label="Herramientas y notas de aprendizaje">
+          <SectionAgentMotion/>
+          <div className="ghost-word on-light" aria-hidden="true" data-from="30" data-to="-30">TOOLKIT</div>
+          <div className="panel-fit toolkit-fit">
           <div className="skills-overview">
             <div><span className="skills-kicker">TOOLKIT / 001</span><h3>{labels.toolkit}<br/><em>{labels.toolkitAccent}</em></h3><p>Herramientas aplicadas en proyectos, automatizaciones y experiencias digitales.</p></div>
             <div className="skills-groups">
@@ -628,14 +558,16 @@ export default function App() {
               <article><span>03 / DATA</span><h4>{language === "es" ? "De registros a decisiones" : "From records to decisions"}</h4><p>{language === "es" ? "Ordenar datos, modelarlos y convertirlos en indicadores comprensibles." : "Organize data, model it and turn it into understandable indicators."}</p></article>
             </div>
           </section>
-          <span className="panel-index">03 — 04</span>
+          </div>
+          <span className="panel-index">04 — 05</span>
         </section>
 
         <footer className="horizontal-panel contact-section" id="contact">
           <SectionAgentMotion/>
           <div className="ghost-word on-light" aria-hidden="true" data-from="34" data-to="-20">HELLO</div>
           <VisualPanel type="contact" className="contact-visual"/>
-          <div className="contact-top"><span>04 / OPEN FOR WHAT'S NEXT</span><span>LET'S MAKE SOMETHING MATTER.</span></div>
+          <div className="panel-fit contact-fit">
+          <div className="contact-top"><span>05 / OPEN FOR WHAT'S NEXT</span><span>LET'S MAKE SOMETHING MATTER.</span></div>
           <h2 className="reveal">Have an idea?<br/><em>Let's build it.</em></h2>
           <p className="contact-lead reveal">Cuéntame qué estás imaginando y lo convertimos en algo que funcione.</p>
           <section className="github-showcase" aria-labelledby="github-showcase-title">
@@ -659,9 +591,12 @@ export default function App() {
             <a className="contact-main-link" href="https://github.com/Alejandro-QV" target="_blank" rel="noopener noreferrer" aria-label="Abrir perfil de GitHub de Alejandro">EXPLORE MY GITHUB <span>↗</span></a>
             <div><a href="https://github.com/Alejandro-QV/Portafolio" target="_blank" rel="noopener noreferrer">PORTFOLIO REPOSITORY ↗</a><span>DESIGNED & BUILT BY ALEJANDRO QV · 2026</span></div>
           </div>
-          <span className="panel-index">04 — 04</span>
+          </div>
+          <span className="panel-index">05 — 05</span>
         </footer>
       </div>
+      <div className="stack-seam" aria-hidden="true"></div>
+    </div>
     </div>
   </main>
     <ProjectModal project={activeProject} onClose={() => setActiveProject(null)}/>

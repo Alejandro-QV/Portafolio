@@ -1,0 +1,272 @@
+/* =====================================================================
+   layout-stack.css — fuente única de verdad para el tamaño de las secciones
+   y la paleta cálida. Se carga DESPUÉS de global.css.
+
+   Reglas del sistema
+   1. Todas las secciones miden exactamente lo mismo: 100svh x 100% (modo pila).
+   2. Nada se corta ni se sobrepone: el contenido vive en .panel-fit y,
+      si no cabe, App.jsx lo reduce (zoom) lo justo. Solo los fondos
+      (.ghost-word, .section-visual, .systems-transition-backdrop) van detrás.
+   3. Pantallas pequeñas / "reducir movimiento": flujo vertical normal,
+      mismo ancho, alto mínimo 100svh y SIN recortes.
+   ===================================================================== */
+
+/* ---------- Paleta cálida ---------------------------------------------
+   espresso  #0E0907  fondo oscuro        paper   #F7EFE5  fondo claro
+   cocoa     #150F0C  superficies         sand    #EFDFCB  fondo claro 2
+   ember     #F2784B  acento principal    amber   #F4AE72  acento 2
+   honey     #FFD38C  acento 3 / brillo   clay    #B5532F  texto de acento
+   mocha     #6B5446  texto sobre claro   stone   #A6978A  texto sobre oscuro
+------------------------------------------------------------------------ */
+:root {
+  --espresso: #0E0907;
+  --cocoa: #150F0C;
+  --paper: #F7EFE5;
+  --sand: #EFDFCB;
+  --ember: #F2784B;
+  --amber: #F4AE72;
+  --honey: #FFD38C;
+  --clay: #B5532F;
+  --mocha: #6B5446;
+  --stone: #A6978A;
+
+  --ink: var(--espresso);
+  --acid: var(--ember);
+  --cyan: var(--amber);
+  --blue: var(--honey);
+  --muted: var(--stone);
+
+  --pad-top: clamp(76px, 11vh, 112px);
+  --pad-bottom: clamp(24px, 5vh, 52px);
+  --pad-x: clamp(24px, 6vw, 96px);
+  --content-max: 1400px;
+}
+::selection { background: var(--ember); color: var(--espresso); }
+.scroll-progress { background: linear-gradient(90deg, var(--amber), var(--ember)); }
+
+/* Fondos de cada sección (claro / oscuro alternados) */
+html .site-shell .intro-band { background: var(--paper); }
+html .site-shell .capabilities-section { background: var(--paper); }
+html .site-shell .toolkit-section { background: var(--sand); color: #1B100C; }
+html .site-shell .work-section,
+html .site-shell .systems-transition { background: var(--cocoa); }
+html .site-shell .contact-section { background: linear-gradient(140deg, #F6BE8A 0%, #EE8F5E 55%, #E2663F 100%); color: #1B100C; }
+html .site-shell .contact-section h2 { color: #1B100C; }
+html .site-shell .contact-section h2 em { color: #FFF4E6; }
+
+/* ---------- Contenedores de la pila ---------------------------------- */
+html .site-shell .horizontal-viewport { overflow: visible !important; }
+html .site-shell { overflow: visible !important; }
+
+/* Modo flujo (por defecto): una sección debajo de otra, sin recortes */
+html .site-shell .horizontal-track > .horizontal-panel {
+  box-sizing: border-box !important;
+  position: relative !important;
+  display: block !important;
+  flex: 0 0 auto !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  height: auto !important;
+  min-height: 100svh !important;
+  max-height: none !important;
+  padding: var(--pad-top) var(--pad-x) var(--pad-bottom) !important;
+  overflow-x: clip !important;      /* solo recorta fondos decorativos, nunca el contenido */
+  overflow-y: visible !important;
+  contain: none !important;
+  isolation: isolate;
+  transform: none !important;
+  gap: 0 !important;
+  clip-path: none;
+}
+html .site-shell .horizontal-track > .agent-intro-panel {
+  padding: 0 !important;
+  overflow: hidden !important;
+  height: 100svh !important;
+}
+html .site-shell .horizontal-track > .horizontal-panel > * { max-height: none; }
+
+.panel-fit {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(12px, 2.4vh, 28px);
+  width: 100%;
+  max-width: var(--content-max);
+  min-height: calc(100svh - var(--pad-top) - var(--pad-bottom));
+  margin: 0 auto;
+  transform-origin: 50% 50%;
+}
+.panel-fit > * { flex-shrink: 0; min-width: 0; max-width: 100%; margin-top: 0 !important; margin-bottom: 0 !important; }
+.panel-fit h1, .panel-fit h2, .panel-fit h3, .panel-fit h4, .panel-fit p,
+.panel-fit a, .panel-fit span, .panel-fit small, .panel-fit strong { overflow-wrap: break-word; }
+.panel-fit .reveal { opacity: 1; transform: none; }
+
+/* Modo pila: pantallas ≥1000x680 con movimiento permitido */
+/* position:sticky exige que ningún ancestro sea contenedor de scroll: body tenía overflow-x:hidden
+   (lo que lo vuelve overflow-y:auto). Sin !important para que el bloqueo del modal (inline) siga mandando. */
+html.stack-mode body { overflow-x: visible; overflow-y: visible; }
+html.stack-mode .stack-scroller { height: calc(100svh * var(--stack-len, 7)); overflow-x: clip; }
+html.stack-mode .site-shell .horizontal-viewport {
+  position: sticky !important;
+  top: 0;
+  height: 100svh !important;
+  overflow: hidden !important;
+}
+html.stack-mode .site-shell .horizontal-track {
+  display: block !important;
+  position: relative !important;
+  height: 100svh !important;
+  width: 100% !important;
+  transform: none !important;
+}
+html.stack-mode .site-shell .horizontal-track > .horizontal-panel {
+  position: absolute !important;
+  inset: 0 !important;
+  height: 100svh !important;
+  min-height: 100svh !important;
+  max-height: 100svh !important;
+  overflow: hidden !important;
+  --g: 0%;
+  /* Dos "puertas": el centro se abre a medida que avanza --g (0% a 50%) */
+  clip-path: polygon(0 0, calc(50% - var(--g)) 0, calc(50% - var(--g)) 100%, calc(50% + var(--g)) 100%, calc(50% + var(--g)) 0, 100% 0, 100% 100%, 0 100%);
+}
+html.stack-mode .site-shell .horizontal-track > .horizontal-panel:not(.is-current) { pointer-events: none; }
+html.stack-mode .site-shell .horizontal-track > .horizontal-panel.is-hidden { visibility: hidden; }
+html.stack-mode .panel-fit { height: 100%; min-height: 0; }
+html.stack-mode .navigation { position: fixed; }
+
+/* Costura luminosa central de la transición */
+.stack-seam { display: none; }
+html.stack-mode .stack-seam {
+  display: block;
+  position: absolute; z-index: 300; left: 50%; top: 0;
+  width: 2px; height: 100%; margin-left: -1px;
+  transform-origin: 50% 50%; opacity: 0; pointer-events: none;
+  background: linear-gradient(180deg, transparent, var(--amber) 18%, var(--ember) 50%, var(--amber) 82%, transparent);
+  box-shadow: 0 0 22px 3px rgba(242, 120, 75, .55);
+}
+
+/* ---------- Fondos: nunca sobre el contenido -------------------------- */
+/* Reglas viejas de global.css los dejaban en el flujo (position:relative) y empujaban el contenido. */
+html .site-shell .horizontal-panel > .ghost-word { position: absolute !important; display: block; left: 0; bottom: -.09em; top: auto; margin: 0 !important; }
+html .site-shell .work-section > .ghost-word { top: 2vh; bottom: auto; }
+html .site-shell .horizontal-panel > .page-agent-layer { position: absolute !important; inset: 0 !important; }
+html .site-shell .horizontal-panel > .systems-transition-backdrop { position: absolute !important; inset: 0 !important; }
+html .site-shell .horizontal-panel > .panel-index {
+  position: absolute !important; right: var(--pad-x); bottom: clamp(10px, 2vh, 22px);
+  left: auto !important; top: auto !important; margin: 0 !important; z-index: 3;
+}
+.horizontal-panel > .ghost-word { z-index: 0; opacity: .5; }
+html .site-shell .horizontal-panel .section-visual {
+  position: absolute !important; inset: 0 !important;
+  width: 100% !important; height: 100% !important; margin: 0 !important;
+  transform: none !important; opacity: .13 !important;
+  pointer-events: none !important; z-index: 0 !important;
+}
+html .site-shell .panel-fit .section-visual { z-index: -1 !important; }
+.section-visual .visual-caption { display: none; }
+.section-visual svg { width: 100%; height: 100%; max-width: none; }
+
+/* ---------- 00 · Sistemas -------------------------------------------- */
+.systems-fit {
+  display: grid !important;
+  grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+  grid-template-rows: 1fr auto;
+  gap: clamp(16px, 3vh, 36px) clamp(24px, 4vw, 64px);
+  align-items: center;
+}
+.systems-fit .systems-transition-copy { max-width: none; align-self: center; }
+.systems-fit h2 { font-size: clamp(2.2rem, min(5.4vw, 9vh), 5.4rem); line-height: .95; margin: 14px 0; }
+.systems-fit p { font-size: clamp(.84rem, 1.7vh, 1rem); }
+.systems-terminal { margin-top: clamp(10px, 2vh, 22px); }
+.systems-fit .systems-architecture { max-width: none; width: 100%; justify-self: stretch; transform: none; }
+.systems-fit .systems-map { width: 100%; height: auto; max-height: 46vh; }
+.systems-fit .systems-transition-index { grid-column: 1 / -1; position: static; align-self: end; }
+
+/* ---------- 01 · Sobre mí -------------------------------------------- */
+.about-fit .intro-meta { margin: 0; }
+.about-fit .intro-layout {
+  display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, .75fr);
+  gap: clamp(24px, 5vw, 80px); align-items: center; padding-top: 0;
+}
+.about-fit .intro-layout h2 { font-size: clamp(2.1rem, min(5.4vw, 9.6vh), 6rem); line-height: 1; }
+.about-fit .intro-aside { max-width: none; margin: 0; font-size: clamp(.8rem, 1.7vh, .98rem); line-height: 1.65; }
+.about-fit .intro-aside p { margin: 0 0 clamp(8px, 1.6vh, 16px); }
+.about-fit .tiny-cross { display: none; }
+.about-fit .about-tags { margin: clamp(8px, 1.6vh, 16px) 0; }
+.about-fit .intro-foot {
+  display: grid; grid-template-columns: auto minmax(0, 1fr);
+  gap: clamp(20px, 5vw, 72px); align-items: start;
+  padding-top: clamp(10px, 2vh, 22px); border-top: 1px solid rgba(26, 14, 10, .2);
+}
+.about-fit .portfolio-stats { margin: 0; }
+.about-fit .journey-block { margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 28px; }
+.about-fit .journey-label { grid-column: 1 / -1; }
+.about-fit .journey-item { margin: 0; }
+
+/* ---------- 02 · Trabajo --------------------------------------------- */
+.work-fit { gap: clamp(8px, 1.6vh, 18px); justify-content: flex-start; }
+.work-fit .section-heading { display: flex; justify-content: space-between; align-items: end; gap: 24px; margin: 0; max-width: none; }
+.work-fit .section-heading h2 { font-size: clamp(2.2rem, min(5.6vw, 9vh), 5.6rem); line-height: .9; margin: 8px 0 0; }
+.work-fit .section-heading > p { max-width: 340px; margin: 0; font-size: clamp(.78rem, 1.5vh, .9rem); line-height: 1.6; }
+.work-fit .project-filters { margin: 0; flex-wrap: wrap; }
+.work-fit .works-wheel { flex: 1 1 0; height: auto; min-height: clamp(240px, 36vh, 520px); }
+.work-fit .work-footnote { margin: 0; padding-top: 10px; }
+
+/* ---------- 03 · Especialidades -------------------------------------- */
+.capabilities-fit .capabilities-heading { margin: 0; display: flex; justify-content: space-between; align-items: end; gap: 24px; position: static; }
+.capabilities-fit .capabilities-heading h2 { font-size: clamp(2.2rem, min(5.4vw, 9vh), 5.4rem); line-height: .92; margin: 8px 0 0; }
+.capability-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(14px, 2.4vw, 36px); }
+.capability-grid .capability-row {
+  display: flex !important; flex-direction: column; align-items: stretch; gap: clamp(8px, 1.6vh, 16px);
+  grid-column: auto !important; grid-row: auto !important; position: relative !important; transform: none !important;
+  flex: none !important; width: auto !important; height: auto !important; max-height: none !important;
+  min-height: 0 !important; padding: clamp(14px, 2.6vh, 28px) !important;
+  border: 1px solid rgba(26, 14, 10, .2); background: rgba(255, 255, 255, .35);
+}
+.capability-grid .capability-number, .capability-grid .capability-copy, .capability-grid .capability-graphic { grid-column: auto !important; grid-row: auto !important; width: 100%; }
+.capability-grid .capability-number { order: -1; padding: 0; align-self: flex-start; }
+.capability-grid .capability-copy h3 { font-size: clamp(1.3rem, min(2.3vw, 4.2vh), 2.3rem); line-height: 1; margin: 8px 0; max-width: none; }
+.capability-grid .capability-copy p { font-size: clamp(.78rem, 1.55vh, .9rem); line-height: 1.6; margin: 0; max-width: none; }
+.capability-grid .capability-copy small { margin-top: clamp(8px, 1.6vh, 16px); }
+.capability-grid .capability-graphic { height: clamp(76px, 15vh, 150px); }
+
+/* ---------- 04 · Herramientas y notas -------------------------------- */
+.toolkit-fit { gap: clamp(18px, 4vh, 44px); }
+.toolkit-fit .skills-overview { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: clamp(20px, 4vw, 64px); align-items: start; margin: 0; padding: 0; }
+.toolkit-fit .skills-overview h3 { font-size: clamp(1.8rem, min(3.6vw, 6.4vh), 3.6rem); line-height: 1; margin: 10px 0; }
+.toolkit-fit .skills-overview p { font-size: clamp(.8rem, 1.6vh, .94rem); line-height: 1.6; }
+.toolkit-fit .skills-groups { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(12px, 2vw, 28px); }
+.toolkit-fit .skills-groups p { display: flex; flex-wrap: wrap; gap: 6px; }
+.toolkit-fit .learning-notes { display: grid; grid-template-columns: minmax(0, .6fr) minmax(0, 1.4fr); gap: clamp(20px, 4vw, 64px); align-items: start; margin: 0; padding: clamp(14px, 3vh, 30px) 0 0; border-top: 1px solid rgba(26, 14, 10, .2); }
+.toolkit-fit .learning-notes h3 { font-size: clamp(1.4rem, min(2.4vw, 4.4vh), 2.4rem); line-height: 1.05; margin: 8px 0; }
+.toolkit-fit .learning-note-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(12px, 2vw, 28px); }
+.toolkit-fit .learning-note-grid h4 { font-size: clamp(.95rem, 2vh, 1.2rem); line-height: 1.2; }
+.toolkit-fit .learning-note-grid p { font-size: clamp(.76rem, 1.5vh, .88rem); line-height: 1.55; }
+
+/* ---------- 05 · Contacto --------------------------------------------- */
+.contact-fit .contact-top { margin: 0; }
+.contact-fit h2, .contact-fit .contact-lead { align-self: flex-start; text-align: left; margin-left: 0 !important; }
+.contact-fit h2 { font-size: clamp(2.4rem, min(6vw, 10.5vh), 6.4rem); line-height: .92; margin: 0; }
+.contact-fit .contact-lead { margin: 0; max-width: 560px; font-size: clamp(.84rem, 1.7vh, 1rem); }
+.contact-fit .github-showcase { margin: 0; padding: 0; }
+.contact-fit .github-repo-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(10px, 1.6vw, 20px); }
+.contact-fit .github-repo-card { min-height: 0; padding: clamp(12px, 2vh, 20px); }
+.contact-fit .github-repo-card p { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin: 6px 0; }
+.contact-fit .contact-bottom { margin: 0; }
+
+/* ---------- Adaptación a pantallas pequeñas (flujo vertical) ---------- */
+@media (max-width: 999px) {
+  .systems-fit, .about-fit .intro-layout, .about-fit .intro-foot, .toolkit-fit .skills-overview,
+  .toolkit-fit .learning-notes { grid-template-columns: minmax(0, 1fr); }
+  .capability-grid, .toolkit-fit .skills-groups, .toolkit-fit .learning-note-grid,
+  .contact-fit .github-repo-grid, .about-fit .journey-block { grid-template-columns: minmax(0, 1fr); }
+  .work-fit .section-heading, .capabilities-fit .capabilities-heading { flex-direction: column; align-items: flex-start; }
+  .work-fit .works-wheel { min-height: 420px; }
+  .panel-fit { gap: 22px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stack-seam { display: none !important; }
+}

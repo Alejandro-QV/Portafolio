@@ -9,39 +9,39 @@ const RAYS = Array.from({ length: 12 }, (_, i) => { const a = (i / 12) * Math.PI
 
 export function ContactGraphic() {
   return <svg className="visual-art visual-art-contact" viewBox="0 0 800 500" role="presentation">
-    <g className="ab-rot"><circle cx="400" cy="250" r="150" fill="none" stroke="#425b34" strokeOpacity=".28" strokeDasharray="2 9" /></g>
-    <g className="ab-rot ab-rot-r"><circle cx="400" cy="250" r="205" fill="none" stroke="#425b34" strokeOpacity=".2" strokeDasharray="1 12" /></g>
-    {[[250, 120], [520, 110], [330, 380], [560, 400], [90, 120], [730, 130]].map(([x, y], i) => <path key={i} className="a-twinkle" style={{ animationDelay: `${-i * .6}s` }} d={`M${x - 5} ${y}H${x + 5}M${x} ${y - 5}V${y + 5}`} stroke="#253d27" strokeWidth="1.6" strokeLinecap="round" />)}
+    <g className="ab-rot"><circle cx="400" cy="250" r="150" fill="none" stroke="#5B3D34" strokeOpacity=".28" strokeDasharray="2 9" /></g>
+    <g className="ab-rot ab-rot-r"><circle cx="400" cy="250" r="205" fill="none" stroke="#5B3D34" strokeOpacity=".2" strokeDasharray="1 12" /></g>
+    {[[250, 120], [520, 110], [330, 380], [560, 400], [90, 120], [730, 130]].map(([x, y], i) => <path key={i} className="a-twinkle" style={{ animationDelay: `${-i * .6}s` }} d={`M${x - 5} ${y}H${x + 5}M${x} ${y - 5}V${y + 5}`} stroke="#3D2C25" strokeWidth="1.6" strokeLinecap="round" />)}
 
-    <text x="150" y="160" textAnchor="middle" fill="#253d27" fontSize="12" fontFamily="monospace" letterSpacing="1.5">YOUR IDEA</text>
-    <text x="660" y="178" textAnchor="middle" fill="#253d27" fontSize="12" fontFamily="monospace" letterSpacing="1.5">MY TOOLKIT</text>
+    <text x="150" y="160" textAnchor="middle" fill="#3D2C25" fontSize="12" fontFamily="monospace" letterSpacing="1.5">YOUR IDEA</text>
+    <text x="660" y="178" textAnchor="middle" fill="#3D2C25" fontSize="12" fontFamily="monospace" letterSpacing="1.5">MY TOOLKIT</text>
 
     {/* idea: chispa con rayos */}
-    <g className="ab-rot ab-rot-fast">{RAYS.map(([x1, y1, x2, y2], i) => <path key={i} d={`M${x1} ${y1}L${x2} ${y2}`} stroke="#425b34" strokeWidth="2" strokeLinecap="round" />)}</g>
-    <g className="a-breathe"><circle cx="150" cy="250" r="27" fill="#f4f5dc" stroke="#253d27" strokeWidth="3" /><text x="150" y="261" textAnchor="middle" fill="#253d27" fontSize="30" fontWeight="700" fontFamily="monospace">?</text></g>
-    {[[196, 232, 3], [210, 224, 4.5], [226, 214, 6]].map(([x, y, r], i) => <circle key={i} className="ct-bubble" cx={x} cy={y} r={r} fill="#f4f5dc" stroke="#425b34" strokeWidth="1.4" style={{ animationDelay: `${i * .3}s` }} />)}
+    <g className="ab-rot ab-rot-fast">{RAYS.map(([x1, y1, x2, y2], i) => <path key={i} d={`M${x1} ${y1}L${x2} ${y2}`} stroke="#5B3D34" strokeWidth="2" strokeLinecap="round" />)}</g>
+    <g className="a-breathe"><circle cx="150" cy="250" r="27" fill="#F4F5DC" stroke="#3D2C25" strokeWidth="3" /><text x="150" y="261" textAnchor="middle" fill="#3D2C25" fontSize="30" fontWeight="700" fontFamily="monospace">?</text></g>
+    {[[196, 232, 3], [210, 224, 4.5], [226, 214, 6]].map(([x, y, r], i) => <circle key={i} className="ct-bubble" cx={x} cy={y} r={r} fill="#F4F5DC" stroke="#5B3D34" strokeWidth="1.4" style={{ animationDelay: `${i * .3}s` }} />)}
 
     {/* puente y corchetes */}
-    <path className="a-dash a-dash14" d={BRIDGE} stroke="#f4f5dc" strokeWidth="2" strokeDasharray="5 9" fill="none" />
-    <g className="ct-l"><path d="M262 190L322 250L262 310" fill="none" stroke="#253d27" strokeWidth="5" strokeLinecap="square" /><path d="M246 206L296 250L246 294" fill="none" stroke="#6d8a4a" strokeWidth="2" /></g>
-    <g className="ct-r"><path d="M538 190L478 250L538 310" fill="none" stroke="#253d27" strokeWidth="5" strokeLinecap="square" /><path d="M554 206L504 250L554 294" fill="none" stroke="#6d8a4a" strokeWidth="2" /></g>
-    <circle className="ct-wave" cx="400" cy="250" r="18" fill="none" stroke="#253d27" strokeWidth="2" />
-    <circle className="ct-wave" cx="400" cy="250" r="18" fill="none" stroke="#253d27" strokeWidth="2" style={{ animationDelay: "1.4s" }} />
-    <circle cx="400" cy="250" r="18" fill="#eaf1cf" stroke="#405b31" strokeWidth="3" /><circle className="a-ping" cx="400" cy="250" r="6" fill="#5f8a3a" />
+    <path className="a-dash a-dash14" d={BRIDGE} stroke="#F4F5DC" strokeWidth="2" strokeDasharray="5 9" fill="none" />
+    <g className="ct-l"><path d="M262 190L322 250L262 310" fill="none" stroke="#3D2C25" strokeWidth="5" strokeLinecap="square" /><path d="M246 206L296 250L246 294" fill="none" stroke="#8A564A" strokeWidth="2" /></g>
+    <g className="ct-r"><path d="M538 190L478 250L538 310" fill="none" stroke="#3D2C25" strokeWidth="5" strokeLinecap="square" /><path d="M554 206L504 250L554 294" fill="none" stroke="#8A564A" strokeWidth="2" /></g>
+    <circle className="ct-wave" cx="400" cy="250" r="18" fill="none" stroke="#3D2C25" strokeWidth="2" />
+    <circle className="ct-wave" cx="400" cy="250" r="18" fill="none" stroke="#3D2C25" strokeWidth="2" style={{ animationDelay: "1.4s" }} />
+    <circle cx="400" cy="250" r="18" fill="#F1D4CF" stroke="#5B3A31" strokeWidth="3" /><circle className="a-ping" cx="400" cy="250" r="6" fill="#8A4A3A" />
 
     {/* herramientas */}
     {CHIPS.map(([t, x, y], i) => <g key={t} className={i % 2 ? "visual-float visual-float-b" : "visual-float visual-float-a"}>
-      <rect className="ct-chip" x={x} y={y} width="64" height="64" rx="13" fill="#f4f5dc" stroke="#425b34" strokeWidth="2" style={{ animationDelay: `${i * .45}s` }} />
-      <text x={x + 32} y={y + 38} textAnchor="middle" fill="#253d27" fontSize={t.length > 2 ? 15 : 18} fontWeight="700" fontFamily="monospace">{t}</text>
+      <rect className="ct-chip" x={x} y={y} width="64" height="64" rx="13" fill="#F4F5DC" stroke="#5B3D34" strokeWidth="2" style={{ animationDelay: `${i * .45}s` }} />
+      <text x={x + 32} y={y + 38} textAnchor="middle" fill="#3D2C25" fontSize={t.length > 2 ? 15 : 18} fontWeight="700" fontFamily="monospace">{t}</text>
     </g>)}
 
-    <circle r="5" fill="#253d27"><animateMotion dur="3.2s" repeatCount="indefinite" path={BRIDGE} /></circle>
-    <circle r="3" fill="#253d27" opacity=".5"><animateMotion dur="3.2s" begin=".18s" repeatCount="indefinite" path={BRIDGE} /></circle>
+    <circle r="5" fill="#3D2C25"><animateMotion dur="3.2s" repeatCount="indefinite" path={BRIDGE} /></circle>
+    <circle r="3" fill="#3D2C25" opacity=".5"><animateMotion dur="3.2s" begin=".18s" repeatCount="indefinite" path={BRIDGE} /></circle>
 
     {/* construir */}
-    <path className="a-dash a-dash11" d="M400 270V342" stroke="#526b3c" strokeWidth="2" strokeDasharray="4 7" />
-    {[14, 28, 42, 56].map((h, i) => <rect key={i} className="ct-step" x={322 + i * 32} y={408 - h} width="22" height={h} rx="3" fill={i === 3 ? "#253d27" : "#425b34"} style={{ animationDelay: `${i * .35}s` }} />)}
-    <path d="M300 410H500" stroke="#253d27" strokeOpacity=".5" strokeWidth="2" />
-    <text x="400" y="446" textAnchor="middle" fill="#253d27" fontSize="13" fontFamily="monospace" letterSpacing="1">LET'S BUILD SOMETHING MEANINGFUL</text>
+    <path className="a-dash a-dash11" d="M400 270V342" stroke="#6B463C" strokeWidth="2" strokeDasharray="4 7" />
+    {[14, 28, 42, 56].map((h, i) => <rect key={i} className="ct-step" x={322 + i * 32} y={408 - h} width="22" height={h} rx="3" fill={i === 3 ? "#3D2C25" : "#5B3D34"} style={{ animationDelay: `${i * .35}s` }} />)}
+    <path d="M300 410H500" stroke="#3D2C25" strokeOpacity=".5" strokeWidth="2" />
+    <text x="400" y="446" textAnchor="middle" fill="#3D2C25" fontSize="13" fontFamily="monospace" letterSpacing="1">LET'S BUILD SOMETHING MEANINGFUL</text>
   </svg>;
 }

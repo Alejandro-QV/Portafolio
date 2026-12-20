@@ -5,7 +5,7 @@ import "../styles/agent-build-intro.css";
 
 gsap.registerPlugin(SplitText);
 
-const COLORS = ["#38bdf8", "#f8fafc", "#a78bfa", "#2dd4bf", "#ff8066", "#fbbf24"];
+const COLORS = ["#F8A038", "#FCFAF8", "#FADB8B", "#D47A2D", "#FF8066", "#FBBF24"];
 const AGENTS = [
   { name: "TITLE", target: "title" },
   { name: "LAYOUT", target: "nav" },
@@ -37,7 +37,7 @@ function createCursors(root, mobile) {
     cursor.className = "agent-cursor";
     cursor.style.setProperty("--agent-color", COLORS[index]);
     cursor.innerHTML = `
-      <svg viewBox="0 0 24 30" aria-hidden="true"><path d="M2 1 21 17 12 18 8 28Z" fill="currentColor" stroke="#071018" stroke-width="1.2"/></svg>
+      <svg viewBox="0 0 24 30" aria-hidden="true"><path d="M2 1 21 17 12 18 8 28Z" fill="currentColor" stroke="#14100B" stroke-width="1.2"/></svg>
       <span class="agent-cursor__tag">${agent.name}</span>`;
     layer.appendChild(cursor);
     gsap.set(cursor, { x: 0, y: 0, autoAlpha: 0 });

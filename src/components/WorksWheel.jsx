@@ -138,7 +138,7 @@ export function WorksWheel({ items, onSelect, label = "Selected projects" }) {
       canvas.style.height = height + "px";
     }
     context.setTransform(dpr, 0, 0, dpr, 0, 0);
-    context.fillStyle = "#071113";
+    context.fillStyle = "#110D09";
     context.fillRect(0, 0, width, height);
 
     const cardWidth = Math.min(width < 650 ? 0.81 * width : 0.59 * width, 1.18 * height);
@@ -176,7 +176,7 @@ export function WorksWheel({ items, onSelect, label = "Selected projects" }) {
       context.textAlign = "center";
       context.textBaseline = "bottom";
       context.font = `600 ${Math.max(10, 17 * centerScale)}px Inter, Arial, sans-serif`;
-      context.fillStyle = "#f2f7f5";
+      context.fillStyle = "#FAF5EF";
       context.shadowColor = "rgba(0,0,0,.72)";
       context.shadowBlur = 9 * centerScale;
       context.fillText(
