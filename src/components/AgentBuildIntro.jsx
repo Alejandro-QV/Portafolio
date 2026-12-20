@@ -245,6 +245,7 @@ export function AgentBuildIntro({ onComplete }) {
   const completeRef = useRef(onComplete);
   const readyRef = useRef(false);
   const finishedRef = useRef(false);
+  const scrollRequestedRef = useRef(false);
   const pendingScrollRef = useRef(180);
   completeRef.current = onComplete;
 
@@ -303,6 +304,8 @@ export function AgentBuildIntro({ onComplete }) {
         readyRef.current = true;
         const status = root.querySelector(".agent-intro__status b");
         if (status) status.textContent = "SCROLL TO EXPLORE";
+        // Si el usuario ya intentó bajar durante la cinemática, ejecutar la transición al terminar.
+        if (scrollRequestedRef.current) finish();
       });
     };
 
@@ -312,22 +315,25 @@ export function AgentBuildIntro({ onComplete }) {
     }
     let touchStartY = 0;
     const onWheel = (event) => {
-      if (!readyRef.current || event.deltaY <= 0) return;
+      if (event.deltaY <= 0) return;
       pendingScrollRef.current = Math.max(180, Math.min(700, event.deltaY * 2));
-      finish();
+      scrollRequestedRef.current = true;
+      if (readyRef.current) finish();
     };
     const onTouchStart = (event) => { touchStartY = event.touches[0]?.clientY ?? 0; };
     const onTouchEnd = (event) => {
       const delta = touchStartY - (event.changedTouches[0]?.clientY ?? touchStartY);
-      if (readyRef.current && delta > 24) {
+      if (delta > 24) {
         pendingScrollRef.current = Math.max(180, Math.min(700, delta * 2));
-        finish();
+        scrollRequestedRef.current = true;
+        if (readyRef.current) finish();
       }
     };
     const onKeyDown = (event) => {
-      if (readyRef.current && ["ArrowDown", "PageDown", " "].includes(event.key)) {
+      if (["ArrowDown", "PageDown", " "].includes(event.key)) {
         pendingScrollRef.current = event.key === "PageDown" ? window.innerHeight * .75 : 220;
-        finish();
+        scrollRequestedRef.current = true;
+        if (readyRef.current) finish();
       }
     };
     window.addEventListener("wheel", onWheel, { passive: true });
