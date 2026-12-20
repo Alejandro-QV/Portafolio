@@ -48,7 +48,3 @@
   .page-agent-cursor>svg{width:11px;height:14px;flex-basis:11px}
   .page-agent-cursor__tag{font-size:7px;padding:2px 4px}
 }
-@media(prefers-reduced-motion:reduce){
-  .page-agent-layer{display:none!important}
-  .page-agent-selection.is-loading{animation:none}
-}
