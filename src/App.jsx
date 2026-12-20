@@ -9,7 +9,6 @@ import { VisualPanel, ProjectVisual } from "./components/VisualSystems.jsx";
 import { CapabilityGraphic } from "./components/CapabilityGraphics.jsx";
 import { WorksWheel } from "./components/WorksWheel.jsx";
 import { initLusion } from "./animations/lusion.js";
-import { ParticleReveal } from "./components/ParticleReveal.jsx";
 import { AgentBuildIntro } from "./components/AgentBuildIntro.jsx";
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
@@ -35,107 +34,6 @@ const capabilities = [
   { id:"02", title:"DIGITAL CRAFT", headline:"Diseñar también es construir.", copy:"Creo interfaces, sitios web y experiencias interactivas donde la lógica y la estética trabajan juntas.", stack:"REACT / JAVASCRIPT / THREE.JS" },
   { id:"03", title:"DATA SYSTEMS", headline:"Encontrar señales dentro del ruido.", copy:"Modelo, organizo y visualizo datos para convertir información dispersa en conocimiento que ayude a decidir.", stack:"SQL / POWER BI / ANALYTICS" }
 ];
-
-const introTools = [
-  { id:"sap", name:"SAP", sub:"S/4HANA", mark:"SAP" },
-  { id:"unigis", name:"UNIGIS", sub:"TMS", mark:"UNIGIS" },
-  { id:"python", name:"PYTHON", sub:"AUTOMATION", mark:"PY" },
-  { id:"powerbi", name:"POWER BI", sub:"ANALYTICS", mark:"BI" },
-  { id:"excel", name:"EXCEL", sub:"SPREADSHEETS", mark:"X" },
-  { id:"sql", name:"SQL SERVER", sub:"DATABASE", mark:"SQL" },
-  { id:"javascript", name:"JAVASCRIPT", sub:"DEVELOPMENT", mark:"JS" },
-  { id:"react", name:"REACT", sub:"FRONTEND", mark:"⚛" },
-  { id:"three", name:"THREE.JS", sub:"REAL-TIME 3D", mark:"3D" },
-  { id:"java", name:"JAVA", sub:"PROGRAMMING", mark:"JAVA" },
-  { id:"csharp", name:"C#", sub:"PROGRAMMING", mark:"C#" },
-  { id:"html5", name:"HTML5", sub:"WEB STRUCTURE", mark:"HTML" },
-  { id:"css3", name:"CSS3", sub:"WEB STYLING", mark:"CSS" },
-  { id:"nodejs", name:"NODE.JS", sub:"RUNTIME", mark:"NODE" },
-  { id:"git", name:"GIT", sub:"VERSION CONTROL", mark:"GIT" },
-  { id:"github", name:"GITHUB", sub:"REPOSITORIES", mark:"GH" },
-  { id:"vscode", name:"VS CODE", sub:"DEVELOPMENT", mark:"CODE" },
-  { id:"powerautomate", name:"POWER AUTOMATE", sub:"WORKFLOW AUTOMATION", mark:"FLOW" },
-  { id:"docker", name:"DOCKER", sub:"CONTAINERS", mark:"DOCKER" }
-];
-
-const introLogoSources = {
-  sap: "https://cdn.simpleicons.org/sap/0FA6D6",
-  unigis: "https://www.unigis.com/wp-content/uploads/2019/02/logotipo-mobil-unigis-1.svg",
-  python: "https://cdn.simpleicons.org/python/FFD43B",
-  powerbi: "https://cdn.jsdelivr.net/gh/microsoft/PowerBI-Icons@main/SVG/Power-BI.svg",
-  excel: "https://cdn.simpleicons.org/microsoftexcel/217346",
-  sql: "https://cdn.jsdelivr.net/gh/devicons/devicon@v2.16.0/icons/microsoftsqlserver/microsoftsqlserver-plain.svg",
-  javascript: "https://cdn.simpleicons.org/javascript/F7DF1E",
-  react: "https://cdn.simpleicons.org/react/61DAFB",
-  three: "https://cdn.simpleicons.org/threedotjs/FFFFFF",
-  java: "https://cdn.jsdelivr.net/gh/devicons/devicon@v2.16.0/icons/java/java-original.svg",
-  csharp: "https://cdn.jsdelivr.net/gh/devicons/devicon@v2.16.0/icons/csharp/csharp-original.svg",
-  html5: "https://cdn.simpleicons.org/html5/E34F26",
-  css3: "https://cdn.simpleicons.org/css3/1572B6",
-  nodejs: "https://cdn.jsdelivr.net/gh/devicons/devicon@v2.16.0/icons/nodejs/nodejs-original.svg",
-  git: "https://cdn.jsdelivr.net/gh/devicons/devicon@v2.16.0/icons/git/git-original.svg",
-  github: "https://cdn.simpleicons.org/github/FFFFFF",
-  vscode: "https://cdn.jsdelivr.net/gh/devicons/devicon@v2.16.0/icons/vscode/vscode-original.svg",
-  powerautomate: "https://raw.githubusercontent.com/loryanstrant/MicrosoftCloudLogos/main/logos/power-automate/2020-2025-powerautomate-scalable.svg",
-  docker: "https://cdn.simpleicons.org/docker/2496ED"
-};
-
-const introParticleTools = introTools.map((tool) => ({ id: tool.id, logo: introLogoSources[tool.id] }));
-
-function IntroToolMark({ tool }) {
-  const fallbacks = {
-    excel: [
-      "https://cdn.jsdelivr.net/gh/microsoft/PowerBI-Icons@main/SVG/Excel.svg",
-      "https://cdn.jsdelivr.net/npm/simple-icons@v15/icons/microsoftexcel.svg"
-    ],
-    sql: [
-      "https://raw.githubusercontent.com/devicons/devicon/v2.16.0/icons/microsoftsqlserver/microsoftsqlserver-plain.svg",
-      "https://cdn.jsdelivr.net/gh/devicons/devicon@v2.16.0/icons/microsoftsqlserver/microsoftsqlserver-original.svg",
-      "https://cdn.jsdelivr.net/gh/devicons/devicon@v2.16.0/icons/azuresqldatabase/azuresqldatabase-original.svg"
-    ],
-    powerautomate: [
-      "https://commons.wikimedia.org/wiki/Special:Redirect/file/Microsoft%20Power%20Automate.svg",
-      "https://cdn.jsdelivr.net/gh/devicons/devicon@v2.16.0/icons/powerplatform/powerplatform-original.svg"
-    ]
-  };
-  const sources = [introLogoSources[tool.id], ...(fallbacks[tool.id] || [])];
-  const excelFallback = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(
-    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect x="17" y="5" width="42" height="54" rx="5" fill="#217346"/><path d="M25 5h27v54H25z" fill="#185C37"/><path d="M5 16h31v32H5z" rx="3" fill="#107C41"/><path d="m12 23 6 9-6 9h6l3-5 3 5h6l-6-9 6-9h-6l-3 5-3-5z" fill="#fff"/><path d="M37 17h14M37 26h14M37 35h14M37 44h14" stroke="#fff" stroke-opacity=".72" stroke-width="2"/></svg>'
-  );
-  return <img
-    src={sources[0]}
-    alt={`Logotipo de ${tool.name}`}
-    loading="eager"
-    decoding="async"
-    draggable="false"
-    onError={(event) => {
-      const current = Number(event.currentTarget.dataset.fallbackIndex || 0) + 1;
-      if (current < sources.length) {
-        event.currentTarget.dataset.fallbackIndex = String(current);
-        event.currentTarget.src = sources[current];
-      } else if (tool.id === "excel" && event.currentTarget.dataset.localFallback !== "1") {
-        event.currentTarget.dataset.localFallback = "1";
-        event.currentTarget.src = excelFallback;
-      }
-    }}
-  />;
-}
-
-function IntroToolTile({ tool, index, column }) {
-  const angle = (index / introTools.length) * Math.PI * 2 - Math.PI / 2;
-  return <div className={`alder-loader-tile alder-loader-tile--${index+1} alder-loader-tool alder-loader-tool--${tool.id}`} style={{
-    "--tile-delay":"0ms",
-    "--tile-rotation":`${index%2?-5:4}deg`,
-    "--tile-orbit-start":`${index * (100 / introTools.length)}%`,
-    "--burst-x":`${(Math.cos(angle) * 76).toFixed(2)}vw`,
-    "--burst-y":`${(Math.sin(angle) * 76).toFixed(2)}vh`
-  }}>
-    <div className="alder-loader-art alder-loader-tool-art">
-      <strong>{tool.name}</strong>
-      <div className="alder-tool-mark"><IntroToolMark tool={tool}/></div>
-    </div>
-  </div>;
-}
 
 function ProjectArtwork({ project, onOpen }) {
   const frame = useRef(0);
