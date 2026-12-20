@@ -111,7 +111,6 @@ export function SectionAgentMotion() {
     if (!definitions.length) return undefined;
 
     const reducedMotion = window.matchMedia(REDUCED_QUERY);
-    if (reducedMotion.matches) return undefined;
 
     let timeline = null;
     let completed = false;
@@ -136,7 +135,6 @@ export function SectionAgentMotion() {
     };
 
     const play = () => {
-      if (reducedMotion.matches) return;
       if (completed || running || !panel.isConnected) return;
 
       const targets = getTargets(panel, definitions);
@@ -272,13 +270,7 @@ export function SectionAgentMotion() {
     };
     window.addEventListener(ACTIVE_EVENT, onActivePanel);
 
-    const onReadyChange = () => {
-      if (!document.documentElement.classList.contains("app-ready")) {
-        clearOverlay({ reset: true });
-        return;
-      }
-      updateVisibility();
-    };
+    const onReadyChange = () => updateVisibility();
     const readyObserver = new MutationObserver(onReadyChange);
     readyObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
 
@@ -292,9 +284,8 @@ export function SectionAgentMotion() {
       const inViewport = rect.bottom > 0 && rect.top < window.innerHeight &&
         rect.left < window.innerWidth * 0.62 && rect.right > window.innerWidth * 0.38;
       panelVisible = inViewport;
-      const appReady = document.documentElement.classList.contains("app-ready");
-      if (panelVisible && appReady) play();
-      else if (!panelVisible || !appReady) clearOverlay({ reset: true });
+      if (panelVisible) play();
+      else clearOverlay({ reset: true });
     };
 
     const observePanel = () => {
@@ -312,10 +303,7 @@ export function SectionAgentMotion() {
       observePanel();
       updateVisibility();
     };
-    const onReducedMotionChange = () => {
-      if (reducedMotion.matches) clearOverlay({ reset: true });
-      else updateVisibility();
-    };
+    const onReducedMotionChange = () => updateVisibility();
     isMobile.addEventListener?.("change", onViewportChange);
     reducedMotion.addEventListener?.("change", onReducedMotionChange);
     window.addEventListener("scroll", updateVisibility, { passive: true });
