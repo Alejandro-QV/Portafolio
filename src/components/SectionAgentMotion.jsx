@@ -45,9 +45,9 @@ const TARGETS = {
   ],
 };
 
-const AGENT_NAMES = ["NORTH", "EAST", "SOUTH", "WEST"];
+const CORNERS = ["NORTH", "EAST", "SOUTH", "WEST"];
 const ACTIVE_EVENT = "portfolio:active-panel";
-const REDUCED_QUERY = "(prefers-reduced-motion: reduce)";
+const REDUCED_QUERY = "(prefers-reduced-motion: reduce";
 const MOBILE_QUERY = "(max-width: 800px)";
 
 function makeCursor(layer, name, index) {
@@ -71,17 +71,6 @@ function makeCursor(layer, name, index) {
   layer.appendChild(cursor);
   gsap.set(cursor, { x: 0, y: 0, autoAlpha: 0 });
   return cursor;
-}
-
-function measure(target, layer) {
-  const rect = target.getBoundingClientRect();
-  const base = layer.getBoundingClientRect();
-  return {
-    x: rect.left - base.left - 5,
-    y: rect.top - base.top - 5,
-    width: Math.max(8, rect.width + 10),
-    height: Math.max(8, rect.height + 10),
-  };
 }
 
 function getTargets(panel, definitions) {
@@ -110,16 +99,14 @@ export function SectionAgentMotion() {
     const definitions = TARGETS[panelClass] || [];
     if (!definitions.length) return undefined;
 
-    const reducedMotion = window.matchMedia(REDUCED_QUERY);
-
     let timeline = null;
     let completed = false;
     let running = false;
     let cursors = [];
     let splits = [];
     let selections = [];
-    let panelVisible = false;
     let raf = 0;
+    let observer = null;
 
     const clearOverlay = ({ reset = false } = {}) => {
       timeline?.kill();
@@ -136,19 +123,59 @@ export function SectionAgentMotion() {
 
     const play = () => {
       if (completed || running || !panel.isConnected) return;
-
       const targets = getTargets(panel, definitions);
       if (!targets.length) return;
 
       clearOverlay();
       running = true;
-      cursors = AGENT_NAMES.map((name, index) => makeCursor(host, name, index));
-
       const hostRect = host.getBoundingClientRect();
-      // El punto inicial es el centro REAL del viewport, convertido a coordenadas del panel.
       const centerX = window.innerWidth / 2 - hostRect.left;
       const centerY = window.innerHeight / 2 - hostRect.top;
-      const orbit = { angle: 0 };
+      const jobs = targets.map((target) => {
+        const rect = target.element.getBoundingClientRect();
+        const box = {
+          x: rect.left - hostRect.left - 5,
+          y: rect.top - hostRect.top - 5,
+          width: Math.max(8, rect.width + 10),
+          height: Math.max(8, rect.height + 10),
+        };
+        const selection = document.createElement("div");
+        selection.className = "page-agent-selection";
+        host.appendChild(selection);
+        selections.push(selection);
+
+        const agents = CORNERS.map((name, index) => {
+          const cursor = makeCursor(host, name, index);
+          cursors.push(cursor);
+          gsap.set(cursor, { x: centerX - 2, y: centerY - 1, autoAlpha: 1 });
+          const tag = cursor.querySelector(".page-agent-cursor__tag");
+          tag.textContent = name + " · " + (target.text ? "CONTENT" : "VISUAL");
+          return cursor;
+        });
+
+        let split = null;
+        if (target.text && target.element.textContent?.trim()) {
+          try {
+            split = new SplitText(target.element, {
+              type: "chars",
+              charsClass: "page-agent-char",
+              reduceWhiteSpace: false,
+            });
+            if (split.chars.length) {
+              gsap.set(split.chars, { autoAlpha: 0 });
+              splits.push(split);
+            } else {
+              split.revert();
+              split = null;
+            }
+          } catch (error) {
+            console.warn("[SectionAgentMotion] Text split skipped:", error);
+          }
+        }
+
+        return { box, selection, agents, split };
+      });
+
       timeline = gsap.timeline({
         onComplete: () => {
           completed = true;
@@ -156,172 +183,84 @@ export function SectionAgentMotion() {
         },
       });
 
-      // Los cuatro cursores nacen juntos; después se separan en una órbita común.
-      cursors.forEach((cursor) => gsap.set(cursor, { x: centerX - 2, y: centerY - 1, autoAlpha: 1 }));
-      timeline.to(orbit, {
-        angle: Math.PI * 2,
-        duration: 1.15,
-        ease: "none",
-        onUpdate: () => cursors.forEach((cursor, index) => {
-          const angle = orbit.angle + (Math.PI * 2 * index) / cursors.length;
-          const radius = 10 + index * 2;
-          gsap.set(cursor, {
-            x: centerX + Math.cos(angle) * radius - 2,
-            y: centerY + Math.sin(angle) * radius - 1,
-          });
-        }),
+      // Cada objetivo tiene cuatro cursores. Todos los rectángulos se construyen en paralelo.
+      jobs.forEach(({ box, selection, agents }) => {
+        const points = [
+          { x: box.x, y: box.y },
+          { x: box.x + box.width, y: box.y },
+          { x: box.x + box.width, y: box.y + box.height },
+          { x: box.x, y: box.y + box.height },
+        ];
+
+        agents.forEach((cursor, index) => {
+          timeline.to(cursor, {
+            x: points[index].x - 2,
+            y: points[index].y - 1,
+            duration: 1.05,
+            ease: "power2.inOut",
+          }, 0);
+        });
+
+        timeline.fromTo(selection,
+          { x: box.x, y: box.y, width: 0, height: 0, autoAlpha: 1 },
+          { width: box.width, height: box.height, duration: 1.05, ease: "power2.inOut" },
+          0
+        );
       });
 
-      // Los cuatro agentes trabajan en paralelo sobre grupos de cuatro objetivos.
-      for (let offset = 0; offset < targets.length; offset += cursors.length) {
-        const batch = targets.slice(offset, offset + cursors.length);
-        const work = batch.map((target, index) => {
-          const cursor = cursors[index];
-          const box = measure(target.element, host);
-          const selection = document.createElement("div");
-          selection.className = "page-agent-selection";
-          host.appendChild(selection);
-          selections.push(selection);
-
-          let split = null;
-          if (target.text && target.element.textContent?.trim()) {
-            try {
-              split = new SplitText(target.element, {
-                type: "chars",
-                charsClass: "page-agent-char",
-                reduceWhiteSpace: false,
-              });
-              if (split.chars.length) {
-                gsap.set(split.chars, { autoAlpha: 0 });
-                splits.push(split);
-              } else {
-                split.revert();
-                split = null;
-              }
-            } catch (error) {
-              console.warn("[SectionAgentMotion] Text split skipped:", error);
-            }
-          }
-
-          return { cursor, selection, box, split, target };
-        });
-
-        work.forEach(({ cursor, box, selection, target, split }, index) => {
-          const startX = box.x;
-          const startY = box.y;
-          const endX = box.x + box.width;
-          const endY = box.y + box.height;
-          const drag = { progress: 0 };
-          const tag = cursor.querySelector(".page-agent-cursor__tag");
-          const label = target.text ? "CONTENT" : "VISUAL";
-
-          timeline.to(cursor, {
-            x: startX - 2,
-            y: startY - 1,
-            duration: 0.72,
-            ease: "power2.inOut",
-          }, index === 0 ? undefined : "<");
-
-          timeline.add(() => {
-            tag.textContent = AGENT_NAMES[index] + " · " + label;
-            gsap.set(selection, { x: startX, y: startY, width: 0, height: 0, autoAlpha: 1 });
-          }, "<");
-
-          timeline.to(drag, {
-            progress: 1,
-            duration: 0.88,
-            ease: "none",
-            onUpdate: () => {
-              const x = gsap.utils.interpolate(startX, endX, drag.progress);
-              const y = gsap.utils.interpolate(startY, endY, drag.progress);
-              gsap.set(selection, {
-                width: Math.max(1, x - startX),
-                height: Math.max(1, y - startY),
-              });
-              gsap.set(cursor, { x: x - 2, y: y - 1 });
-            },
-          }, "<");
-
-          timeline.add(() => selection.classList.add("is-loading"));
-          if (split?.chars?.length) {
-            timeline.to(split.chars, {
-              autoAlpha: 1,
-              duration: 0.018,
-              stagger: { each: 0.025, from: "start" },
-              ease: "none",
-            });
-          } else {
-            timeline.to({}, { duration: 0.38 });
-          }
-          timeline.add(() => selection.classList.remove("is-loading"));
-          timeline.to(selection, { autoAlpha: 0, duration: 0.24 });
-        });
-      }
-
-      timeline.to(cursors, { autoAlpha: 0, duration: 0.2 }, "-=0.05");
-    };
-
-    const onActivePanel = (event) => {
-      if (event.detail?.panel === panel) {
-        play();
+      // La carga visual y la escritura empiezan juntas en todos los objetivos.
+      timeline.add(() => selections.forEach((selection) => selection.classList.add("is-loading")), 1.05);
+      const allChars = jobs.flatMap(({ split }) => split?.chars || []);
+      if (allChars.length) {
+        timeline.to(allChars, {
+          autoAlpha: 1,
+          duration: 0.025,
+          stagger: { each: 0.012, from: "start" },
+          ease: "none",
+        }, 1.05);
       } else {
-        clearOverlay({ reset: true });
+        timeline.to({}, { duration: 0.42 }, 1.05);
       }
+      timeline.add(() => selections.forEach((selection) => selection.classList.remove("is-loading")));
+      timeline.to([...selections, ...cursors], { autoAlpha: 0, duration: 0.28 });
     };
-    window.addEventListener(ACTIVE_EVENT, onActivePanel);
-
-    const onReadyChange = () => updateVisibility();
-    const readyObserver = new MutationObserver(onReadyChange);
-    readyObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
-
-    const isMobile = window.matchMedia(MOBILE_QUERY);
-    let observer = null;
 
     const updateVisibility = () => {
       if (!panel.isConnected) return;
       const rect = panel.getBoundingClientRect();
-      // Detecta la sección por su posición real, sin depender solo de ScrollTrigger.
       const inViewport = rect.bottom > 0 && rect.top < window.innerHeight &&
         rect.left < window.innerWidth * 0.62 && rect.right > window.innerWidth * 0.38;
-      panelVisible = inViewport;
-      if (panelVisible) play();
+      if (inViewport) play();
       else clearOverlay({ reset: true });
     };
 
-    const observePanel = () => {
-      observer?.disconnect();
-      observer = new IntersectionObserver(() => updateVisibility(), {
-        threshold: 0,
-        rootMargin: "-4% -4% -4% -4%"
-      });
-      observer.observe(panel);
+    const onActivePanel = (event) => {
+      if (event.detail?.panel === panel) play();
+      else clearOverlay({ reset: true });
+    };
+    const onViewportChange = () => {
+      clearOverlay({ reset: true });
       updateVisibility();
     };
 
-    const onViewportChange = () => {
-      clearOverlay({ reset: true });
-      observePanel();
-      updateVisibility();
-    };
-    const onReducedMotionChange = () => updateVisibility();
-    isMobile.addEventListener?.("change", onViewportChange);
-    reducedMotion.addEventListener?.("change", onReducedMotionChange);
+    window.addEventListener(ACTIVE_EVENT, onActivePanel);
     window.addEventListener("scroll", updateVisibility, { passive: true });
     window.addEventListener("resize", onViewportChange, { passive: true });
 
-    // Recupera el panel inicial y evita depender de que un evento se haya emitido antes del montaje.
-    raf = requestAnimationFrame(() => updateVisibility());
-    observePanel();
+    observer = new IntersectionObserver(updateVisibility, {
+      threshold: 0,
+      rootMargin: "-4% -4% -4% -4%",
+    });
+    observer.observe(panel);
+    raf = requestAnimationFrame(updateVisibility);
+    updateVisibility();
 
     return () => {
       cancelAnimationFrame(raf);
       window.removeEventListener(ACTIVE_EVENT, onActivePanel);
-      readyObserver.disconnect();
-      observer?.disconnect();
-      isMobile.removeEventListener?.("change", onViewportChange);
-      reducedMotion.removeEventListener?.("change", onReducedMotionChange);
       window.removeEventListener("scroll", updateVisibility);
       window.removeEventListener("resize", onViewportChange);
+      observer?.disconnect();
       clearOverlay({ reset: true });
     };
   }, []);
