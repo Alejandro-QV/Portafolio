@@ -158,21 +158,29 @@ function buildModuleSequence(root, master, agent, target, startAt, duration, mob
   const dragState = { progress: 0, resize: 0 };
   const tl = gsap.timeline();
   const phase = (name) => tl.addLabel(name);
-  const updateCursor = (x, y, action) => {
-    gsap.set(cursor, { x: x + grab.x - 2, y: y + grab.y - 2, autoAlpha: 1 });
-    if (action) label.textContent = action;
-    // Los cuatro cursores del equipo sujetan el módulo desde sus cuatro esquinas.
-    const positions = [
-      [x + 8, y + 8],
-      [x + Math.max(24, ghost.offsetWidth - 22), y + 8],
-      [x + 8, y + Math.max(24, ghost.offsetHeight - 28)],
-      [x + Math.max(24, ghost.offsetWidth - 22), y + Math.max(24, ghost.offsetHeight - 28)],
+  // Cada cursor se ancla a una esquina del ghost. Las coordenadas siempre
+  // son relativas al canvas y se recalculan con el tamaño/posición actuales.
+  const updateTeamCursors = (x, y, width, height, action) => {
+    const inset = 3;
+    const points = [
+      [x + inset, y + inset],
+      [x + width - inset, y + inset],
+      [x + inset, y + height - inset],
+      [x + width - inset, y + height - inset],
     ];
-    agent.team.slice(1).forEach((member, index) => {
-      const [memberX, memberY] = positions[index + 1];
-      gsap.set(member.element, { x: memberX, y: memberY, autoAlpha: 1 });
+    agent.team.forEach((member, index) => {
+      const [pointX, pointY] = points[index];
+      gsap.set(member.element, {
+        x: pointX - 2,
+        y: pointY - 1,
+        autoAlpha: 1,
+      });
       const memberLabel = member.element.querySelector(".agent-cursor__tag");
-      if (memberLabel && action) memberLabel.textContent = agent.name + " · " + ["01","02","03","04"][index + 1];
+      if (memberLabel) {
+        memberLabel.textContent = action
+          ? agent.name + " · " + ["01", "02", "03", "04"][index] + " " + action
+          : agent.name + " · 0" + (index + 1);
+      }
     });
   };
   const updateDrag = () => {
@@ -183,7 +191,7 @@ function buildModuleSequence(root, master, agent, target, startAt, duration, mob
     const w = gsap.utils.interpolate(start.width, end.width, p);
     const h = gsap.utils.interpolate(start.height, end.height, p);
     gsap.set(ghost, { x, y, width: w, height: h, rotation: gsap.utils.interpolate(start.rotation, inertia, p) });
-    updateCursor(x, y, "moviendo…");
+    updateTeamCursors(x, y, w, h, "moviendo…");
     ghost.querySelector(".agent-ghost__label").textContent = `${target.dimension} · ${Math.round(w)}×${Math.round(h)}`;
     ghost.style.setProperty("--drag-shadow", 12 + p * 22 + "px");
     if (!mobile) showGuides(root, { id: target.id, x, y, width: w, height: h }, targetsFromRoot, true);
@@ -198,16 +206,38 @@ function buildModuleSequence(root, master, agent, target, startAt, duration, mob
   const spawnX = agent.index % 2 ? canvas.clientWidth - 34 : 24;
   const spawnY = 38 + (agent.index % 3) * 42;
   const approach = { t: 0 };
-  tl.set(cursor, { autoAlpha: 1, x: spawnX, y: spawnY }, 0);
+  const approachPoints = [
+    [start.x + 3, start.y + 3],
+    [start.x + start.width - 3, start.y + 3],
+    [start.x + 3, start.y + start.height - 3],
+    [start.x + start.width - 3, start.y + start.height - 3],
+  ];
+  const approachOrigins = [
+    [spawnX, spawnY],
+    [canvas.clientWidth - spawnX - 18, spawnY + 54],
+    [spawnX + 26, canvas.clientHeight - 70],
+    [canvas.clientWidth - spawnX - 18, canvas.clientHeight - 112],
+  ];
+  agent.team.forEach((member, index) => {
+    const [originX, originY] = approachOrigins[index];
+    gsap.set(member.element, { autoAlpha: 1, x: originX, y: originY });
+  });
   tl.to(approach, {
     t: 1, duration: duration * 0.18, ease: "power3.inOut",
     onUpdate: () => {
       const t = approach.t, u = 1 - t;
-      const controlX = (spawnX + approachX) / 2 + (agent.index % 2 ? -42 : 42);
-      const controlY = Math.min(spawnY, approachY) - 52;
-      const x = u * u * spawnX + 2 * u * t * controlX + t * t * approachX;
-      const y = u * u * spawnY + 2 * u * t * controlY + t * t * approachY;
-      updateCursor(x, y, "preparando…");
+      agent.team.forEach((member, index) => {
+        const [originX, originY] = approachOrigins[index];
+        const [destX, destY] = approachPoints[index];
+        const bend = index % 2 ? -38 : 38;
+        const controlX = (originX + destX) / 2 + bend;
+        const controlY = Math.min(originY, destY) - 44;
+        const x = u * u * originX + 2 * u * t * controlX + t * t * destX - 2;
+        const y = u * u * originY + 2 * u * t * controlY + t * t * destY - 1;
+        gsap.set(member.element, { x, y, autoAlpha: 1 });
+        const memberLabel = member.element.querySelector(".agent-cursor__tag");
+        if (memberLabel) memberLabel.textContent = agent.name + " · 0" + (index + 1) + " acercándose";
+      });
     },
   });
   phase("grab");
@@ -232,7 +262,7 @@ function buildModuleSequence(root, master, agent, target, startAt, duration, mob
       const h = gsap.utils.interpolate(end.height * 0.90, end.height, p);
       gsap.set(ghost, { width: w, height: h, rotation: gsap.utils.interpolate(1.4, 0, p) });
       const x = end.x, y = end.y;
-      updateCursor(x + w - 5, y + h - 5, "redimensionando…");
+      updateTeamCursors(x, y, w, h, "redimensionando…");
       ghost.querySelector(".agent-ghost__label").textContent = `${target.dimension} · ${Math.round(w)}×${Math.round(h)}`;
       if (!mobile) showGuides(root, { id: target.id, x, y, width: w, height: h }, targetsFromRoot, true);
     },
@@ -242,7 +272,7 @@ function buildModuleSequence(root, master, agent, target, startAt, duration, mob
   tl.to(ghost, {
     x: end.x, y: end.y, width: end.width, height: end.height, rotation: 0,
     duration: duration * 0.12, ease: "elastic.out(1, 0.7)",
-    onUpdate: () => updateCursor(end.x + end.width - 4, end.y + end.height - 4, "alineando…"),
+    onUpdate: () => updateTeamCursors(end.x, end.y, end.width, end.height, "alineando…"),
   });
   // Error humano deliberado: Layout deja la navegación 3 px baja, lo detecta y la corrige.
   if (target.id === "nav" && !mobile) {
