@@ -1,24 +1,59 @@
 import { useEffect, useRef } from "react";
 import { gsap } from "gsap";
 import { SplitText } from "gsap/SplitText";
+import "../styles/page-agent-motion.css";
 
 gsap.registerPlugin(SplitText);
 
 const TARGETS = {
-  "hero-panel": [".hero-content", ".hero-index", ".hero-hud"],
-  "systems-transition": [".systems-transition-copy", ".systems-architecture", ".systems-transition-index"],
-  "intro-band": [".intro-meta", ".intro-layout h2", ".intro-aside", ".about-visual"],
-  "work-section": [".section-heading", ".project-filters", ".works-wheel", ".work-footnote"],
-  "capabilities-section": [".capabilities-heading", ".capability-row", ".skills-overview", ".learning-notes"],
-  "contact-section": [".contact-top", ".contact-section h2", ".contact-lead", ".github-showcase", ".contact-bottom"],
+  "hero-panel": [
+    [".hero-content h1", true], [".hero-content h2", true], [".hero-content > p", true],
+    [".hero-tags span", true], [".scroll-cue", true], [".hero-index", true],
+    [".hero-hud-left strong", true], [".hero-hud-right strong", true],
+    [".hero-hud-left small", true], [".hero-hud-right small", true],
+  ],
+  "systems-transition": [
+    [".systems-transition-copy h2", true], [".systems-transition-copy > p", true],
+    [".systems-terminal-code span", true], [".systems-architecture-label span", true],
+    [".systems-architecture-foot span", true], [".systems-transition-index", true],
+    [".systems-architecture", false],
+  ],
+  "intro-band": [
+    [".intro-meta span", true], [".intro-layout h2", true],
+    [".intro-aside > p", true], [".about-tags span", true],
+    [".portfolio-stats > div", true], [".journey-label", true],
+    [".journey-item strong", true], [".journey-item span", true],
+    [".about-visual", false],
+  ],
+  "work-section": [
+    [".section-heading h2", true], [".section-heading > p", true],
+    [".project-filters button", true], [".works-wheel", false],
+    [".work-footnote span", true],
+  ],
+  "capabilities-section": [
+    [".capabilities-heading h2", true], [".capability-copy", true],
+    [".skills-overview h3", true], [".skills-overview > div > p", true],
+    [".skills-groups > div > span", true], [".skills-groups > div p", true],
+    [".learning-notes h3", true], [".learning-notes > div > p", true],
+    [".learning-note-grid article", true], [".capability-graphic", false],
+    [".capabilities-visual", false],
+  ],
+  "contact-section": [
+    [".contact-top", true], [".contact-section h2", true],
+    [".contact-lead", true], [".github-showcase", false],
+    [".contact-bottom", true],
+  ],
 };
 
-const AGENT_NAMES = ["LAYOUT", "CONTENT"];
+const AGENT_NAMES = ["NORTH", "EAST", "SOUTH", "WEST"];
 const ACTIVE_EVENT = "portfolio:active-panel";
+const REDUCED_QUERY = "(prefers-reduced-motion: reduce)";
+const MOBILE_QUERY = "(max-width: 800px)";
 
-function makeCursor(layer, name) {
+function makeCursor(layer, name, index) {
   const cursor = document.createElement("div");
   cursor.className = "page-agent-cursor";
+  cursor.dataset.agent = name;
   const pointer = document.createElementNS("http://www.w3.org/2000/svg", "svg");
   pointer.setAttribute("viewBox", "0 0 24 30");
   pointer.setAttribute("aria-hidden", "true");
@@ -32,6 +67,7 @@ function makeCursor(layer, name) {
   tag.className = "page-agent-cursor__tag";
   tag.textContent = name;
   cursor.append(pointer, tag);
+  cursor.style.setProperty("--agent-index", index);
   layer.appendChild(cursor);
   gsap.set(cursor, { x: 0, y: 0, autoAlpha: 0 });
   return cursor;
@@ -43,9 +79,23 @@ function measure(target, layer) {
   return {
     x: rect.left - base.left - 5,
     y: rect.top - base.top - 5,
-    width: rect.width + 10,
-    height: rect.height + 10,
+    width: Math.max(8, rect.width + 10),
+    height: Math.max(8, rect.height + 10),
   };
+}
+
+function getTargets(panel, definitions) {
+  const seen = new Set();
+  return definitions.flatMap(([selector, text]) =>
+    [...panel.querySelectorAll(selector)]
+      .filter((element) => {
+        if (seen.has(element) || element.closest(".page-agent-layer")) return false;
+        seen.add(element);
+        const rect = element.getBoundingClientRect();
+        return rect.width > 1 && rect.height > 1;
+      })
+      .map((element) => ({ element, text }))
+  );
 }
 
 export function SectionAgentMotion() {
@@ -57,75 +107,49 @@ export function SectionAgentMotion() {
     if (!host || !panel) return undefined;
 
     const panelClass = Object.keys(TARGETS).find((name) => panel.classList.contains(name));
-    const selectors = TARGETS[panelClass] || [];
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduced || !selectors.length) return undefined;
+    const definitions = TARGETS[panelClass] || [];
+    if (!definitions.length) return undefined;
+
+    const reducedMotion = window.matchMedia(REDUCED_QUERY);
+    if (reducedMotion.matches) return undefined;
 
     let timeline = null;
     let completed = false;
     let running = false;
     let cursors = [];
-    let textSplits = [];
+    let splits = [];
+    let selections = [];
+    let panelVisible = false;
+    let raf = 0;
 
-    const clearOverlay = () => {
+    const clearOverlay = ({ reset = false } = {}) => {
       timeline?.kill();
       timeline = null;
+      splits.forEach((split) => split.revert());
+      splits = [];
       cursors.forEach((cursor) => cursor.remove());
       cursors = [];
-      textSplits.forEach((split) => split.revert());
-      textSplits = [];
-      host.querySelectorAll(".page-agent-selection").forEach((selection) => selection.remove());
+      selections.forEach((selection) => selection.remove());
+      selections = [];
       running = false;
+      if (reset) completed = false;
     };
 
     const play = () => {
-      // Do not run behind the fixed intro overlay. App adds .app-ready when it closes.
       if (!document.documentElement.classList.contains("app-ready")) return;
       if (completed || running || !panel.isConnected) return;
-      const candidates = selectors
-        .flatMap((selector) => [...panel.querySelectorAll(selector)])
-        .filter((element, index, all) =>
-          element !== host &&
-          element.getBoundingClientRect().width > 0 &&
-          element.getBoundingClientRect().height > 0 &&
-          all.indexOf(element) === index
-        );
-      // Evita dividir simultáneamente un contenedor y sus propios descendientes.
-      const targets = candidates
-        // Conserva el contenedor de contenido y descarta candidatos internos duplicados.
-        .filter((element) => !candidates.some((other) => other !== element && other.contains(element)))
-        .slice(0, 5);
+
+      const targets = getTargets(panel, definitions);
       if (!targets.length) return;
 
       clearOverlay();
       running = true;
-      cursors = AGENT_NAMES.map((name) => makeCursor(host, name));
-      // Separa temporalmente los caracteres sin perder la estructura original del contenido.
-      // Se mantienen visibles hasta que el agente llega a cada bloque y termina su selección.
-      const splitByTarget = new Map();
-      targets.forEach((target) => {
-        // Los targets de esta secuencia son bloques de contenido. Divide también
-        // sus textos internos, no solo una lista incompleta de clases concretas.
-        const visualOnly = target.matches("img,picture,video,svg,canvas");
-        if (visualOnly || !target.textContent?.trim()) return;
-        try {
-          const split = new SplitText(target, {
-            type: "chars",
-            charsClass: "page-agent-char",
-            reduceWhiteSpace: false,
-          });
-          if (split.chars.length) {
-            gsap.set(split.chars, { autoAlpha: 0 });
-            splitByTarget.set(target, split);
-            textSplits.push(split);
-          }
-        } catch (error) {
-          console.warn("[SectionAgentMotion] No se pudo dividir el texto del bloque:", error);
-        }
-      });
+      cursors = AGENT_NAMES.map((name, index) => makeCursor(host, name, index));
 
-      const centerX = host.clientWidth / 2;
-      const centerY = host.clientHeight / 2;
+      const hostRect = host.getBoundingClientRect();
+      // El punto inicial es el centro REAL del viewport, convertido a coordenadas del panel.
+      const centerX = window.innerWidth / 2 - hostRect.left;
+      const centerY = window.innerHeight / 2 - hostRect.top;
       const orbit = { angle: 0 };
       timeline = gsap.timeline({
         onComplete: () => {
@@ -134,125 +158,183 @@ export function SectionAgentMotion() {
         },
       });
 
-      cursors.forEach((cursor, index) => {
-        gsap.set(cursor, { x: centerX - 2, y: centerY - 1, autoAlpha: 1 });
-      });
-
+      // Los cuatro cursores nacen juntos; después se separan en una órbita común.
+      cursors.forEach((cursor) => gsap.set(cursor, { x: centerX - 2, y: centerY - 1, autoAlpha: 1 }));
       timeline.to(orbit, {
         angle: Math.PI * 2,
-        duration: 1.5,
+        duration: 1.15,
         ease: "none",
         onUpdate: () => cursors.forEach((cursor, index) => {
-          const angle = orbit.angle + index * Math.PI;
+          const angle = orbit.angle + (Math.PI * 2 * index) / cursors.length;
+          const radius = 10 + index * 2;
           gsap.set(cursor, {
-            x: centerX + Math.cos(angle) * 7 - 2,
-            y: centerY + Math.sin(angle) * 7 - 1,
+            x: centerX + Math.cos(angle) * radius - 2,
+            y: centerY + Math.sin(angle) * radius - 1,
           });
         }),
       });
 
-      targets.forEach((target, index) => {
-        const cursor = cursors[index % cursors.length];
-        const box = measure(target, host);
-        const selection = document.createElement("div");
-        selection.className = "page-agent-selection";
-        host.appendChild(selection);
-        const tag = cursor.querySelector(".page-agent-cursor__tag");
-        const label = target.matches("h1,h2,h3") ? "TYPE" : target.matches("a,button") ? "INTERACTION" : "LAYOUT";
-        const startX = box.x;
-        const startY = box.y;
-        const endX = box.x + box.width;
-        const endY = box.y + box.height;
-        const drag = { progress: 0 };
+      // Los cuatro agentes trabajan en paralelo sobre grupos de cuatro objetivos.
+      for (let offset = 0; offset < targets.length; offset += cursors.length) {
+        const batch = targets.slice(offset, offset + cursors.length);
+        const work = batch.map((target, index) => {
+          const cursor = cursors[index];
+          const box = measure(target.element, host);
+          const selection = document.createElement("div");
+          selection.className = "page-agent-selection";
+          host.appendChild(selection);
+          selections.push(selection);
 
-        const textSplit = splitByTarget.get(target);
-        timeline.to(cursor, {
-          x: startX - 2,
-          y: startY - 1,
-          duration: 0.9,
-          ease: "power2.inOut",
+          let split = null;
+          if (target.text && target.element.textContent?.trim()) {
+            try {
+              split = new SplitText(target.element, {
+                type: "chars",
+                charsClass: "page-agent-char",
+                reduceWhiteSpace: false,
+              });
+              if (split.chars.length) {
+                gsap.set(split.chars, { autoAlpha: 0 });
+                splits.push(split);
+              } else {
+                split.revert();
+                split = null;
+              }
+            } catch (error) {
+              console.warn("[SectionAgentMotion] Text split skipped:", error);
+            }
+          }
+
+          return { cursor, selection, box, split, target };
         });
-        timeline.add(() => {
-          tag.textContent = AGENT_NAMES[index % AGENT_NAMES.length] + " · " + label;
-          gsap.set(selection, { x: startX, y: startY, width: 0, height: 0, autoAlpha: 1 });
-        });
-        timeline.to(drag, {
-          progress: 1,
-          duration: 1.25,
-          ease: "none",
-          onUpdate: () => {
-            const x = gsap.utils.interpolate(startX, endX, drag.progress);
-            const y = gsap.utils.interpolate(startY, endY, drag.progress);
-            gsap.set(selection, { width: Math.max(1, x - startX), height: Math.max(1, y - startY) });
-            gsap.set(cursor, { x: x - 2, y: y - 1 });
-          },
-        });
-        // La zona queda marcada en celeste y parpadea mientras se procesa el bloque.
-        timeline.add(() => selection.classList.add("is-loading"));
-        if (textSplit) {
-          timeline.to(textSplit.chars, {
-            autoAlpha: 1,
-            duration: 0.025,
-            stagger: { each: 0.035, from: "start" },
+
+        work.forEach(({ cursor, box, selection, target, split }, index) => {
+          const startX = box.x;
+          const startY = box.y;
+          const endX = box.x + box.width;
+          const endY = box.y + box.height;
+          const drag = { progress: 0 };
+          const tag = cursor.querySelector(".page-agent-cursor__tag");
+          const label = target.text ? "CONTENT" : "VISUAL";
+
+          timeline.to(cursor, {
+            x: startX - 2,
+            y: startY - 1,
+            duration: 0.72,
+            ease: "power2.inOut",
+          }, index === 0 ? undefined : "<");
+
+          timeline.add(() => {
+            tag.textContent = AGENT_NAMES[index] + " · " + label;
+            gsap.set(selection, { x: startX, y: startY, width: 0, height: 0, autoAlpha: 1 });
+          }, "<");
+
+          timeline.to(drag, {
+            progress: 1,
+            duration: 0.88,
             ease: "none",
-          });
-        } else {
-          timeline.to({}, { duration: 0.48 });
-        }
-        timeline.add(() => selection.classList.remove("is-loading"));
-        timeline.to(selection, { autoAlpha: 0, duration: 0.28 });
-      });
+            onUpdate: () => {
+              const x = gsap.utils.interpolate(startX, endX, drag.progress);
+              const y = gsap.utils.interpolate(startY, endY, drag.progress);
+              gsap.set(selection, {
+                width: Math.max(1, x - startX),
+                height: Math.max(1, y - startY),
+              });
+              gsap.set(cursor, { x: x - 2, y: y - 1 });
+            },
+          }, "<");
 
-      timeline.to(cursors, { autoAlpha: 0, duration: 0.18 }, "-=0.08");
+          timeline.add(() => selection.classList.add("is-loading"));
+          if (split?.chars?.length) {
+            timeline.to(split.chars, {
+              autoAlpha: 1,
+              duration: 0.018,
+              stagger: { each: 0.025, from: "start" },
+              ease: "none",
+            });
+          } else {
+            timeline.to({}, { duration: 0.38 });
+          }
+          timeline.add(() => selection.classList.remove("is-loading"));
+          timeline.to(selection, { autoAlpha: 0, duration: 0.24 });
+        });
+      }
+
+      timeline.to(cursors, { autoAlpha: 0, duration: 0.2 }, "-=0.05");
     };
 
-    // Desktop uses the active horizontal panel; mobile uses vertical visibility.
-    const mobile = window.matchMedia("(max-width: 800px)").matches;
-    let panelVisible = false;
     const onActivePanel = (event) => {
-      const activePanel = event.detail?.panel;
-      if (activePanel === panel) play();
-      else if (running) clearOverlay();
+      if (event.detail?.panel === panel) {
+        play();
+      } else {
+        clearOverlay({ reset: true });
+      }
     };
     window.addEventListener(ACTIVE_EVENT, onActivePanel);
 
-    // Do not lose activation if the intro and App effects finish in different cycles.
-    const readyObserver = new MutationObserver(() => {
+    const onReadyChange = () => {
       if (!document.documentElement.classList.contains("app-ready")) {
-        if (running) clearOverlay();
-        completed = false;
+        clearOverlay({ reset: true });
         return;
       }
-      if (mobile ? panelVisible : panel.classList.contains("is-agent-active")) play();
-    });
+      if (isMobile.matches ? panelVisible : panel.classList.contains("is-agent-active")) play();
+    };
+    const readyObserver = new MutationObserver(onReadyChange);
     readyObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
 
-    // Respaldo para el panel inicial en escritorio.
-    if (!mobile) {
-      requestAnimationFrame(() => {
-        if (!panel.isConnected || completed) return;
-        const rect = panel.getBoundingClientRect();
-        const viewportCenter = window.innerWidth / 2;
-        if (rect.left <= viewportCenter && rect.right >= viewportCenter) play();
-      });
-    }
+    const isMobile = window.matchMedia(MOBILE_QUERY);
+    let observer = null;
 
-    // En móvil recordamos la visibilidad aunque la intro siga activa.
-    let observer;
-    if (mobile) {
-      observer = new IntersectionObserver(([entry]) => {
-        panelVisible = entry.isIntersecting;
+    const updateVisibility = () => {
+      if (!panel.isConnected) return;
+      if (isMobile.matches) {
+        const rect = panel.getBoundingClientRect();
+        panelVisible = rect.bottom > 0 && rect.top < window.innerHeight;
         if (panelVisible) play();
-        else if (running) clearOverlay();
-      }, { threshold: 0.28 });
-      observer.observe(panel);
-    }
+        else clearOverlay({ reset: true });
+      } else if (panel.classList.contains("is-agent-active")) {
+        play();
+      }
+    };
+
+    const observePanel = () => {
+      observer?.disconnect();
+      if (isMobile.matches) {
+        observer = new IntersectionObserver(([entry]) => {
+          panelVisible = entry.isIntersecting;
+          if (panelVisible) play();
+          else clearOverlay({ reset: true });
+        }, { threshold: 0, rootMargin: "-8% 0px -8% 0px" });
+        observer.observe(panel);
+      } else {
+        observer = null;
+        updateVisibility();
+      }
+    };
+
+    const onViewportChange = () => {
+      clearOverlay({ reset: true });
+      observePanel();
+      updateVisibility();
+    };
+    isMobile.addEventListener?.("change", onViewportChange);
+    reducedMotion.addEventListener?.("change", () => {
+      if (reducedMotion.matches) clearOverlay({ reset: true });
+    });
+
+    // Recupera el panel inicial y evita depender de que un evento se haya emitido antes del montaje.
+    raf = requestAnimationFrame(() => {
+      if (panel.classList.contains("is-agent-active") || isMobile.matches) updateVisibility();
+    });
+    observePanel();
 
     return () => {
+      cancelAnimationFrame(raf);
       window.removeEventListener(ACTIVE_EVENT, onActivePanel);
       readyObserver.disconnect();
       observer?.disconnect();
-      clearOverlay();
+      isMobile.removeEventListener?.("change", onViewportChange);
+      clearOverlay({ reset: true });
     };
   }, []);
 
