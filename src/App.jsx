@@ -338,23 +338,8 @@ export default function App() {
           gsap.fromTo(grid, { xPercent: 9 }, { xPercent: -9, ease: "none", scrollTrigger: { trigger: grid.closest(".project-art"), containerAnimation: horizontalTween, start: "left right", end: "right left", scrub: true } });
         });
 
-        // Contact: el titular también entra palabra por palabra.
-        try {
-          const cs = new SplitText(".contact-section h2", { type: "words", wordsClass: "ct-word" });
-          appSplits.push(cs);
-          if (cs.words.length) gsap.from(cs.words, { y: 70, opacity: 0, rotation: 4, duration: 1, ease: "power4.out", stagger: .09, scrollTrigger: { trigger: ".contact-section h2", containerAnimation: horizontalTween, start: "left 85%", toggleActions: "play none none reverse" } });
-        } catch { /* sin SplitText el titular se revela completo */ }
-
-        // About: el titular entra palabra por palabra y "lenguaje" se subraya al terminar.
-        try {
-          const split = new SplitText(".intro-layout h2", { type: "words", wordsClass: "ab-word" });
-          appSplits.push(split);
-          if (split.words.length) {
-            const enter = { trigger: ".intro-layout h2", containerAnimation: horizontalTween, start: "left 80%", toggleActions: "play none none reverse" };
-            gsap.from(split.words, { y: 46, opacity: 0, rotation: 3, duration: .9, ease: "power4.out", stagger: .045, scrollTrigger: enter });
-            gsap.to(split.words.filter((w) => w.closest("em")), { "--u": "100%", duration: .8, ease: "power2.inOut", stagger: .12, delay: .9, scrollTrigger: enter });
-          }
-        } catch { /* sin SplitText el titular simplemente se revela completo */ }
+        // Los titulares controlados por agentes se revelan aquí, carácter por carácter.
+        // Se evita que ScrollTrigger y SplitText compitan con SectionAgentMotion.
 
         // La sección se abre desde una unión central: dos hojas salen hacia los bordes.
         // El reveal ocupa el primer tramo de entrada para que se perciba como transición, no como animación de contenido.
@@ -606,7 +591,7 @@ export default function App() {
           <SectionAgentMotion/>
           <div className="ghost-word on-dark" aria-hidden="true" data-from="4" data-to="-40">SELECTED WORK</div>
           <div className="section-heading reveal">
-            <div><span className="section-kicker">02 / SELECTED WORK</span><h2 className="mask-title">{labels.work}<br/><em>{labels.workAccent}</em></h2></div>
+            <div><span className="section-kicker">02 / SELECTED WORK</span><h2 className="mask-title agent-controlled">{labels.work}<br/><em>{labels.workAccent}</em></h2></div>
             <p>Una selección de proyectos donde la ingeniería, el diseño y la curiosidad se convierten en algo tangible.</p>
           </div>
           <div className="project-filters" role="group" aria-label={language === "es" ? "Filtrar proyectos" : "Filter projects"}>
