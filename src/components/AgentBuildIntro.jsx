@@ -5,7 +5,7 @@ import "../styles/agent-build-intro.css";
 
 gsap.registerPlugin(SplitText);
 
-const DURATION = 5.8;
+const DURATION = 6.8;
 const COLORS = ["#38bdf8", "#f8fafc", "#a78bfa", "#2dd4bf", "#ff8066"];
 const AGENTS = [
   { name: "LAYOUT", target: "nav" },
