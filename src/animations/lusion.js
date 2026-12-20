@@ -76,7 +76,7 @@ export function initLusion(horizontalTween) {
   // 4. El contenido se inclina según la velocidad del scroll (inercia visible).
   const lenis = window.__lenis;
   if (lenis) {
-    const els = gsap.utils.toArray(".project-grid,.intro-layout,.capability-row,.ghost-word");
+    const els = gsap.utils.toArray(".project-grid,.ghost-word");
     const setters = els.map((el) => gsap.quickSetter(el, "skewX", "deg"));
     let current = 0;
     const tick = () => {
