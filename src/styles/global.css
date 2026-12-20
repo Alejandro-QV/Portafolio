@@ -2968,3 +2968,14 @@ html, body, #root, .site-shell, .horizontal-viewport {
   .github-repo-grid { grid-template-columns:minmax(0,1fr) !important; }
   .contact-section h2 { font-size:clamp(2.8rem,12vw,5rem) !important; }
 }
+
+/* Preserve the contact illustration inside its section instead of removing it. */
+.contact-section > .contact-visual {
+  display:block !important;
+  position:relative !important;
+  inset:auto !important;
+  width:100% !important;
+  height:clamp(90px,15vh,150px) !important;
+  max-height:none !important;
+  flex:0 0 auto !important;
+}
