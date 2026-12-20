@@ -67,11 +67,28 @@ function createAgents(root, timeline) {
       { x: "2vw", y: "9vh" },
     ];
     const destination = positions[index];
+    const endX = window.innerWidth * (index % 2 ? -0.07 : 0.13) + (index - 2) * 12;
+    const endY = window.innerHeight * (index % 2 ? 0.30 : -0.08) + (index % 3) * 14;
+    const curve = {
+      p0: { x: 0, y: 0 },
+      p1: { x: endX * 0.22 + (index - 2) * 34, y: endY * 0.08 - 46 },
+      p2: { x: endX * 0.78 - (index - 2) * 22, y: endY * 0.88 + 38 },
+      p3: { x: endX, y: endY },
+    };
+    const progress = { value: 0 };
+    const pointOnCurve = (t) => {
+      const u = 1 - t;
+      const a = u * u * u, b = 3 * u * u * t, c = 3 * u * t * t, d = t * t * t;
+      return {
+        x: a * curve.p0.x + b * curve.p1.x + c * curve.p2.x + d * curve.p3.x,
+        y: a * curve.p0.y + b * curve.p1.y + c * curve.p2.y + d * curve.p3.y,
+      };
+    };
     const start = 0.55 + index * 0.28;
     timeline.set(cursor, { autoAlpha: 1, x: 0, y: 0 }, start);
-    timeline.to(cursor, {
-      x: destination.x, y: destination.y, duration: 0.95 + (index % 2) * 0.18,
-      ease: "power3.inOut",
+    timeline.to(progress, {
+      value: 1, duration: 0.95 + (index % 2) * 0.18, ease: "power3.inOut",
+      onUpdate: () => gsap.set(cursor, pointOnCurve(progress.value)),
     }, start);
     timeline.to(cursor, { scale: 0.88, duration: 0.1, ease: "power2.out" }, start + 0.92);
     timeline.to(cursor, { scale: 1, duration: 0.16, ease: "back.out(2.5)" }, start + 1.02);
