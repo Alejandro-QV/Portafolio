@@ -62,7 +62,7 @@ function createSelection(root, target, color) {
   };
 }
 
-function buildTimeline(root, progressRef) {
+function buildTimeline(root, progressRef, onComplete) {
   const mobile = window.matchMedia("(max-width: 700px)").matches;
   const canvas = root.querySelector(".agent-intro__canvas");
   const agents = createCursors(root, mobile);
@@ -159,7 +159,10 @@ function buildTimeline(root, progressRef) {
     autoAlpha: 0,
     duration: 0.24,
     ease: "power1.out",
-    onComplete: () => root.dispatchEvent(new CustomEvent("agent-intro-complete")),
+    onComplete: () => {
+      root.dispatchEvent(new CustomEvent("agent-intro-complete"));
+      onComplete?.();
+    },
   }, DURATION - 0.24);
 
   return master;
@@ -205,7 +208,7 @@ export function AgentBuildIntro({ onComplete }) {
         gsap.set(element, { autoAlpha: 0, y: 10, filter: "blur(4px)" });
       });
       if (progressRef.current) progressRef.current.textContent = "0%";
-      timelineRef.current = buildTimeline(root, progressRef);
+      timelineRef.current = buildTimeline(root, progressRef, () => completeRef.current?.());
     };
 
     play();
