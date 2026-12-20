@@ -185,7 +185,12 @@ export function AgentBuildIntro({ onComplete }) {
   const finish = useCallback(() => {
     const root = rootRef.current;
     if (root) {
-      timelineRef.current?.progress(1).pause();
+      const timeline = timelineRef.current;
+      if (timeline) {
+        timeline.progress(1).pause();
+        revealContent(root);
+        return;
+      }
       revealContent(root);
     }
     completeRef.current?.();
