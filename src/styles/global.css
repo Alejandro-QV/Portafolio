@@ -2731,3 +2731,240 @@ html, body, #root, .site-shell,
     min-height: 0 !important;
   }
 }
+
+
+/* FINAL SECTION GRID: identical panels, natural text flow, zero collisions.
+   Dense sections keep their complete content in an internal vertical scroll area. */
+html, body, #root, .site-shell, .horizontal-viewport {
+  width:100% !important;
+  max-width:100% !important;
+  min-width:0 !important;
+}
+.horizontal-track {
+  display:flex !important;
+  flex-direction:column !important;
+  flex-wrap:nowrap !important;
+  align-items:stretch !important;
+  width:100% !important;
+  max-width:100% !important;
+  height:auto !important;
+  gap:0 !important;
+  transform:none !important;
+}
+.horizontal-track > .horizontal-panel,
+.horizontal-panel:not(.agent-intro-panel) {
+  box-sizing:border-box !important;
+  position:relative !important;
+  flex:0 0 100svh !important;
+  width:100% !important;
+  min-width:0 !important;
+  max-width:100% !important;
+  height:100svh !important;
+  min-height:100svh !important;
+  max-height:100svh !important;
+  overflow-x:hidden !important;
+  overflow-y:auto !important;
+  overscroll-behavior-y:contain;
+  display:flex !important;
+  flex-direction:column !important;
+  justify-content:flex-start !important;
+  align-items:stretch !important;
+  gap:clamp(12px,2vh,24px) !important;
+  padding:clamp(76px,9vh,104px) clamp(22px,6vw,88px) 34px !important;
+  contain:layout paint;
+  isolation:isolate;
+  transform:none !important;
+}
+.horizontal-panel:not(.agent-intro-panel) > * {
+  box-sizing:border-box;
+  min-width:0;
+  max-width:100%;
+  flex-shrink:0;
+}
+.horizontal-panel:not(.agent-intro-panel) h1,
+.horizontal-panel:not(.agent-intro-panel) h2,
+.horizontal-panel:not(.agent-intro-panel) h3,
+.horizontal-panel:not(.agent-intro-panel) h4,
+.horizontal-panel:not(.agent-intro-panel) p,
+.horizontal-panel:not(.agent-intro-panel) span,
+.horizontal-panel:not(.agent-intro-panel) a,
+.horizontal-panel:not(.agent-intro-panel) small,
+.horizontal-panel:not(.agent-intro-panel) strong {
+  overflow-wrap:anywhere;
+  word-break:normal;
+  white-space:normal;
+}
+.horizontal-panel:not(.agent-intro-panel) .reveal {
+  opacity:1;
+  transform:none;
+}
+.systems-transition {
+  display:grid !important;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr) !important;
+  align-content:center !important;
+  align-items:center !important;
+  gap:clamp(18px,3vw,48px) !important;
+}
+.systems-transition-copy,
+.systems-architecture {
+  position:relative !important;
+  inset:auto !important;
+  width:100% !important;
+  min-width:0 !important;
+  max-width:100% !important;
+}
+.systems-transition-index {
+  position:relative !important;
+  inset:auto !important;
+  grid-column:1/-1;
+  justify-self:end;
+}
+.intro-band {
+  display:flex !important;
+  flex-direction:column !important;
+  justify-content:center !important;
+  gap:clamp(18px,3vh,34px) !important;
+}
+.intro-band > .intro-meta,
+.intro-band > .intro-layout,
+.intro-band > .about-visual {
+  position:relative !important;
+  inset:auto !important;
+  width:100% !important;
+  max-width:100% !important;
+  height:auto !important;
+  grid-column:auto !important;
+  grid-row:auto !important;
+}
+.intro-layout {
+  display:grid !important;
+  grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr) !important;
+  align-items:start !important;
+  gap:clamp(20px,4vw,64px) !important;
+  padding:0 !important;
+}
+.intro-layout h2,
+.intro-aside {
+  position:relative !important;
+  inset:auto !important;
+  width:100% !important;
+  max-width:100% !important;
+  margin:0 !important;
+}
+.intro-aside { line-height:1.55; }
+.intro-band > .about-visual { max-height:clamp(100px,18vh,180px); }
+.work-section {
+  display:flex !important;
+  flex-direction:column !important;
+  justify-content:flex-start !important;
+  gap:clamp(12px,2vh,22px) !important;
+}
+.work-section .section-heading {
+  display:flex !important;
+  flex:0 0 auto !important;
+  align-items:flex-end !important;
+  justify-content:space-between !important;
+  gap:24px !important;
+  width:100% !important;
+  margin:0 !important;
+}
+.work-section .project-filters { flex:0 0 auto !important; }
+.work-section .works-wheel {
+  flex:0 0 auto !important;
+  width:100% !important;
+  max-width:100% !important;
+  height:clamp(300px,52vh,560px) !important;
+  min-height:0 !important;
+  margin:0 !important;
+}
+.work-section .work-footnote { flex:0 0 auto !important; margin:0 !important; }
+.capabilities-section {
+  display:flex !important;
+  flex-direction:column !important;
+  justify-content:flex-start !important;
+  align-items:stretch !important;
+  gap:clamp(12px,2vh,22px) !important;
+}
+.capabilities-section > .capabilities-heading,
+.capabilities-section > .capability-row,
+.capabilities-section > .skills-overview,
+.capabilities-section > .learning-notes {
+  position:relative !important;
+  inset:auto !important;
+  width:100% !important;
+  max-width:100% !important;
+  height:auto !important;
+  max-height:none !important;
+  margin:0 !important;
+  flex:0 0 auto !important;
+}
+.capability-row {
+  grid-template-columns:clamp(28px,4vw,54px) minmax(0,1fr) minmax(90px,18vw) !important;
+  gap:clamp(10px,2vw,26px) !important;
+  min-height:0 !important;
+  padding:clamp(14px,2.5vh,26px) 0 !important;
+}
+.capability-copy { min-width:0; }
+.capability-graphic { min-width:0; height:clamp(76px,12vh,130px) !important; }
+.skills-overview {
+  grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr) !important;
+  gap:clamp(16px,3vw,42px) !important;
+  padding:20px 0 !important;
+}
+.learning-notes { padding:18px 0 0 !important; }
+.contact-section {
+  display:flex !important;
+  flex-direction:column !important;
+  justify-content:flex-start !important;
+  align-items:stretch !important;
+  gap:clamp(12px,2vh,22px) !important;
+}
+.contact-section > .contact-top,
+.contact-section > h2,
+.contact-section > .contact-lead,
+.contact-section > .github-showcase,
+.contact-section > .contact-bottom {
+  position:relative !important;
+  inset:auto !important;
+  width:100% !important;
+  max-width:100% !important;
+  height:auto !important;
+  max-height:none !important;
+  margin:0 !important;
+  flex:0 0 auto !important;
+}
+.contact-section > .contact-visual { display:none !important; }
+.contact-section h2 { line-height:.92 !important; }
+.github-showcase { overflow:visible !important; }
+.github-repo-grid { grid-template-columns:repeat(2,minmax(0,1fr)) !important; }
+.contact-bottom { align-items:flex-start !important; }
+
+@media (max-width:800px) {
+  .horizontal-track > .horizontal-panel,
+  .horizontal-panel:not(.agent-intro-panel) {
+    flex-basis:100svh !important;
+    width:100% !important;
+    height:100svh !important;
+    min-height:100svh !important;
+    max-height:100svh !important;
+    padding:76px 6vw 28px !important;
+    overflow-x:hidden !important;
+    overflow-y:auto !important;
+  }
+  .systems-transition {
+    display:flex !important;
+    flex-direction:column !important;
+    justify-content:center !important;
+    gap:20px !important;
+  }
+  .systems-architecture { max-width:100%; }
+  .systems-map { max-height:30svh !important; }
+  .intro-layout { grid-template-columns:minmax(0,1fr) !important; gap:18px !important; }
+  .intro-layout h2 { font-size:clamp(2.5rem,10vw,4.6rem) !important; }
+  .work-section .section-heading { display:flex !important; flex-direction:column !important; align-items:flex-start !important; }
+  .work-section .works-wheel { height:clamp(260px,42svh,420px) !important; }
+  .capability-row { grid-template-columns:28px minmax(0,1fr) 76px !important; gap:10px !important; }
+  .skills-overview { grid-template-columns:minmax(0,1fr) !important; }
+  .github-repo-grid { grid-template-columns:minmax(0,1fr) !important; }
+  .contact-section h2 { font-size:clamp(2.8rem,12vw,5rem) !important; }
+}
