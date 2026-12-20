@@ -3119,3 +3119,125 @@ html, body, #root, .site-shell, .horizontal-viewport {
     font-size:clamp(52px,15vw,120px) !important;
   }
 }
+
+
+/* ABOUT: three non-overlapping bands. Copy first, artwork below the copy. */
+.intro-band {
+  display:grid !important;
+  grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr) !important;
+  grid-template-rows:auto auto minmax(0,1fr) !important;
+  align-content:stretch !important;
+  align-items:start !important;
+  justify-content:stretch !important;
+  gap:clamp(14px,2vh,22px) clamp(22px,3.5vw,56px) !important;
+  padding-top:clamp(76px,9vh,96px) !important;
+  padding-bottom:clamp(24px,3vh,34px) !important;
+}
+.intro-band > .intro-meta {
+  grid-column:1/-1 !important;
+  grid-row:1 !important;
+  align-self:start !important;
+}
+.intro-band > .intro-layout {
+  grid-column:1/-1 !important;
+  grid-row:2 !important;
+  display:grid !important;
+  grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr) !important;
+  align-items:start !important;
+  gap:clamp(22px,3.5vw,56px) !important;
+  width:100% !important;
+  min-height:0 !important;
+}
+.intro-band .intro-layout h2 {
+  grid-column:1 !important;
+  grid-row:1 !important;
+  font-size:clamp(2.05rem,3.65vw,4.1rem) !important;
+  line-height:1.02 !important;
+  letter-spacing:-.055em !important;
+  max-width:100% !important;
+  overflow-wrap:break-word !important;
+}
+.intro-band .intro-aside {
+  grid-column:2 !important;
+  grid-row:1 !important;
+  min-width:0 !important;
+  max-width:100% !important;
+  line-height:1.42 !important;
+  font-size:clamp(.7rem,.82vw,.86rem) !important;
+}
+.intro-band > .about-visual {
+  position:relative !important;
+  inset:auto !important;
+  grid-column:2 !important;
+  grid-row:3 !important;
+  justify-self:stretch !important;
+  align-self:end !important;
+  width:100% !important;
+  height:clamp(220px,39svh,360px) !important;
+  min-height:0 !important;
+  max-height:none !important;
+  margin:0 !important;
+  opacity:1 !important;
+  overflow:visible !important;
+  z-index:1 !important;
+}
+.intro-band > .about-visual .visual-caption {
+  top:0 !important;
+  left:0 !important;
+  right:auto !important;
+}
+.intro-band > .about-visual .visual-art-about {
+  position:relative !important;
+  inset:auto !important;
+  display:block !important;
+  width:100% !important;
+  height:100% !important;
+  max-width:100% !important;
+  max-height:100% !important;
+  object-fit:contain !important;
+  object-position:center bottom !important;
+}
+.intro-band > .ghost-word {
+  left:3% !important;
+  right:auto !important;
+  top:auto !important;
+  bottom:4% !important;
+  width:auto !important;
+  max-width:46% !important;
+  font-size:clamp(64px,10vw,150px) !important;
+  transform:none !important;
+  z-index:0 !important;
+  pointer-events:none !important;
+}
+@media (max-width:1100px) and (min-width:801px) {
+  .intro-band { gap:12px 24px !important; }
+  .intro-band .intro-layout h2 { font-size:clamp(2rem,3.3vw,3.4rem) !important; }
+  .intro-band .intro-aside { font-size:.7rem !important; }
+  .intro-band > .about-visual { height:clamp(190px,34svh,290px) !important; }
+}
+@media (max-width:800px) {
+  .intro-band {
+    display:flex !important;
+    flex-direction:column !important;
+    align-items:stretch !important;
+    justify-content:flex-start !important;
+    gap:18px !important;
+    padding-top:76px !important;
+  }
+  .intro-band > .intro-layout {
+    display:flex !important;
+    flex-direction:column !important;
+    gap:16px !important;
+  }
+  .intro-band .intro-layout h2 { font-size:clamp(2rem,8vw,3.4rem) !important; }
+  .intro-band .intro-aside { font-size:.78rem !important; }
+  .intro-band > .about-visual {
+    width:100% !important;
+    height:auto !important;
+    min-height:0 !important;
+    aspect-ratio:1.4 / 1 !important;
+    margin:0 !important;
+  }
+  .intro-band > .about-visual .visual-art-about { width:100% !important; height:100% !important; }
+  .intro-band > .ghost-word { display:none !important; }
+}
