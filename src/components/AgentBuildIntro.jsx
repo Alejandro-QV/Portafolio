@@ -5,7 +5,6 @@ import "../styles/agent-build-intro.css";
 
 gsap.registerPlugin(SplitText);
 
-const DURATION = 6.8;
 const COLORS = ["#38bdf8", "#f8fafc", "#a78bfa", "#2dd4bf", "#ff8066"];
 const AGENTS = [
   { name: "LAYOUT", target: "nav" },
@@ -186,28 +185,30 @@ function buildTimeline(root, progressRef, onComplete) {
           ease: "power2.out",
         });
     });
-    // Segunda acción: después de cerrar el rectángulo, el cursor recorre cada
-    // carácter y lo va escribiendo, siguiendo su posición real en pantalla.
+    // Segunda acción visible: el mismo cursor vuelve al inicio del texto y
+    // acompaña la escritura carácter por carácter, sin saltos casi instantáneos.
     if (textSplit?.chars?.length) {
+      label.textContent = agent.name + " · WRITING";
       textSplit.chars.forEach((char, charIndex) => {
         const charRect = relativeRect(char, canvas);
-        const charX = charRect.x + charRect.width + 1;
-        const charY = charRect.y - 2;
-        const moveDuration = charIndex === 0 ? 0.12 : 0.026;
+        const charX = charRect.x + Math.max(1, charRect.width * 0.55);
+        const charY = charRect.y + charRect.height * 0.55;
+        const moveDuration = 0.055;
         tl.to(cursor, {
           x: charX,
           y: charY,
           duration: moveDuration,
           ease: "none",
-        }, charIndex === 0 ? "+=0.12" : ">");
+        }, charIndex === 0 ? "+=0.18" : ">");
         tl.to(char, {
           autoAlpha: 1,
-          duration: moveDuration,
+          duration: 0.012,
           ease: "none",
         }, "<");
       });
     }
-    tl.to(cursor, { autoAlpha: 0, duration: 0.2 }, "+=0.16");
+    tl.add(() => { label.textContent = agent.name + " · DONE"; });
+    tl.to(cursor, { autoAlpha: 0, duration: 0.2 }, "+=0.18");
     master.add(tl, 0.96);
   });
 
@@ -220,15 +221,18 @@ function buildTimeline(root, progressRef, onComplete) {
     }, 0.9);
   }
 
+  // El cierre depende de la escritura más larga: nunca corta los recorridos
+  // de los cursores ni deja caracteres pendientes fuera de pantalla.
+  const typingEnd = master.duration() + 0.35;
   master.to(root, {
     autoAlpha: 0,
-    duration: 0.24,
+    duration: 0.28,
     ease: "power1.out",
     onComplete: () => {
       root.dispatchEvent(new CustomEvent("agent-intro-complete"));
       onComplete?.();
     },
-  }, DURATION - 0.24);
+  }, typingEnd);
 
   return master;
 }
