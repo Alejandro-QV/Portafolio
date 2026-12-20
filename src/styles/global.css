@@ -2531,3 +2531,10 @@ html, body, #root, .site-shell,
   .contact-top span:last-child {display:none}
   .contact-bottom {flex-direction:column!important;align-items:flex-start!important}
 }
+
+
+/* VERTICAL NAVIGATION FIX: the old horizontal GSAP curtain has no timeline here.
+   Keep the section-agent cursor reveal, but never leave the static curtain over the scene. */
+.systems-transition > .systems-reveal {
+  display: none !important;
+}
