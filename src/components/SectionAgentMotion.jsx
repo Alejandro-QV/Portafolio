@@ -104,6 +104,8 @@ export function SectionAgentMotion() {
     let cursors = [];
     let splits = [];
     let selections = [];
+    let particles = [];
+    let visualTargets = [];
     let raf = 0;
     let observer = null;
 
@@ -116,6 +118,14 @@ export function SectionAgentMotion() {
       cursors = [];
       selections.forEach((selection) => selection.remove());
       selections = [];
+      particles.forEach((particle) => particle.remove());
+      particles = [];
+      if (reset) {
+        visualTargets.forEach((element) => {
+          gsap.set(element, { clearProps: "opacity,visibility" });
+        });
+      }
+      visualTargets = [];
       running = false;
       if (reset) completed = false;
     };
@@ -142,6 +152,35 @@ export function SectionAgentMotion() {
         selection.className = "page-agent-selection";
         host.appendChild(selection);
         selections.push(selection);
+
+        let visualParticles = [];
+        if (!target.text) {
+          visualTargets.push(target.element);
+          gsap.set(target.element, { autoAlpha: 0 });
+          const particleCount = Math.min(34, Math.max(18, Math.round((box.width * box.height) / 9500)));
+          visualParticles = Array.from({ length: particleCount }, (_, particleIndex) => {
+            const particle = document.createElement("i");
+            particle.className = "page-agent-particle";
+            particle.style.setProperty("--particle-size", (2 + (particleIndex % 3)) + "px");
+            host.appendChild(particle);
+            particles.push(particle);
+            const destinationX = box.x + Math.random() * box.width;
+            const destinationY = box.y + Math.random() * box.height;
+            const angle = (Math.PI * 2 * particleIndex) / particleCount + Math.random() * 0.35;
+            const distance = 28 + Math.random() * 82;
+            gsap.set(particle, {
+              x: destinationX,
+              y: destinationY,
+              autoAlpha: 0,
+              scale: 0.25,
+            });
+            return {
+              element: particle,
+              fromX: destinationX + Math.cos(angle) * distance,
+              fromY: destinationY + Math.sin(angle) * distance,
+            };
+          });
+        }
 
         const agents = CORNERS.map((name, index) => {
           const cursor = makeCursor(host, name, index);
@@ -172,7 +211,7 @@ export function SectionAgentMotion() {
           }
         }
 
-        return { box, selection, agents, split };
+        return { box, selection, agents, split, visualParticles, visualElement: target.text ? null : target.element };
       });
 
       timeline = gsap.timeline({
@@ -225,8 +264,28 @@ export function SectionAgentMotion() {
         );
       });
 
-      // La carga visual y la escritura empiezan juntas en todos los objetivos.
+      // La carga visual, la escritura y la aparición de gráficos con partículas empiezan juntas.
       timeline.add(() => selections.forEach((selection) => selection.classList.add("is-loading")), 2.2);
+      jobs.filter(({ visualElement }) => visualElement).forEach(({ visualElement, visualParticles }) => {
+        timeline.fromTo(visualElement,
+          { autoAlpha: 0, filter: "blur(8px)" },
+          { autoAlpha: 1, filter: "blur(0px)", duration: 0.82, ease: "power2.out" },
+          2.24
+        );
+        visualParticles.forEach(({ element, fromX, fromY }) => {
+          timeline.fromTo(element,
+            { x: fromX, y: fromY, autoAlpha: 0, scale: 0.25 },
+            { x: "+=0", y: "+=0", autoAlpha: 0.9, scale: 1, duration: 0.42, ease: "power2.out" },
+            2.22
+          );
+          timeline.to(element, {
+            autoAlpha: 0,
+            scale: 0.1,
+            duration: 0.36,
+            ease: "power1.in",
+          }, 2.66);
+        });
+      });
       const textJobs = jobs.filter(({ split }) => split?.chars?.length);
       if (textJobs.length) {
         textJobs.forEach(({ split }) => {
