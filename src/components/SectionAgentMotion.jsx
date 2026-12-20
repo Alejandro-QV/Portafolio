@@ -136,7 +136,7 @@ export function SectionAgentMotion() {
     };
 
     const play = () => {
-      if (!document.documentElement.classList.contains("app-ready") || reducedMotion.matches) return;
+      if (reducedMotion.matches) return;
       if (completed || running || !panel.isConnected) return;
 
       const targets = getTargets(panel, definitions);
@@ -287,29 +287,24 @@ export function SectionAgentMotion() {
 
     const updateVisibility = () => {
       if (!panel.isConnected) return;
-      if (isMobile.matches) {
-        const rect = panel.getBoundingClientRect();
-        panelVisible = rect.bottom > 0 && rect.top < window.innerHeight;
-        if (panelVisible) play();
-        else clearOverlay({ reset: true });
-      } else if (panel.classList.contains("is-agent-active")) {
-        play();
-      }
+      const rect = panel.getBoundingClientRect();
+      // Detecta la sección por su posición real, sin depender solo de ScrollTrigger.
+      const inViewport = rect.bottom > 0 && rect.top < window.innerHeight &&
+        rect.left < window.innerWidth * 0.62 && rect.right > window.innerWidth * 0.38;
+      panelVisible = inViewport;
+      const appReady = document.documentElement.classList.contains("app-ready");
+      if (panelVisible && appReady) play();
+      else if (!panelVisible || !appReady) clearOverlay({ reset: true });
     };
 
     const observePanel = () => {
       observer?.disconnect();
-      if (isMobile.matches) {
-        observer = new IntersectionObserver(([entry]) => {
-          panelVisible = entry.isIntersecting;
-          if (panelVisible) play();
-          else clearOverlay({ reset: true });
-        }, { threshold: 0, rootMargin: "-8% 0px -8% 0px" });
-        observer.observe(panel);
-      } else {
-        observer = null;
-        updateVisibility();
-      }
+      observer = new IntersectionObserver(() => updateVisibility(), {
+        threshold: 0,
+        rootMargin: "-4% -4% -4% -4%"
+      });
+      observer.observe(panel);
+      updateVisibility();
     };
 
     const onViewportChange = () => {
@@ -323,11 +318,11 @@ export function SectionAgentMotion() {
     };
     isMobile.addEventListener?.("change", onViewportChange);
     reducedMotion.addEventListener?.("change", onReducedMotionChange);
+    window.addEventListener("scroll", updateVisibility, { passive: true });
+    window.addEventListener("resize", onViewportChange, { passive: true });
 
     // Recupera el panel inicial y evita depender de que un evento se haya emitido antes del montaje.
-    raf = requestAnimationFrame(() => {
-      if (panel.classList.contains("is-agent-active") || isMobile.matches) updateVisibility();
-    });
+    raf = requestAnimationFrame(() => updateVisibility());
     observePanel();
 
     return () => {
@@ -337,6 +332,8 @@ export function SectionAgentMotion() {
       observer?.disconnect();
       isMobile.removeEventListener?.("change", onViewportChange);
       reducedMotion.removeEventListener?.("change", onReducedMotionChange);
+      window.removeEventListener("scroll", updateVisibility);
+      window.removeEventListener("resize", onViewportChange);
       clearOverlay({ reset: true });
     };
   }, []);
