@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useRef } from "react";
 import { gsap } from "gsap";
+import { SplitText } from "gsap/SplitText";
 import "../styles/agent-build-intro.css";
+
+gsap.registerPlugin(SplitText);
 
 const DURATION = 5.8;
 const COLORS = ["#38bdf8", "#f8fafc", "#a78bfa", "#2dd4bf", "#ff8066"];
@@ -101,6 +104,16 @@ function buildTimeline(root, progressRef, onComplete) {
   agents.forEach((agent, index) => {
     const target = createSelection(root, agent.target, agent.color);
     const cursor = agent.element;
+    const aboutParagraph = agent.target === "about" ? target.element.querySelector("p") : null;
+    let aboutSplit = null;
+    if (aboutParagraph) {
+      aboutSplit = new SplitText(aboutParagraph, {
+        type: "chars",
+        charsClass: "agent-intro-char",
+        reduceWhiteSpace: false,
+      });
+      gsap.set(aboutSplit.chars, { autoAlpha: 0 });
+    }
     const label = cursor.querySelector(".agent-cursor__tag");
     const startX = target.x;
     const startY = target.y;
@@ -149,7 +162,21 @@ function buildTimeline(root, progressRef, onComplete) {
       gsap.to(target.selection, { autoAlpha: 0, duration: 0.2, delay: 0.12 });
       gsap.fromTo(target.element,
         { autoAlpha: 0, y: 10, filter: "blur(4px)" },
-        { autoAlpha: 1, y: 0, filter: "blur(0px)", duration: 0.42, ease: "power2.out" });
+        {
+          autoAlpha: 1,
+          y: 0,
+          filter: "blur(0px)",
+          duration: aboutSplit ? 0.22 : 0.42,
+          ease: "power2.out",
+        });
+      if (aboutSplit?.chars?.length) {
+        tl.to(aboutSplit.chars, {
+          autoAlpha: 1,
+          duration: 0.018,
+          stagger: { each: 0.035, from: "start" },
+          ease: "none",
+        }, "+=0.12");
+      }
     });
     tl.to(cursor, { autoAlpha: 0, duration: 0.18 }, "+=0.18");
     master.add(tl, startAt);
