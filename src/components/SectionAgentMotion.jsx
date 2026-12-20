@@ -80,14 +80,17 @@ export function SectionAgentMotion() {
 
     const play = () => {
       if (completed || running || !panel.isConnected) return;
-      const targets = selectors
+      const candidates = selectors
         .flatMap((selector) => [...panel.querySelectorAll(selector)])
         .filter((element, index, all) =>
           element !== host &&
           element.getBoundingClientRect().width > 0 &&
           element.getBoundingClientRect().height > 0 &&
           all.indexOf(element) === index
-        )
+        );
+      // Evita dividir simultáneamente un contenedor y sus propios descendientes.
+      const targets = candidates
+        .filter((element) => !candidates.some((other) => other !== element && element.contains(other)))
         .slice(0, 5);
       if (!targets.length) return;
 
@@ -128,7 +131,7 @@ export function SectionAgentMotion() {
 
       timeline.to(orbit, {
         angle: Math.PI * 2,
-        duration: 0.55,
+        duration: 0.9,
         ease: "none",
         onUpdate: () => cursors.forEach((cursor, index) => {
           const angle = orbit.angle + index * Math.PI;
@@ -157,7 +160,7 @@ export function SectionAgentMotion() {
         timeline.to(cursor, {
           x: startX - 2,
           y: startY - 1,
-          duration: 0.34,
+          duration: 0.62,
           ease: "power2.inOut",
         });
         timeline.add(() => {
@@ -166,7 +169,7 @@ export function SectionAgentMotion() {
         });
         timeline.to(drag, {
           progress: 1,
-          duration: 0.38,
+          duration: 0.78,
           ease: "none",
           onUpdate: () => {
             const x = gsap.utils.interpolate(startX, endX, drag.progress);
@@ -175,15 +178,20 @@ export function SectionAgentMotion() {
             gsap.set(cursor, { x: x - 2, y: y - 1 });
           },
         });
+        // La zona queda marcada en celeste y parpadea mientras se procesa el bloque.
+        timeline.add(() => selection.classList.add("is-loading"));
         if (textSplit) {
           timeline.to(textSplit.chars, {
             autoAlpha: 1,
-            duration: 0.012,
-            stagger: { each: 0.018, from: "start" },
+            duration: 0.018,
+            stagger: { each: 0.026, from: "start" },
             ease: "none",
           });
+        } else {
+          timeline.to({}, { duration: 0.48 });
         }
-        timeline.to(selection, { autoAlpha: 0, duration: 0.16 });
+        timeline.add(() => selection.classList.remove("is-loading"));
+        timeline.to(selection, { autoAlpha: 0, duration: 0.28 });
       });
 
       timeline.to(cursors, { autoAlpha: 0, duration: 0.18 }, "-=0.08");
