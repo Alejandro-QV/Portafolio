@@ -202,7 +202,7 @@ function buildTimeline(root, progressRef, onComplete) {
         }, charIndex === 0 ? "+=0.12" : ">");
         tl.to(char, {
           autoAlpha: 1,
-          duration: 0.012,
+          duration: moveDuration,
           ease: "none",
         }, "<");
       });
