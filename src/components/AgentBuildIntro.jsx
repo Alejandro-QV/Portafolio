@@ -80,6 +80,8 @@ function buildTimeline(root, progressRef, onComplete) {
     onComplete: () => {
       const status = root.querySelector(".agent-intro__status b");
       if (status) status.textContent = "PORTADA ACTIVA";
+      // Notifica al componente padre: sin esto la portada nunca habilita la salida por scroll.
+      onComplete?.();
     },
   });
 
