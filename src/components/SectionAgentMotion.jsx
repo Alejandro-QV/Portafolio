@@ -1,5 +1,8 @@
 import { useEffect, useRef } from "react";
 import { gsap } from "gsap";
+import { SplitText } from "gsap/SplitText";
+
+gsap.registerPlugin(SplitText);
 
 const TARGETS = {
   "hero-panel": [".hero-content", ".hero-index", ".hero-hud"],
@@ -62,12 +65,15 @@ export function SectionAgentMotion() {
     let completed = false;
     let running = false;
     let cursors = [];
+    let textSplits = [];
 
     const clearOverlay = () => {
       timeline?.kill();
       timeline = null;
       cursors.forEach((cursor) => cursor.remove());
       cursors = [];
+      textSplits.forEach((split) => split.revert());
+      textSplits = [];
       host.querySelectorAll(".page-agent-selection").forEach((selection) => selection.remove());
       running = false;
     };
@@ -88,6 +94,21 @@ export function SectionAgentMotion() {
       clearOverlay();
       running = true;
       cursors = AGENT_NAMES.map((name) => makeCursor(host, name));
+      // Separa temporalmente los caracteres sin perder la estructura original del contenido.
+      // Se mantienen visibles hasta que el agente llega a cada bloque y termina su selección.
+      const splitByTarget = new Map();
+      targets.forEach((target) => {
+        const isText = target.matches("h1,h2,h3,h4,p,a,button,small,strong,em,.hero-content,.systems-transition-copy,.intro-aside,.section-heading,.capabilities-heading,.capability-row,.skills-overview,.learning-notes,.github-showcase,.contact-lead,.contact-top,.contact-bottom,.works-wheel,.project-filters");
+        if (!isText || !target.textContent?.trim()) return;
+        try {
+          const split = new SplitText(target, { type: "chars", charsClass: "page-agent-char" });
+          if (split.chars.length) {
+            splitByTarget.set(target, split);
+            textSplits.push(split);
+          }
+        } catch { /* El contenido permanece intacto si SplitText no puede dividir un bloque. */ }
+      });
+
       const centerX = host.clientWidth / 2;
       const centerY = host.clientHeight / 2;
       const orbit = { angle: 0 };
@@ -129,6 +150,10 @@ export function SectionAgentMotion() {
         const endY = box.y + box.height;
         const drag = { progress: 0 };
 
+        const textSplit = splitByTarget.get(target);
+        if (textSplit) {
+          timeline.add(() => gsap.set(textSplit.chars, { autoAlpha: 0 }));
+        }
         timeline.to(cursor, {
           x: startX - 2,
           y: startY - 1,
@@ -150,6 +175,14 @@ export function SectionAgentMotion() {
             gsap.set(cursor, { x: x - 2, y: y - 1 });
           },
         });
+        if (textSplit) {
+          timeline.to(textSplit.chars, {
+            autoAlpha: 1,
+            duration: 0.012,
+            stagger: { each: 0.018, from: "start" },
+            ease: "none",
+          });
+        }
         timeline.to(selection, { autoAlpha: 0, duration: 0.16 });
       });
 
