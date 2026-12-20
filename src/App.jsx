@@ -293,6 +293,25 @@ export default function App() {
       // Scroll nativo: evita que Lenis compita con ScrollTrigger al invertir la rueda.
       // El scrub de GSAP conserva la inercia visual y permite retroceder de forma inmediata.
       context = gsap.context(() => {
+        let activeAgentPanel = null;
+        const syncActivePanel = (self) => {
+          if (!self) return;
+          document.documentElement.style.setProperty("--journey-progress", self.progress.toFixed(4));
+          // El panel se considera activo cuando ocupa el centro de la pantalla.
+          const probe = self.progress * (track.scrollWidth - window.innerWidth) + window.innerWidth * .5;
+          const panel = [...track.children].find((item) => probe >= item.offsetLeft && probe < item.offsetLeft + item.offsetWidth) || null;
+          const light = !!panel?.matches(".intro-band,.capabilities-section,.contact-section");
+          const nav = document.querySelector(".navigation");
+          if (nav && nav.classList.contains("on-light") !== light) nav.classList.toggle("on-light", light);
+
+          if (panel !== activeAgentPanel) {
+            activeAgentPanel?.classList.remove("is-agent-active");
+            activeAgentPanel = panel;
+            activeAgentPanel?.classList.add("is-agent-active");
+            window.dispatchEvent(new CustomEvent("portfolio:active-panel", { detail: { panel: activeAgentPanel } }));
+          }
+        };
+
         const horizontalTween = gsap.to(track, {
           x: () => -(track.scrollWidth - window.innerWidth),
           ease: "none",
@@ -300,21 +319,17 @@ export default function App() {
             trigger: viewport,
             pin: true,
             scrub: .6,
-            onUpdate: (self) => {
-              document.documentElement.style.setProperty("--journey-progress", self.progress.toFixed(4));
-              // La barra de navegación cambia a tinta oscura cuando está sobre un panel claro (antes se perdía en blanco sobre blanco).
-              const probe = self.progress * (track.scrollWidth - window.innerWidth) + window.innerWidth * .5;
-              const panel = [...track.children].find((p) => probe >= p.offsetLeft && probe < p.offsetLeft + p.offsetWidth);
-              const light = !!panel?.matches(".intro-band,.capabilities-section,.contact-section");
-              const nav = document.querySelector(".navigation");
-              if (nav && nav.classList.contains("on-light") !== light) nav.classList.toggle("on-light", light);
-            },
+            onUpdate: syncActivePanel,
+            onRefresh: syncActivePanel,
             start: "top top",
             end: () => `+=${Math.max(1, track.scrollWidth - window.innerWidth)}`,
             invalidateOnRefresh: true,
             anticipatePin: 1
           }
         });
+
+        // Sincroniza también el panel inicial, antes del primer movimiento de rueda.
+        syncActivePanel(horizontalTween.scrollTrigger);
 
         // Parallax: el texto del hero se queda atrás y se desvanece; la rejilla de cada tarjeta se desliza más lento que la tarjeta.
         gsap.to(".hero-content", { x: 150, opacity: .1, ease: "none", scrollTrigger: { trigger: viewport, start: "top top", end: () => `+=${Math.round(window.innerWidth * .85)}`, scrub: true, invalidateOnRefresh: true } });
