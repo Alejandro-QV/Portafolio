@@ -282,7 +282,7 @@ export default function App() {
     if (initialTrack) gsap.set(initialTrack, { x: 0, clearProps: "transform" });
     document.documentElement.classList.add("app-ready");
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const desktop = window.matchMedia("(min-width: 801px)").matches;
+    const desktop = false; // Una sola experiencia vertical en escritorio y móvil.
     const viewport = document.querySelector(".horizontal-viewport");
     const track = document.querySelector(".horizontal-track");
     let context;
