@@ -45,7 +45,7 @@ export function initLusion(horizontalTween) {
   });
 
   // 2. Titulares con máscara: cada línea sube desde debajo de una "ranura".
-  gsap.utils.toArray(".mask-title").forEach((title) => {
+  gsap.utils.toArray(".mask-title:not(.agent-controlled)").forEach((title) => {
     let split;
     try { split = new SplitText(title, { type: "lines", linesClass: "lx-line" }); } catch { return; }
     cleanups.push(() => split.revert());
