@@ -11,6 +11,7 @@ const TARGETS = {
 };
 
 const AGENT_NAMES = ["LAYOUT", "CONTENT"];
+const ACTIVE_EVENT = "portfolio:active-panel";
 
 function makeCursor(layer, name) {
   const cursor = document.createElement("div");
@@ -57,27 +58,43 @@ export function SectionAgentMotion() {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduced || !selectors.length) return undefined;
 
-    let timeline;
-    let played = false;
-    const observer = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting || played) return;
-      played = true;
-      observer.disconnect();
+    let timeline = null;
+    let completed = false;
+    let running = false;
+    let cursors = [];
 
+    const clearOverlay = () => {
+      timeline?.kill();
+      timeline = null;
+      cursors.forEach((cursor) => cursor.remove());
+      cursors = [];
+      host.querySelectorAll(".page-agent-selection").forEach((selection) => selection.remove());
+      running = false;
+    };
+
+    const play = () => {
+      if (completed || running || !panel.isConnected) return;
       const targets = selectors
         .flatMap((selector) => [...panel.querySelectorAll(selector)])
-        .filter((element) => element !== host && element.getBoundingClientRect().width > 0)
+        .filter((element, index, all) =>
+          element !== host &&
+          element.getBoundingClientRect().width > 0 &&
+          element.getBoundingClientRect().height > 0 &&
+          all.indexOf(element) === index
+        )
         .slice(0, 5);
       if (!targets.length) return;
 
-      const cursors = AGENT_NAMES.map((name) => makeCursor(host, name));
+      clearOverlay();
+      running = true;
+      cursors = AGENT_NAMES.map((name) => makeCursor(host, name));
       const centerX = host.clientWidth / 2;
       const centerY = host.clientHeight / 2;
       const orbit = { angle: 0 };
       timeline = gsap.timeline({
         onComplete: () => {
-          cursors.forEach((cursor) => cursor.remove());
-          host.querySelectorAll(".page-agent-selection").forEach((selection) => selection.remove());
+          completed = true;
+          clearOverlay();
         },
       });
 
@@ -115,7 +132,7 @@ export function SectionAgentMotion() {
         timeline.to(cursor, {
           x: startX - 2,
           y: startY - 1,
-          duration: 0.3,
+          duration: 0.34,
           ease: "power2.inOut",
         });
         timeline.add(() => {
@@ -124,7 +141,7 @@ export function SectionAgentMotion() {
         });
         timeline.to(drag, {
           progress: 1,
-          duration: 0.34,
+          duration: 0.38,
           ease: "none",
           onUpdate: () => {
             const x = gsap.utils.interpolate(startX, endX, drag.progress);
@@ -137,13 +154,32 @@ export function SectionAgentMotion() {
       });
 
       timeline.to(cursors, { autoAlpha: 0, duration: 0.18 }, "-=0.08");
-    }, { threshold: 0.16 });
+    };
 
-    observer.observe(panel);
+    // Desktop: el panel activo lo determina el scroll horizontal, no IntersectionObserver.
+    // Así ningún agente trabaja en un panel que está fuera de la vista.
+    const onActivePanel = (event) => {
+      const activePanel = event.detail?.panel;
+      if (activePanel === panel) play();
+      else if (running) clearOverlay();
+    };
+    window.addEventListener(ACTIVE_EVENT, onActivePanel);
+
+    // Mobile usa scroll vertical nativo, donde IntersectionObserver sí representa visibilidad real.
+    const mobile = window.matchMedia("(max-width: 800px)").matches;
+    let observer;
+    if (mobile) {
+      observer = new IntersectionObserver(([entry]) => {
+        if (entry.isIntersecting) play();
+        else if (running) clearOverlay();
+      }, { threshold: 0.28 });
+      observer.observe(panel);
+    }
+
     return () => {
-      observer.disconnect();
-      timeline?.kill();
-      gsap.killTweensOf(host.querySelectorAll("*"));
+      window.removeEventListener(ACTIVE_EVENT, onActivePanel);
+      observer?.disconnect();
+      clearOverlay();
     };
   }, []);
 
