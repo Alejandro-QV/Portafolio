@@ -186,3 +186,128 @@
   .agent-copy-about p { font-size: clamp(15px, 4vw, 18px); line-height: 1.45; }
   .agent-copy-footer { gap: 7px 12px; font-size: 6px; }
 }
+
+
+/* Editorial composition: oversized name in the back, open center, compact side notes. */
+.agent-intro__canvas { padding: 28px clamp(22px, 4vw, 64px) 58px; }
+.agent-intro__eyebrow { left: clamp(22px, 4vw, 64px); right: clamp(22px, 4vw, 64px); top: 24px; z-index: 3; }
+.agent-back-title {
+  position: absolute;
+  z-index: 0;
+  top: 11.5%;
+  left: 3.2%;
+  width: 93.6%;
+  color: rgba(245,248,250,.96);
+  font-family: "Archivo Black", sans-serif;
+  font-size: clamp(54px, 10.6vw, 156px);
+  font-weight: 900;
+  line-height: .82;
+  letter-spacing: -.075em;
+  white-space: nowrap;
+  pointer-events: none;
+  user-select: none;
+}
+.agent-back-title span { color: rgba(56,189,248,.88); }
+.agent-layout {
+  z-index: 1;
+  inset: 0;
+  display: block;
+  pointer-events: none;
+}
+.agent-copy-nav {
+  position: absolute;
+  top: 6.2%;
+  left: clamp(22px, 4vw, 64px);
+  right: clamp(22px, 4vw, 64px);
+  pointer-events: auto;
+}
+.agent-copy-hero {
+  position: absolute;
+  left: 3.5%;
+  top: 48%;
+  width: min(27%, 310px);
+  pointer-events: auto;
+}
+.agent-copy-hero h1 {
+  margin: 10px 0;
+  font-size: clamp(18px, 2.1vw, 29px);
+  line-height: 1.08;
+  letter-spacing: -.045em;
+}
+.agent-copy-hero h1 em { color: #38bdf8; }
+.agent-copy-hero small { font-size: 8px; line-height: 1.7; }
+.agent-copy-hero>p { max-width: 260px; font-size: 8px; line-height: 1.7; }
+.agent-copy-about {
+  position: absolute;
+  top: 44%;
+  right: 4%;
+  width: min(19%, 230px);
+  max-width: 230px;
+  pointer-events: auto;
+}
+.agent-copy-about p { font-size: clamp(12px, 1.1vw, 15px); line-height: 1.55; }
+.agent-copy-skills {
+  position: absolute;
+  top: 61%;
+  right: 4%;
+  width: min(22%, 255px);
+  pointer-events: auto;
+}
+.agent-copy-skills>span { font-size: 8px; }
+.agent-copy-skills p { display: block; margin: 9px 0; }
+.agent-copy-skills b { display: block; min-width: 0; font-size: 9px; }
+.agent-copy-skills i { display: block; margin-top: 2px; font-size: 8px; }
+.agent-copy-footer {
+  position: absolute;
+  left: clamp(22px, 4vw, 64px);
+  right: clamp(22px, 4vw, 64px);
+  bottom: 8.5%;
+  justify-content: space-between;
+  pointer-events: auto;
+}
+.agent-selection-layer,.agent-agent-layer { z-index: 4; }
+.agent-intro__status { z-index: 5; }
+.agent-replay,.agent-skip { z-index: 6; bottom: 1.2%; }
+@media (min-width: 1400px) {
+  .agent-back-title { font-size: clamp(150px, 10.4vw, 196px); }
+}
+@media (max-width: 700px) {
+  .agent-intro__canvas { padding: 24px 6vw 54px; }
+  .agent-intro__eyebrow { left: 6vw; right: 6vw; }
+  .agent-back-title {
+    top: 15%;
+    left: 5%;
+    width: 90%;
+    white-space: normal;
+    font-size: clamp(42px, 12vw, 76px);
+    line-height: .88;
+  }
+  .agent-layout { inset: 0; }
+  .agent-copy-nav { top: 7%; left: 6vw; right: 6vw; }
+  .agent-copy-hero {
+    left: 6%;
+    top: 48%;
+    width: 38%;
+  }
+  .agent-copy-hero h1 { font-size: clamp(16px, 4.4vw, 23px); }
+  .agent-copy-hero small,.agent-copy-hero>p { font-size: 6px; }
+  .agent-copy-about {
+    top: 48%;
+    right: 6%;
+    width: 34%;
+  }
+  .agent-copy-about p { font-size: 12px; }
+  .agent-copy-skills {
+    display: block;
+    top: 67%;
+    right: 6%;
+    width: 34%;
+  }
+  .agent-copy-skills p { margin: 6px 0; }
+  .agent-copy-footer {
+    left: 6vw;
+    right: 6vw;
+    bottom: 11%;
+    justify-content: flex-start;
+  }
+}
