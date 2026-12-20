@@ -101,19 +101,35 @@ function buildTimeline(root, progressRef, onComplete) {
     },
   });
 
+  // Cada zona de contenido se divide en caracteres, no solo el párrafo de presentación.
+  const textSplits = new Map();
+  agents.forEach((agent) => {
+    const targetElement = root.querySelector('[data-text="' + agent.target + '"]');
+    const split = new SplitText(targetElement, {
+      type: "chars",
+      charsClass: "agent-intro-char",
+      reduceWhiteSpace: false,
+    });
+    textSplits.set(agent.target, split);
+    gsap.set(split.chars, { autoAlpha: 0 });
+  });
+
+  // También se animan los textos de interfaz que no pertenecen a un módulo.
+  const utilityText = root.querySelectorAll(
+    ".agent-intro__eyebrow, .agent-intro__status, .agent-replay, .agent-skip"
+  );
+  const utilitySplits = Array.from(utilityText, (element) => new SplitText(element, {
+    type: "chars",
+    charsClass: "agent-intro-char",
+    reduceWhiteSpace: false,
+  }));
+  const utilityChars = utilitySplits.flatMap((split) => split.chars);
+  gsap.set(utilityChars, { autoAlpha: 0 });
+
   agents.forEach((agent, index) => {
     const target = createSelection(root, agent.target, agent.color);
     const cursor = agent.element;
-    const aboutParagraph = agent.target === "about" ? target.element.querySelector("p") : null;
-    let aboutSplit = null;
-    if (aboutParagraph) {
-      aboutSplit = new SplitText(aboutParagraph, {
-        type: "chars",
-        charsClass: "agent-intro-char",
-        reduceWhiteSpace: false,
-      });
-      gsap.set(aboutSplit.chars, { autoAlpha: 0 });
-    }
+    const textSplit = textSplits.get(agent.target);
     const label = cursor.querySelector(".agent-cursor__tag");
     const startX = target.x;
     const startY = target.y;
@@ -166,12 +182,12 @@ function buildTimeline(root, progressRef, onComplete) {
           autoAlpha: 1,
           y: 0,
           filter: "blur(0px)",
-          duration: aboutSplit ? 0.22 : 0.42,
+          duration: 0.22,
           ease: "power2.out",
         });
     });
-    if (aboutSplit?.chars?.length) {
-      tl.to(aboutSplit.chars, {
+    if (textSplit?.chars?.length) {
+      tl.to(textSplit.chars, {
         autoAlpha: 1,
         duration: 0.018,
         stagger: { each: 0.035, from: "start" },
@@ -181,6 +197,15 @@ function buildTimeline(root, progressRef, onComplete) {
     tl.to(cursor, { autoAlpha: 0, duration: 0.18 }, "+=0.18");
     master.add(tl, startAt);
   });
+
+  if (utilityChars.length) {
+    master.to(utilityChars, {
+      autoAlpha: 1,
+      duration: 0.018,
+      stagger: { each: 0.025, from: "start" },
+      ease: "none",
+    }, 0.9);
+  }
 
   master.to(root, {
     autoAlpha: 0,
@@ -199,6 +224,7 @@ function revealContent(root) {
   root.querySelectorAll("[data-text]").forEach((element) => {
     gsap.set(element, { autoAlpha: 1, y: 0, filter: "blur(0px)" });
   });
+  gsap.set(root.querySelectorAll(".agent-intro-char"), { autoAlpha: 1 });
 }
 
 export function AgentBuildIntro({ onComplete }) {
