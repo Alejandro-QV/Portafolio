@@ -14,11 +14,11 @@
 .agent-module__handle{position:absolute;width:6px;height:6px;background:#38bdf8;box-shadow:0 0 8px #38bdf8}
 .agent-module__handle--tl{top:-3px;left:-3px}.agent-module__handle--tr{top:-3px;right:-3px}.agent-module__handle--bl{bottom:-3px;left:-3px}.agent-module__handle--br{bottom:-3px;right:-3px}
 .agent-click-ring{position:absolute;left:50%;top:50%;width:24px;height:24px;margin:-12px;border:1px solid #7dd3fc;border-radius:50%;opacity:0;pointer-events:none}
-.agent-module--nav{left:0;right:0;top:0;height:9%}
-.agent-module--hero{left:0;top:13%;width:66%;height:43%}
-.agent-module--copy{right:0;top:13%;width:30%;height:43%}
-.agent-module--cards{left:0;bottom:12%;width:66%;height:27%}
-.agent-module--chart{right:0;bottom:12%;width:30%;height:27%}
+.agent-module--nav{left:5%;right:5%;top:4%;height:12%}
+.agent-module--hero{left:5%;top:22%;width:53%;height:34%}
+.agent-module--copy{right:5%;top:22%;width:31%;height:34%}
+.agent-module--cards{left:5%;bottom:8%;width:53%;height:23%}
+.agent-module--chart{right:5%;bottom:8%;width:31%;height:23%}
 .agent-module__content{position:absolute;inset:0;padding:clamp(12px,2vw,26px);overflow:hidden}
 .agent-final-content{opacity:0;visibility:hidden;transform:translateY(16px);filter:blur(8px)}
 .agent-nav-final{display:flex;align-items:center;gap:clamp(12px,2.5vw,34px);height:100%;font:9px "DM Mono",monospace;letter-spacing:.12em;color:#9fb1bf}
@@ -52,11 +52,11 @@
 @keyframes agentProgress{to{transform:scaleX(1)}}
 .agent-intro.is-designing .agent-module{background:rgba(8,14,20,.86);border-color:rgba(56,189,248,.25);box-shadow:0 12px 36px rgba(0,0,0,.22)}
 .agent-intro.is-designing .agent-module__svg,.agent-intro.is-designing .agent-module__fill,.agent-intro.is-designing .agent-module__tag,.agent-intro.is-designing .agent-module__handle{opacity:0}
-.agent-intro.is-designing .agent-module--nav{height:9%}
-.agent-intro.is-designing .agent-module--hero{height:43%}
-.agent-intro.is-designing .agent-module--copy{height:43%}
-.agent-intro.is-designing .agent-module--cards{height:27%}
-.agent-intro.is-designing .agent-module--chart{height:27%}
+.agent-intro.is-designing .agent-module--nav{left:0;right:0;top:0;height:9%}
+.agent-intro.is-designing .agent-module--hero{left:0;top:13%;width:66%;height:43%}
+.agent-intro.is-designing .agent-module--copy{right:0;top:13%;width:30%;height:43%}
+.agent-intro.is-designing .agent-module--cards{left:0;bottom:12%;width:66%;height:27%}
+.agent-intro.is-designing .agent-module--chart{right:0;bottom:12%;width:30%;height:27%}
 .agent-replay,.agent-skip{position:absolute;bottom:-38px;border:0;background:none;color:#8fa0ae;font:9px "DM Mono";letter-spacing:.1em;cursor:pointer}
 .agent-replay{right:0}.agent-skip{left:0}
 .agent-replay:hover,.agent-skip:hover{color:#fff}
@@ -64,11 +64,16 @@
  .agent-intro__canvas{width:90vw;height:84vh;margin:8vh auto 0}
  .agent-intro__eyebrow{font-size:8px}
  .agent-modules{inset:9% 0 11%}
- .agent-module--nav{height:8%}
- .agent-module--hero{left:0;top:12%;width:100%;height:36%}
- .agent-module--copy{left:0;right:auto;top:51%;width:100%;height:16%}
- .agent-module--cards{left:0;bottom:3%;width:58%;height:20%}
- .agent-module--chart{right:0;bottom:3%;width:37%;height:20%}
+ .agent-module--nav{left:3%;right:3%;top:3%;height:9%}
+ .agent-module--hero{left:4%;top:17%;width:92%;height:29%}
+ .agent-module--copy{left:4%;right:auto;top:51%;width:92%;height:14%}
+ .agent-module--cards{left:4%;bottom:5%;width:53%;height:22%}
+ .agent-module--chart{right:4%;bottom:5%;width:35%;height:22%}
+ .agent-intro.is-designing .agent-module--nav{left:0;right:0;top:0;height:8%}
+ .agent-intro.is-designing .agent-module--hero{left:0;top:12%;width:100%;height:36%}
+ .agent-intro.is-designing .agent-module--copy{left:0;right:auto;top:51%;width:100%;height:16%}
+ .agent-intro.is-designing .agent-module--cards{left:0;bottom:3%;width:58%;height:20%}
+ .agent-intro.is-designing .agent-module--chart{right:0;bottom:3%;width:37%;height:20%}
  .agent-nav-final{gap:8px;font-size:7px}.agent-nav-final b{font-size:17px}.agent-nav-final button{display:none}
  .agent-hero-final h1{font-size:clamp(31px,9vw,58px)}
  .agent-hero-final small{font-size:7px}
