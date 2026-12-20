@@ -502,13 +502,15 @@ export default function App() {
   }, [loadingDone]);
 
   return <>
-    {!loadingDone && <AgentBuildIntro onComplete={() => setLoadingDone(true)} />}
     <a className="skip-link" href="#about">Saltar al contenido</a>
     <main className="site-shell" id="top">
     <ScrollProgress/>
     <Navigation language={language} labels={labels} onLanguageChange={() => setLanguage((v) => v === "es" ? "en" : "es")}/>
     <div className="horizontal-viewport">
       <div className="horizontal-track">
+        <section className="horizontal-panel agent-intro-panel" aria-label="Portada del portafolio">
+          <AgentBuildIntro onComplete={() => setLoadingDone(true)} />
+        </section>
         <section className="horizontal-panel systems-transition" aria-label="Ingeniería, sistemas y automatización">
           <SectionAgentMotion/>
           <div className="systems-reveal" aria-hidden="true"><span className="systems-reveal-half systems-reveal-half--left"></span><span className="systems-reveal-half systems-reveal-half--right"></span><span className="systems-reveal-seam"></span></div>
