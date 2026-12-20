@@ -76,6 +76,10 @@ function buildTimeline(root, progressRef, onComplete) {
       const fill = root.querySelector(".agent-status-track i");
       if (fill) gsap.set(fill, { scaleX: master.progress() });
     },
+    onComplete: () => {
+      const status = root.querySelector(".agent-intro__status b");
+      if (status) status.textContent = "PORTADA ACTIVA";
+    },
   });
 
   agents.forEach((agent) => {
@@ -221,19 +225,8 @@ function buildTimeline(root, progressRef, onComplete) {
     }, 0.9);
   }
 
-  // El cierre depende de la escritura más larga: nunca corta los recorridos
-  // de los cursores ni deja caracteres pendientes fuera de pantalla.
-  const typingEnd = master.duration() + 0.35;
-  master.to(root, {
-    autoAlpha: 0,
-    duration: 0.28,
-    ease: "power1.out",
-    onComplete: () => {
-      root.dispatchEvent(new CustomEvent("agent-intro-complete"));
-      onComplete?.();
-    },
-  }, typingEnd);
-
+  // La animación termina, pero la portada permanece montada y visible.
+  // Solo la acción explícita CONTINUAR permite entrar al resto del sitio.
   return master;
 }
 
@@ -254,23 +247,32 @@ export function AgentBuildIntro({ onComplete }) {
 
   const finish = useCallback(() => {
     const root = rootRef.current;
-    if (root) {
-      const timeline = timelineRef.current;
-      if (timeline) {
-        timeline.progress(1).pause();
-        revealContent(root);
-        return;
-      }
-      revealContent(root);
+    if (!root) {
+      completeRef.current?.();
+      return;
     }
-    completeRef.current?.();
+    const timeline = timelineRef.current;
+    if (timeline) timeline.progress(1).pause();
+    revealContent(root);
+    gsap.to(root, {
+      autoAlpha: 0,
+      duration: 0.48,
+      ease: "power2.inOut",
+      onComplete: () => completeRef.current?.(),
+    });
   }, []);
 
   useEffect(() => {
     const root = rootRef.current;
     if (!root) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      finish();
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reducedMotion) {
+      revealContent(root);
+      if (progressRef.current) progressRef.current.textContent = "100%";
+      const status = root.querySelector(".agent-intro__status b");
+      if (status) status.textContent = "PORTADA ACTIVA";
+      const fill = root.querySelector(".agent-status-track i");
+      if (fill) gsap.set(fill, { scaleX: 1 });
       return;
     }
 
@@ -335,7 +337,7 @@ export function AgentBuildIntro({ onComplete }) {
         <div className="agent-agent-layer" />
         <div className="agent-intro__status"><span className="agent-live-dot"/><b>AGENTS: <span className="agent-active-count">5 ACTIVE</span></b><span className="agent-status-track"><i/></span><strong ref={progressRef}>0%</strong></div>
         <button className="agent-replay" type="button" onClick={() => replayRef.current?.()}>↻ REPLAY</button>
-        <button className="agent-skip" type="button" onClick={finish}>SKIP INTRO ↗</button>
+        <button className="agent-skip" type="button" onClick={finish}>CONTINUAR ↗</button>
       </div>
     </div>
   );
