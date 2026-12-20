@@ -367,6 +367,8 @@ export default function App() {
         const motionTargets = MOTION_TARGETS;
         const targets = gsap.utils.toArray(motionTargets).filter((element) => {
           if (element.closest(".navigation,.systems-transition") || element.matches(".mask-title")) return false;
+          // SectionAgentMotion owns the reveal and opacity of every panel it is mounted in.
+          if (element.closest(".horizontal-panel")?.querySelector(".page-agent-layer")) return false;
           const parent = element.parentElement?.closest(motionTargets);
           return !parent;
         });
@@ -453,6 +455,8 @@ export default function App() {
         const motionTargets = MOTION_TARGETS;
         const targets = gsap.utils.toArray(motionTargets).filter((element) => {
           if (element.closest(".navigation")) return false;
+          // Mobile uses the same section agents; avoid a second opacity/transform controller.
+          if (element.closest(".horizontal-panel")?.querySelector(".page-agent-layer")) return false;
           return !element.parentElement?.closest(motionTargets);
         });
 
