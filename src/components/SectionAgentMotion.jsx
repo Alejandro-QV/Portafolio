@@ -206,8 +206,9 @@ export function SectionAgentMotion() {
       timeline.to(cursors, { autoAlpha: 0, duration: 0.18 }, "-=0.08");
     };
 
-    // Desktop: el panel activo lo determina el scroll horizontal, no IntersectionObserver.
-    // Así ningún agente trabaja en un panel que está fuera de la vista.
+    // Desktop uses the active horizontal panel; mobile uses vertical visibility.
+    const mobile = window.matchMedia("(max-width: 800px)").matches;
+    let panelVisible = false;
     const onActivePanel = (event) => {
       const activePanel = event.detail?.panel;
       if (activePanel === panel) play();
@@ -215,9 +216,15 @@ export function SectionAgentMotion() {
     };
     window.addEventListener(ACTIVE_EVENT, onActivePanel);
 
-    // Respaldo para el panel inicial: evita perder el primer evento si GSAP
-    // sincroniza el panel antes de que este listener quede registrado.
-    if (!window.matchMedia("(max-width: 800px)").matches) {
+    // Do not lose activation if the intro and App effects finish in different cycles.
+    const readyObserver = new MutationObserver(() => {
+      if (!document.documentElement.classList.contains("app-ready")) return;
+      if (mobile ? panelVisible : panel.classList.contains("is-agent-active")) play();
+    });
+    readyObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+
+    // Respaldo para el panel inicial en escritorio.
+    if (!mobile) {
       requestAnimationFrame(() => {
         if (!panel.isConnected || completed) return;
         const rect = panel.getBoundingClientRect();
@@ -226,12 +233,12 @@ export function SectionAgentMotion() {
       });
     }
 
-    // Mobile usa scroll vertical nativo, donde IntersectionObserver sí representa visibilidad real.
-    const mobile = window.matchMedia("(max-width: 800px)").matches;
+    // En móvil recordamos la visibilidad aunque la intro siga activa.
     let observer;
     if (mobile) {
       observer = new IntersectionObserver(([entry]) => {
-        if (entry.isIntersecting) play();
+        panelVisible = entry.isIntersecting;
+        if (panelVisible) play();
         else if (running) clearOverlay();
       }, { threshold: 0.28 });
       observer.observe(panel);
@@ -239,6 +246,7 @@ export function SectionAgentMotion() {
 
     return () => {
       window.removeEventListener(ACTIVE_EVENT, onActivePanel);
+      readyObserver.disconnect();
       observer?.disconnect();
       clearOverlay();
     };
