@@ -10,6 +10,7 @@ import { CapabilityGraphic } from "./components/CapabilityGraphics.jsx";
 import { WorksWheel } from "./components/WorksWheel.jsx";
 import { initLusion } from "./animations/lusion.js";
 import { AgentBuildIntro } from "./components/AgentBuildIntro.jsx";
+import { SectionAgentMotion } from "./components/SectionAgentMotion.jsx";
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
 
@@ -501,10 +502,12 @@ export default function App() {
     <div className="horizontal-viewport">
       <div className="horizontal-track">
         <section className="horizontal-panel hero-panel" aria-label="Inicio">
+          <SectionAgentMotion/>
           <HeroScene/>
         </section>
 
         <section className="horizontal-panel systems-transition" aria-label="Ingeniería, sistemas y automatización">
+          <SectionAgentMotion/>
           <div className="systems-reveal" aria-hidden="true"><span className="systems-reveal-half systems-reveal-half--left"></span><span className="systems-reveal-half systems-reveal-half--right"></span><span className="systems-reveal-seam"></span></div>
           <div className="systems-transition-backdrop" aria-hidden="true">
             <div className="systems-orbit systems-orbit--one"></div>
@@ -551,6 +554,7 @@ export default function App() {
         </section>
 
         <section className="horizontal-panel intro-band" id="about">
+          <SectionAgentMotion/>
           <div className="ghost-word on-light" aria-hidden="true" data-from="30" data-to="-30">ABOUT</div>
           <VisualPanel type="about" className="about-visual"/>
           <div className="intro-meta reveal"><span>01 / A LITTLE ABOUT ME</span><span>LIMA, PERÚ · 2026</span></div>
@@ -578,6 +582,7 @@ export default function App() {
         </section>
 
         <section className="horizontal-panel work-section" id="work">
+          <SectionAgentMotion/>
           <div className="ghost-word on-dark" aria-hidden="true" data-from="4" data-to="-40">SELECTED WORK</div>
           <div className="section-heading reveal">
             <div><span className="section-kicker">02 / SELECTED WORK</span><h2 className="mask-title">{labels.work}<br/><em>{labels.workAccent}</em></h2></div>
@@ -592,6 +597,7 @@ export default function App() {
         </section>
 
         <section className="horizontal-panel capabilities-section" id="capabilities">
+          <SectionAgentMotion/>
           <div className="ghost-word on-light" aria-hidden="true" data-from="30" data-to="-30">CRAFT</div>
           <div className="capabilities-heading reveal"><span className="section-kicker">03 / WHAT I DO</span><h2 className="mask-title">Different tools.<br/><em>One mindset.</em></h2><VisualPanel type="capabilities" className="capabilities-visual"/></div>
           {capabilities.map((item,index)=><article className="capability-row" key={item.id}>
@@ -621,6 +627,7 @@ export default function App() {
         </section>
 
         <footer className="horizontal-panel contact-section" id="contact">
+          <SectionAgentMotion/>
           <div className="ghost-word on-light" aria-hidden="true" data-from="34" data-to="-20">HELLO</div>
           <VisualPanel type="contact" className="contact-visual"/>
           <div className="contact-top"><span>04 / OPEN FOR WHAT'S NEXT</span><span>LET'S MAKE SOMETHING MATTER.</span></div>
