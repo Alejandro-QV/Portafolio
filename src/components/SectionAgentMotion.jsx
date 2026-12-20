@@ -118,8 +118,10 @@ export function SectionAgentMotion() {
     // Durante la transición 3D la sección que llega oculta sus bloques: los cursores los construirán
     // cuando el movimiento termine (con la geometría ya final).
     const prehide = () => {
-      if (completed || running) return;
+      // Cada entrada empieza desde un lienzo vacío, incluso si esta sección
+      // ya completó una animación en una visita anterior.
       unhide();
+      prehidden = [];
       getTargets(panel, definitions).forEach(({ element }) => {
         gsap.set(element, { autoAlpha: 0 });
         prehidden.push(element);
@@ -149,7 +151,10 @@ export function SectionAgentMotion() {
     };
 
     const play = () => {
-      if (completed || running || !panel.isConnected) return;
+      if (running || !panel.isConnected) return;
+      // La animación se puede reproducir en cada entrada; nunca se reutiliza
+      // el estado visual completado de una visita anterior.
+      completed = false;
       unhide();
       const targets = getTargets(panel, definitions);
       if (!targets.length) return;
@@ -328,27 +333,44 @@ export function SectionAgentMotion() {
       if (!panel.isConnected) return;
       // Modo pila: todas las secciones miden lo mismo y se solapan; manda el panel activo, no la geometría.
       if (document.documentElement.classList.contains("stack-mode")) {
-        if (panel.classList.contains("is-agent-active")) play(); else clearOverlay({ reset: true });
+        if (panel.classList.contains("is-agent-active")) {
+          play();
+        } else {
+          clearOverlay({ reset: true });
+          prehide();
+        }
         return;
       }
       const rect = panel.getBoundingClientRect();
       const inViewport = rect.bottom > 0 && rect.top < window.innerHeight &&
         rect.left < window.innerWidth * 0.62 && rect.right > window.innerWidth * 0.38;
-      if (inViewport) play();
-      else clearOverlay({ reset: true });
+      if (inViewport) {
+        play();
+      } else {
+        clearOverlay({ reset: true });
+        prehide();
+      }
     };
 
     const onPrepare = (event) => {
       if (event.detail?.panel === panel) prehide();
     };
     const onActivePanel = (event) => {
-      if (event.detail?.panel === panel) play();
-      else clearOverlay({ reset: true });
+      if (event.detail?.panel === panel) {
+        play();
+      } else {
+        clearOverlay({ reset: true });
+        prehide();
+      }
     };
     const onViewportChange = () => {
       clearOverlay({ reset: true });
       updateVisibility();
     };
+
+    // Ocultar antes del primer pintado visible evita que el contenido aparezca
+    // terminado mientras los cursores todavía no han comenzado.
+    prehide();
 
     window.addEventListener(ACTIVE_EVENT, onActivePanel);
     window.addEventListener("portfolio:prepare-panel", onPrepare);
