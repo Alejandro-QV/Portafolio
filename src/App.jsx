@@ -605,7 +605,7 @@ export default function App() {
         <section className="horizontal-panel capabilities-section" id="capabilities">
           <SectionAgentMotion/>
           <div className="ghost-word on-light" aria-hidden="true" data-from="30" data-to="-30">CRAFT</div>
-          <div className="capabilities-heading reveal"><span className="section-kicker">03 / WHAT I DO</span><h2 className="mask-title">Different tools.<br/><em>One mindset.</em></h2><VisualPanel type="capabilities" className="capabilities-visual"/></div>
+          <div className="capabilities-heading reveal"><span className="section-kicker">03 / WHAT I DO</span><h2 className="mask-title agent-controlled">Different tools.<br/><em>One mindset.</em></h2><VisualPanel type="capabilities" className="capabilities-visual"/></div>
           {capabilities.map((item,index)=><article className="capability-row" key={item.id}>
             <div className="capability-number">{item.id}</div>
             <div className="capability-copy"><span>{item.title}</span><h3>{item.headline}</h3><p>{item.copy}</p><small>{item.stack}</small></div>
