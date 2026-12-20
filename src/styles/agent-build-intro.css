@@ -56,3 +56,19 @@
  .agent-replay-persistent{display:none}
 }
 @media(prefers-reduced-motion:reduce){.agent-intro{display:none!important}.agent-replay-persistent{display:none}}
+
+
+/* Cursor language carried from the intro into every content panel. */
+.horizontal-panel { position: relative; }
+.page-agent-layer { position: absolute; inset: 0; z-index: 70; overflow: hidden; pointer-events: none; }
+.page-agent-cursor { position: absolute; left: 0; top: 0; display: flex; align-items: flex-start; gap: 4px; color: #fff; filter: drop-shadow(0 1px 3px rgba(0,0,0,.85)); will-change: transform, opacity; }
+.page-agent-cursor svg { width: 11px; height: 14px; flex: none; }
+.page-agent-cursor__tag { padding: 3px 5px; border: 1px solid rgba(255,255,255,.4); border-radius: 2px; background: rgba(7,9,13,.9); color: #fff; font: 7px "DM Mono", monospace; letter-spacing: .08em; white-space: nowrap; }
+.page-agent-selection { position: absolute; left: 0; top: 0; border: 1px solid rgba(255,255,255,.72); background: rgba(255,255,255,.035); box-shadow: 0 0 13px rgba(255,255,255,.1); opacity: 0; will-change: transform,width,height,opacity; }
+.page-agent-selection::before,.page-agent-selection::after { content: ""; position: absolute; width: 4px; height: 4px; background: #fff; }
+.page-agent-selection::before { left: -2px; top: -2px; }
+.page-agent-selection::after { right: -2px; bottom: -2px; }
+@media (max-width: 700px) {
+  .page-agent-cursor__tag { font-size: 6px; }
+  .page-agent-layer { z-index: 30; }
+}
