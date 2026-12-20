@@ -79,6 +79,8 @@ export function SectionAgentMotion() {
     };
 
     const play = () => {
+      // Do not run behind the fixed intro overlay. App adds .app-ready when it closes.
+      if (!document.documentElement.classList.contains("app-ready")) return;
       if (completed || running || !panel.isConnected) return;
       const candidates = selectors
         .flatMap((selector) => [...panel.querySelectorAll(selector)])
