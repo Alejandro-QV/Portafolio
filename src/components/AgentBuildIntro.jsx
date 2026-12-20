@@ -85,22 +85,26 @@ function createGhosts(root, mobile) {
 }
 
 // Crea los cursores con una etiqueta persistente y un estado de acción.
-function createAgents(root) {
+function createAgents(root, mobile) {
   const layer = root.querySelector(".agent-agent-layer");
-  const mobile = window.matchMedia("(max-width: 700px)").matches;
-  const agents = AGENTES.slice(0, mobile ? 3 : NUM_AGENTES);
+  const modules = AGENTES.slice(0, mobile ? 3 : NUM_AGENTES);
   const count = root.querySelector(".agent-active-count");
-  if (count) count.textContent = (mobile ? 3 : NUM_AGENTES) + " ACTIVE";
-  return agents.map((agent, index) => {
-    const cursor = document.createElement("div");
-    cursor.className = "agent-cursor";
-    cursor.style.setProperty("--agent-color", COLORES[index]);
-    cursor.innerHTML = `
-      <svg viewBox="0 0 24 30" aria-hidden="true"><path d="M2 1 21 17 12 18 8 28Z" fill="currentColor" stroke="#071018" stroke-width="1.2"/></svg>
-      <span class="agent-cursor__tag">${agent.name}</span>`;
-    layer.appendChild(cursor);
-    gsap.set(cursor, { autoAlpha: 0 });
-    return { ...agent, element: cursor, color: COLORES[index], index };
+  const cursorsPerModule = 4;
+  const total = modules.length * cursorsPerModule;
+  if (count) count.textContent = total + " ACTIVE";
+  return modules.map((agent, moduleIndex) => {
+    const team = Array.from({ length: cursorsPerModule }, (_, memberIndex) => {
+      const cursor = document.createElement("div");
+      cursor.className = "agent-cursor";
+      cursor.style.setProperty("--agent-color", COLORES[moduleIndex]);
+      cursor.innerHTML = `
+        <svg viewBox="0 0 24 30" aria-hidden="true"><path d="M2 1 21 17 12 18 8 28Z" fill="currentColor" stroke="#071018" stroke-width="1.2"/></svg>
+        <span class="agent-cursor__tag">${agent.name} · 0${memberIndex + 1}</span>`;
+      layer.appendChild(cursor);
+      gsap.set(cursor, { autoAlpha: 0 });
+      return { element: cursor, memberIndex };
+    });
+    return { ...agent, element: team[0].element, team, color: COLORES[moduleIndex], index: moduleIndex };
   });
 }
 
@@ -157,6 +161,19 @@ function buildModuleSequence(root, master, agent, target, startAt, duration, mob
   const updateCursor = (x, y, action) => {
     gsap.set(cursor, { x: x + grab.x - 2, y: y + grab.y - 2, autoAlpha: 1 });
     if (action) label.textContent = action;
+    // Los cuatro cursores del equipo sujetan el módulo desde sus cuatro esquinas.
+    const positions = [
+      [x + 8, y + 8],
+      [x + Math.max(24, ghost.offsetWidth - 22), y + 8],
+      [x + 8, y + Math.max(24, ghost.offsetHeight - 28)],
+      [x + Math.max(24, ghost.offsetWidth - 22), y + Math.max(24, ghost.offsetHeight - 28)],
+    ];
+    agent.team.slice(1).forEach((member, index) => {
+      const [memberX, memberY] = positions[index + 1];
+      gsap.set(member.element, { x: memberX, y: memberY, autoAlpha: 1 });
+      const memberLabel = member.element.querySelector(".agent-cursor__tag");
+      if (memberLabel && action) memberLabel.textContent = agent.name + " · " + ["01","02","03","04"][index + 1];
+    });
   };
   const updateDrag = () => {
     const p = dragState.progress;
@@ -198,7 +215,7 @@ function buildModuleSequence(root, master, agent, target, startAt, duration, mob
     ghost.classList.add("is-grabbed");
     label.textContent = "moviendo…";
   });
-  tl.to(cursor, { scale: 0.9, duration: 0.1, ease: "power2.out" });
+  tl.to(agent.team.map((member) => member.element), { scale: 0.9, duration: 0.1, ease: "power2.out" });
   phase("drag");
   tl.to(dragState, {
     progress: 1, duration: duration * 0.43, ease: "power3.inOut",
@@ -246,8 +263,8 @@ function buildModuleSequence(root, master, agent, target, startAt, duration, mob
       { autoAlpha: 1, y: 0, filter: "blur(0px)", duration: 0.48, ease: "power3.out", delay: 0.04 });
     label.textContent = agent.name;
   });
-  tl.to(cursor, { scale: 1.08, duration: 0.12, ease: "back.out(3)" })
-    .to(cursor, { scale: 1, autoAlpha: 0, duration: 0.24, ease: "power2.in" });
+  tl.to(agent.team.map((member) => member.element), { scale: 1.08, duration: 0.12, ease: "back.out(3)" })
+    .to(agent.team.map((member) => member.element), { scale: 1, autoAlpha: 0, duration: 0.24, ease: "power2.in" });
   master.add(tl, startAt);
   return tl;
 }
@@ -263,7 +280,7 @@ function buildAgentTimeline(root, progressRef) {
   });
   const targets = createGhosts(root, mobile);
   root.__agentTargets = targets;
-  const agents = createAgents(root);
+  const agents = createAgents(root, mobile);
   const offsets = [0, 0.22, 0.55, 0.88, 1.18];
   const durations = [2.55, 2.85, 2.35, 2.75, 2.45];
   agents.forEach((agent, index) => {
@@ -336,7 +353,7 @@ export function AgentBuildIntro({ onComplete }) {
   }, [finish]);
 
   return (
-    <div className="agent-intro" ref={rootRef} aria-label="Cinco agentes construyen el portafolio">
+    <div className="agent-intro" ref={rootRef} aria-label="Veinte cursores colaboran para construir los módulos del portafolio">
       <div className="agent-intro__ambient" />
       <div className="agent-intro__canvas">
         <div className="agent-intro__eyebrow">GAQV / LIVE LAYOUT SESSION <span>COLLABORATIVE DESIGN</span></div>
