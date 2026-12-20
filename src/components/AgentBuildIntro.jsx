@@ -226,8 +226,7 @@ function buildTimeline(root, progressRef, onComplete) {
     }, 0.9);
   }
 
-  // La animación termina, pero la portada permanece montada y visible.
-  // Solo la acción explícita CONTINUAR permite entrar al resto del sitio.
+  // La portada queda lista para desaparecer cuando el usuario inicia el scroll.
   return master;
 }
 
@@ -244,9 +243,14 @@ export function AgentBuildIntro({ onComplete }) {
   const progressRef = useRef(null);
   const replayRef = useRef(null);
   const completeRef = useRef(onComplete);
+  const readyRef = useRef(false);
+  const finishedRef = useRef(false);
+  const pendingScrollRef = useRef(180);
   completeRef.current = onComplete;
 
   const finish = useCallback(() => {
+    if (finishedRef.current || !readyRef.current) return;
+    finishedRef.current = true;
     const root = rootRef.current;
     if (!root) {
       completeRef.current?.();
@@ -259,7 +263,12 @@ export function AgentBuildIntro({ onComplete }) {
       autoAlpha: 0,
       duration: 0.48,
       ease: "power2.inOut",
-      onComplete: () => completeRef.current?.(),
+      onComplete: () => {
+        completeRef.current?.();
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+          window.scrollBy({ top: pendingScrollRef.current, behavior: "smooth" });
+        }));
+      },
     });
   }, []);
 
@@ -276,11 +285,13 @@ export function AgentBuildIntro({ onComplete }) {
       if (status) status.textContent = "PORTADA ACTIVA";
       const fill = root.querySelector(".agent-status-track i");
       if (fill) gsap.set(fill, { scaleX: 1 });
-      return;
+      readyRef.current = true;
     }
 
     const play = () => {
       timelineRef.current?.kill();
+      readyRef.current = false;
+      finishedRef.current = false;
       root.querySelector(".agent-agent-layer").innerHTML = "";
       root.querySelector(".agent-selection-layer").innerHTML = "";
       root.style.opacity = "1";
@@ -288,12 +299,44 @@ export function AgentBuildIntro({ onComplete }) {
         gsap.set(element, { autoAlpha: 0, y: 10, filter: "blur(4px)" });
       });
       if (progressRef.current) progressRef.current.textContent = "0%";
-      timelineRef.current = buildTimeline(root, progressRef, () => completeRef.current?.());
+      timelineRef.current = buildTimeline(root, progressRef, () => {
+        readyRef.current = true;
+        const status = root.querySelector(".agent-intro__status b");
+        if (status) status.textContent = "SCROLL TO EXPLORE";
+      });
     };
 
     play();
     replayRef.current = play;
+    let touchStartY = 0;
+    const onWheel = (event) => {
+      if (!readyRef.current || event.deltaY <= 0) return;
+      pendingScrollRef.current = Math.max(180, Math.min(700, event.deltaY * 2));
+      finish();
+    };
+    const onTouchStart = (event) => { touchStartY = event.touches[0]?.clientY ?? 0; };
+    const onTouchEnd = (event) => {
+      const delta = touchStartY - (event.changedTouches[0]?.clientY ?? touchStartY);
+      if (readyRef.current && delta > 24) {
+        pendingScrollRef.current = Math.max(180, Math.min(700, delta * 2));
+        finish();
+      }
+    };
+    const onKeyDown = (event) => {
+      if (readyRef.current && ["ArrowDown", "PageDown", " "].includes(event.key)) {
+        pendingScrollRef.current = event.key === "PageDown" ? window.innerHeight * .75 : 220;
+        finish();
+      }
+    };
+    window.addEventListener("wheel", onWheel, { passive: true });
+    window.addEventListener("touchstart", onTouchStart, { passive: true });
+    window.addEventListener("touchend", onTouchEnd, { passive: true });
+    window.addEventListener("keydown", onKeyDown);
     return () => {
+      window.removeEventListener("wheel", onWheel);
+      window.removeEventListener("touchstart", onTouchStart);
+      window.removeEventListener("touchend", onTouchEnd);
+      window.removeEventListener("keydown", onKeyDown);
       timelineRef.current?.kill();
       gsap.killTweensOf(root.querySelectorAll("*"));
       document.body.style.overflow = previousOverflow;
@@ -341,7 +384,6 @@ export function AgentBuildIntro({ onComplete }) {
         <div className="agent-agent-layer" />
         <div className="agent-intro__status"><span className="agent-live-dot"/><b>AGENTS: <span className="agent-active-count">5 ACTIVE</span></b><span className="agent-status-track"><i/></span><strong ref={progressRef}>0%</strong></div>
         <button className="agent-replay" type="button" onClick={() => replayRef.current?.()}>↻ REPLAY</button>
-        <button className="agent-skip" type="button" onClick={finish}>CONTINUAR ↗</button>
       </div>
     </div>
   );
