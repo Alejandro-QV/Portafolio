@@ -175,13 +175,19 @@ function buildModuleSequence(root, master, agent, target, startAt, duration, mob
   phase("approach");
   const approachX = start.x + grab.x;
   const approachY = start.y + grab.y;
+  const spawnX = agent.index % 2 ? canvas.clientWidth - 34 : 24;
+  const spawnY = 38 + (agent.index % 3) * 42;
   const approach = { t: 0 };
-  tl.set(cursor, { autoAlpha: 1, x: approachX - 2, y: approachY - 2 }, 0);
+  tl.set(cursor, { autoAlpha: 1, x: spawnX, y: spawnY }, 0);
   tl.to(approach, {
     t: 1, duration: duration * 0.18, ease: "power3.inOut",
     onUpdate: () => {
-      const t = approach.t, bend = Math.sin(t * Math.PI) * 34;
-      updateCursor(approachX + (end.x - start.x) * 0.08 * t + bend, approachY + (end.y - start.y) * 0.08 * t - bend * 0.35, "preparando…");
+      const t = approach.t, u = 1 - t;
+      const controlX = (spawnX + approachX) / 2 + (agent.index % 2 ? -42 : 42);
+      const controlY = Math.min(spawnY, approachY) - 52;
+      const x = u * u * spawnX + 2 * u * t * controlX + t * t * approachX;
+      const y = u * u * spawnY + 2 * u * t * controlY + t * t * approachY;
+      updateCursor(x, y, "preparando…");
     },
   });
   phase("grab");
