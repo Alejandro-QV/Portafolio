@@ -245,113 +245,51 @@ export function AgentBuildIntro({ onComplete }) {
   const progressRef = useRef(null);
   const replayRef = useRef(null);
   const completeRef = useRef(onComplete);
-  const readyRef = useRef(false);
-  const finishedRef = useRef(false);
-  const scrollRequestedRef = useRef(false);
-  const pendingScrollRef = useRef(180);
   completeRef.current = onComplete;
-
-  const finish = useCallback(() => {
-    if (finishedRef.current || !readyRef.current) return;
-    finishedRef.current = true;
-    const root = rootRef.current;
-    if (!root) {
-      completeRef.current?.();
-      return;
-    }
-    const timeline = timelineRef.current;
-    if (timeline) timeline.progress(1).pause();
-    revealContent(root);
-    gsap.to(root, {
-      autoAlpha: 0,
-      duration: 0.48,
-      ease: "power2.inOut",
-      onComplete: () => {
-        completeRef.current?.();
-        requestAnimationFrame(() => requestAnimationFrame(() => {
-          window.scrollBy({ top: pendingScrollRef.current, behavior: "smooth" });
-        }));
-      },
-    });
-  }, []);
 
   useEffect(() => {
     const root = rootRef.current;
     if (!root) return;
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reducedMotion) {
-      revealContent(root);
-      if (progressRef.current) progressRef.current.textContent = "100%";
-      const status = root.querySelector(".agent-intro__status b");
-      if (status) status.textContent = "PORTADA ACTIVA";
-      const fill = root.querySelector(".agent-status-track i");
-      if (fill) gsap.set(fill, { scaleX: 1 });
-      readyRef.current = true;
-    }
 
     const play = () => {
       timelineRef.current?.kill();
-      readyRef.current = false;
-      finishedRef.current = false;
       root.querySelector(".agent-agent-layer").innerHTML = "";
       root.querySelector(".agent-selection-layer").innerHTML = "";
-      root.style.opacity = "1";
       root.querySelectorAll("[data-text]").forEach((element) => {
         gsap.set(element, { autoAlpha: 0, y: 10, filter: "blur(4px)" });
       });
+      root.querySelectorAll(".agent-selection").forEach((element) => element.remove());
       if (progressRef.current) progressRef.current.textContent = "0%";
-      timelineRef.current = buildTimeline(root, progressRef, () => {
-        readyRef.current = true;
+      root.style.opacity = "1";
+      root.style.visibility = "visible";
+
+      if (reducedMotion) {
+        revealContent(root);
+        if (progressRef.current) progressRef.current.textContent = "100%";
         const status = root.querySelector(".agent-intro__status b");
-        if (status) status.textContent = "SCROLL TO EXPLORE";
-        // Si el usuario ya intentó bajar durante la cinemática, ejecutar la transición al terminar.
-        if (scrollRequestedRef.current) finish();
+        if (status) status.textContent = "PORTADA ACTIVA";
+        const fill = root.querySelector(".agent-status-track i");
+        if (fill) gsap.set(fill, { scaleX: 1 });
+        completeRef.current?.();
+        return;
+      }
+
+      timelineRef.current = buildTimeline(root, progressRef, () => {
+        const status = root.querySelector(".agent-intro__status b");
+        if (status) status.textContent = "PORTADA ACTIVA · SCROLL TO EXPLORE";
+        completeRef.current?.();
       });
     };
 
-    if (!reducedMotion) {
-      play();
-      replayRef.current = play;
-    }
-    let touchStartY = 0;
-    const onWheel = (event) => {
-      if (event.deltaY <= 0) return;
-      pendingScrollRef.current = Math.max(180, Math.min(700, event.deltaY * 2));
-      scrollRequestedRef.current = true;
-      if (readyRef.current) finish();
-    };
-    const onTouchStart = (event) => { touchStartY = event.touches[0]?.clientY ?? 0; };
-    const onTouchEnd = (event) => {
-      const delta = touchStartY - (event.changedTouches[0]?.clientY ?? touchStartY);
-      if (delta > 24) {
-        pendingScrollRef.current = Math.max(180, Math.min(700, delta * 2));
-        scrollRequestedRef.current = true;
-        if (readyRef.current) finish();
-      }
-    };
-    const onKeyDown = (event) => {
-      if (["ArrowDown", "PageDown", " "].includes(event.key)) {
-        pendingScrollRef.current = event.key === "PageDown" ? window.innerHeight * .75 : 220;
-        scrollRequestedRef.current = true;
-        if (readyRef.current) finish();
-      }
-    };
-    window.addEventListener("wheel", onWheel, { passive: true });
-    window.addEventListener("touchstart", onTouchStart, { passive: true });
-    window.addEventListener("touchend", onTouchEnd, { passive: true });
-    window.addEventListener("keydown", onKeyDown);
+    play();
+    replayRef.current = play;
+
     return () => {
-      window.removeEventListener("wheel", onWheel);
-      window.removeEventListener("touchstart", onTouchStart);
-      window.removeEventListener("touchend", onTouchEnd);
-      window.removeEventListener("keydown", onKeyDown);
       timelineRef.current?.kill();
       gsap.killTweensOf(root.querySelectorAll("*"));
-      document.body.style.overflow = previousOverflow;
     };
-  }, [finish]);
+  }, []);
 
   return (
     <div className="agent-intro" ref={rootRef} aria-label="Cursores organizan el contenido del portafolio">
