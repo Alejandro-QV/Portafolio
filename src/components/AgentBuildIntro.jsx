@@ -77,9 +77,16 @@ function createGhosts(root, mobile) {
       <span class="agent-ghost__corner agent-ghost__corner--br"></span>
       <span class="agent-ghost__wire"></span>`;
     ghostLayer.appendChild(ghost);
-    gsap.set(ghost, { x, y, width: startWidth, height: startHeight, rotation, autoAlpha: 1 });
+    const centerX = x + startWidth / 2;
+    const centerY = y + startHeight / 2;
+    // El módulo todavía no existe visualmente: empieza como un único punto.
+    gsap.set(ghost, { x: centerX, y: centerY, width: 2, height: 2, rotation: 0, autoAlpha: 1 });
     gsap.set(real, { autoAlpha: 0 });
-    targets[module.id] = { ...target, element: real, ghost, start: { x, y, width: startWidth, height: startHeight, rotation } };
+    targets[module.id] = {
+      ...target, element: real, ghost,
+      start: { x, y, width: startWidth, height: startHeight, rotation },
+      origin: { x: centerX, y: centerY },
+    };
   });
   return targets;
 }
@@ -200,44 +207,33 @@ function buildModuleSequence(root, master, agent, target, startAt, duration, mob
   const resizeStart = { x: end.x + start.width, y: end.y + start.height };
   const resizeEnd = { x: end.x + end.width, y: end.y + end.height };
 
-  phase("approach");
-  const approachX = start.x + grab.x;
-  const approachY = start.y + grab.y;
-  const spawnX = agent.index % 2 ? canvas.clientWidth - 34 : 24;
-  const spawnY = 38 + (agent.index % 3) * 42;
-  const approach = { t: 0 };
-  const approachPoints = [
-    [start.x + 3, start.y + 3],
-    [start.x + start.width - 3, start.y + 3],
-    [start.x + 3, start.y + start.height - 3],
-    [start.x + start.width - 3, start.y + start.height - 3],
-  ];
-  const approachOrigins = [
-    [spawnX, spawnY],
-    [canvas.clientWidth - spawnX - 18, spawnY + 54],
-    [spawnX + 26, canvas.clientHeight - 70],
-    [canvas.clientWidth - spawnX - 18, canvas.clientHeight - 112],
-  ];
-  agent.team.forEach((member, index) => {
-    const [originX, originY] = approachOrigins[index];
-    gsap.set(member.element, { autoAlpha: 1, x: originX, y: originY });
+  phase("materialize");
+  const centerX = target.origin.x;
+  const centerY = target.origin.y;
+  const buildProgress = { value: 0 };
+  // Los cuatro punteros nacen exactamente en el mismo punto.
+  agent.team.forEach((member) => {
+    gsap.set(member.element, { x: centerX - 2, y: centerY - 1, autoAlpha: 1, scale: 0.72 });
   });
-  tl.to(approach, {
-    t: 1, duration: duration * 0.18, ease: "power3.inOut",
+  tl.to(buildProgress, {
+    value: 1,
+    duration: duration * 0.22,
+    ease: "power3.inOut",
     onUpdate: () => {
-      const t = approach.t, u = 1 - t;
-      agent.team.forEach((member, index) => {
-        const [originX, originY] = approachOrigins[index];
-        const [destX, destY] = approachPoints[index];
-        const bend = index % 2 ? -38 : 38;
-        const controlX = (originX + destX) / 2 + bend;
-        const controlY = Math.min(originY, destY) - 44;
-        const x = u * u * originX + 2 * u * t * controlX + t * t * destX - 2;
-        const y = u * u * originY + 2 * u * t * controlY + t * t * destY - 1;
-        gsap.set(member.element, { x, y, autoAlpha: 1 });
-        const memberLabel = member.element.querySelector(".agent-cursor__tag");
-        if (memberLabel) memberLabel.textContent = agent.name + " · 0" + (index + 1) + " acercándose";
-      });
+      const p = buildProgress.value;
+      const width = gsap.utils.interpolate(2, start.width, p);
+      const height = gsap.utils.interpolate(2, start.height, p);
+      const x = centerX - width / 2;
+      const y = centerY - height / 2;
+      gsap.set(ghost, { x, y, width, height, rotation: gsap.utils.interpolate(0, start.rotation, p) });
+      updateTeamCursors(x, y, width, height, "construyendo…");
+      const ghostLabel = ghost.querySelector(".agent-ghost__label");
+      if (ghostLabel) {
+        ghostLabel.textContent = p < 0.98
+          ? "FORMANDO MÓDULO"
+          : target.dimension + " · " + Math.round(width) + "×" + Math.round(height);
+      }
+      ghost.classList.add("is-grabbed");
     },
   });
   phase("grab");
