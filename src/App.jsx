@@ -10,6 +10,7 @@ import { CapabilityGraphic } from "./components/CapabilityGraphics.jsx";
 import { WorksWheel } from "./components/WorksWheel.jsx";
 import { initLusion } from "./animations/lusion.js";
 import { ParticleReveal } from "./components/ParticleReveal.jsx";
+import { AgentBuildIntro } from "./components/AgentBuildIntro.jsx";
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
 
@@ -307,58 +308,6 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    if ("scrollRestoration" in window.history) window.history.scrollRestoration = "manual";
-    window.scrollTo(0, 0);
-    ScrollTrigger.clearScrollMemory("manual");
-    document.body.style.overflow = "hidden";
-
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const duration = reducedMotion ? 320 : 10200;
-    const exitDuration = reducedMotion ? 180 : 680;
-    let frame = 0;
-    let finishTimer = 0;
-    let startedAt = 0;
-    const previousFocus = document.activeElement;
-
-    const finishIntro = () => {
-      cancelAnimationFrame(frame);
-      window.clearTimeout(finishTimer);
-      setLoadingExit(true);
-      setLoadingDone(true);
-    };
-
-    const tick = (now) => {
-      if (!startedAt) startedAt = now;
-      if (now - startedAt >= duration) {
-        setLoadingExit(true);
-        finishTimer = window.setTimeout(() => setLoadingDone(true), exitDuration);
-        return;
-      }
-      frame = requestAnimationFrame(tick);
-    };
-
-    const onKeyDown = (event) => {
-      if (event.key === "Escape") {
-        event.preventDefault();
-        finishIntro();
-      }
-    };
-
-    window.addEventListener("keydown", onKeyDown);
-    frame = requestAnimationFrame(tick);
-
-    return () => {
-      cancelAnimationFrame(frame);
-      window.clearTimeout(finishTimer);
-      window.removeEventListener("keydown", onKeyDown);
-      document.body.style.overflow = "";
-      if (previousFocus && previousFocus !== document.body && previousFocus.isConnected) {
-        previousFocus.focus?.({ preventScroll: true });
-      }
-    };
-  }, []);
-
-  useEffect(() => {
     if (!loadingDone) return;
 
     document.body.style.overflow = "";
@@ -646,26 +595,7 @@ export default function App() {
 
   return <>
     <a className="skip-link" href="#about">Saltar al contenido</a>
-    {!loadingDone && <div className={`intro-loader alder-loader${loadingExit ? " is-exiting" : ""}`} role="dialog" aria-modal="true" aria-label="Introducción del portafolio">
-      <div className="alder-loader-stage" aria-hidden="true">
-        <div className="alder-loader-columns">
-          {[0, 1, 2, 3].map((column) => (
-            <div className="alder-loader-column" key={column}>
-              {introTools.slice(column * 5, column * 5 + 5).map((tool, row) => {
-                const index = column * 5 + row;
-                return <IntroToolTile tool={tool} index={index} column={column} key={tool.id}/>;
-              })}
-            </div>
-          ))}
-        </div>
-      </div>
-      <ParticleReveal
-        startDelay={0}
-        reducedMotion={window.matchMedia('(prefers-reduced-motion: reduce)').matches}
-        tools={introParticleTools}
-      />
-      <button className="loader-skip alder-loader-skip" type="button" onClick={() => { setLoadingExit(true); setLoadingDone(true); }}>SALTAR INTRO <span aria-hidden="true">↗</span></button>
-    </div>}
+    {!loadingDone && <AgentBuildIntro onComplete={setLoadingDone} />}
     <main className="site-shell" id="top">
     <ScrollProgress/>
     <Navigation language={language} labels={labels} onLanguageChange={() => setLanguage((v) => v === "es" ? "en" : "es")}/>
