@@ -169,15 +169,15 @@ function buildTimeline(root, progressRef, onComplete) {
           duration: aboutSplit ? 0.22 : 0.42,
           ease: "power2.out",
         });
-      if (aboutSplit?.chars?.length) {
-        tl.to(aboutSplit.chars, {
-          autoAlpha: 1,
-          duration: 0.018,
-          stagger: { each: 0.035, from: "start" },
-          ease: "none",
-        }, "+=0.12");
-      }
     });
+    if (aboutSplit?.chars?.length) {
+      tl.to(aboutSplit.chars, {
+        autoAlpha: 1,
+        duration: 0.018,
+        stagger: { each: 0.035, from: "start" },
+        ease: "none",
+      }, "+=0.12");
+    }
     tl.to(cursor, { autoAlpha: 0, duration: 0.18 }, "+=0.18");
     master.add(tl, startAt);
   });
