@@ -103,6 +103,9 @@ export function SectionAgentMotion() {
         try {
           const split = new SplitText(target, { type: "chars", charsClass: "page-agent-char" });
           if (split.chars.length) {
+            // Oculta el texto inmediatamente: ningún bloque debe quedar visible
+            // mientras espera a que el cursor llegue a seleccionarlo.
+            gsap.set(split.chars, { autoAlpha: 0 });
             splitByTarget.set(target, split);
             textSplits.push(split);
           }
@@ -151,9 +154,6 @@ export function SectionAgentMotion() {
         const drag = { progress: 0 };
 
         const textSplit = splitByTarget.get(target);
-        if (textSplit) {
-          timeline.add(() => gsap.set(textSplit.chars, { autoAlpha: 0 }));
-        }
         timeline.to(cursor, {
           x: startX - 2,
           y: startY - 1,
