@@ -82,7 +82,7 @@
  .agent-cards-final{grid-template-columns:1fr;gap:4px}
  .agent-cards-final article{padding:5px 7px;gap:2px}.agent-cards-final b{font-size:8px}.agent-cards-final span{font-size:6px}
  .agent-chart-final>div:first-child b{font-size:8px}.agent-chart-final small,.agent-chart-final>span{font-size:6px}
- .agent-cursor:nth-of-type(n+4){display:none}
+ .agent-cursor--4,.agent-cursor--5{display:none}
  .agent-status-track{max-width:25vw}
 }
 @media(prefers-reduced-motion:reduce){.agent-intro{display:none!important}}
