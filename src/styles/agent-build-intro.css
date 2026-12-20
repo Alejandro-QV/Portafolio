@@ -90,3 +90,6 @@
     box-shadow: 0 0 0 1px rgba(125, 224, 255, .28), 0 0 26px rgba(56, 189, 248, .34);
   }
 }
+
+/* Character spans keep the original text flow while the agents reveal it. */
+.page-agent-char { display: inline-block; will-change: opacity; }
