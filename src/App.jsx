@@ -1,14 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { SplitText } from "gsap/SplitText";
 import { AgentBuildIntro } from "./components/AgentBuildIntro.jsx";
 import { Navigation } from "./components/Navigation.jsx";
 import { ScrollProgress } from "./components/ScrollProgress.jsx";
 import { VisualPanel, ProjectVisual } from "./components/VisualSystems.jsx";
 import { CapabilityGraphic } from "./components/CapabilityGraphics.jsx";
 import { WorksWheel } from "./components/WorksWheel.jsx";
-import { initLusion } from "./animations/lusion.js";
 import { SectionAgentMotion } from "./components/SectionAgentMotion.jsx";
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
