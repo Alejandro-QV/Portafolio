@@ -3095,3 +3095,27 @@ html, body, #root, .site-shell, .horizontal-viewport {
   .intro-layout h2 { font-size:clamp(2.25rem,8.4vw,3.8rem) !important; }
   .intro-aside { font-size:.78rem !important; }
 }
+
+
+/* The oversized ABOUT background word is decorative, but never cropped. */
+.intro-band > .ghost-word {
+  left:50% !important;
+  right:auto !important;
+  bottom:3% !important;
+  top:auto !important;
+  width:max-content !important;
+  max-width:94% !important;
+  font-size:clamp(72px,17vw,240px) !important;
+  line-height:.9 !important;
+  letter-spacing:-.075em !important;
+  white-space:nowrap !important;
+  transform:translateX(-50%) !important;
+  z-index:0 !important;
+  overflow:visible !important;
+}
+@media (max-width:800px) {
+  .intro-band > .ghost-word {
+    bottom:2% !important;
+    font-size:clamp(52px,15vw,120px) !important;
+  }
+}
