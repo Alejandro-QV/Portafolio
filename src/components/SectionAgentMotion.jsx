@@ -102,18 +102,24 @@ export function SectionAgentMotion() {
       // Se mantienen visibles hasta que el agente llega a cada bloque y termina su selección.
       const splitByTarget = new Map();
       targets.forEach((target) => {
-        const isText = target.matches("h1,h2,h3,h4,p,a,button,small,strong,em,.hero-content,.systems-transition-copy,.intro-aside,.section-heading,.capabilities-heading,.capability-row,.skills-overview,.learning-notes,.github-showcase,.contact-lead,.contact-top,.contact-bottom,.works-wheel,.project-filters");
-        if (!isText || !target.textContent?.trim()) return;
+        // Los targets de esta secuencia son bloques de contenido. Divide también
+        // sus textos internos, no solo una lista incompleta de clases concretas.
+        const visualOnly = target.matches("img,picture,video,svg,canvas");
+        if (visualOnly || !target.textContent?.trim()) return;
         try {
-          const split = new SplitText(target, { type: "chars", charsClass: "page-agent-char" });
+          const split = new SplitText(target, {
+            type: "chars",
+            charsClass: "page-agent-char",
+            reduceWhiteSpace: false,
+          });
           if (split.chars.length) {
-            // Oculta el texto inmediatamente: ningún bloque debe quedar visible
-            // mientras espera a que el cursor llegue a seleccionarlo.
             gsap.set(split.chars, { autoAlpha: 0 });
             splitByTarget.set(target, split);
             textSplits.push(split);
           }
-        } catch { /* El contenido permanece intacto si SplitText no puede dividir un bloque. */ }
+        } catch (error) {
+          console.warn("[SectionAgentMotion] No se pudo dividir el texto del bloque:", error);
+        }
       });
 
       const centerX = host.clientWidth / 2;
@@ -132,7 +138,7 @@ export function SectionAgentMotion() {
 
       timeline.to(orbit, {
         angle: Math.PI * 2,
-        duration: 0.9,
+        duration: 1.5,
         ease: "none",
         onUpdate: () => cursors.forEach((cursor, index) => {
           const angle = orbit.angle + index * Math.PI;
@@ -161,7 +167,7 @@ export function SectionAgentMotion() {
         timeline.to(cursor, {
           x: startX - 2,
           y: startY - 1,
-          duration: 0.62,
+          duration: 0.9,
           ease: "power2.inOut",
         });
         timeline.add(() => {
@@ -170,7 +176,7 @@ export function SectionAgentMotion() {
         });
         timeline.to(drag, {
           progress: 1,
-          duration: 0.78,
+          duration: 1.25,
           ease: "none",
           onUpdate: () => {
             const x = gsap.utils.interpolate(startX, endX, drag.progress);
@@ -184,8 +190,8 @@ export function SectionAgentMotion() {
         if (textSplit) {
           timeline.to(textSplit.chars, {
             autoAlpha: 1,
-            duration: 0.018,
-            stagger: { each: 0.026, from: "start" },
+            duration: 0.025,
+            stagger: { each: 0.035, from: "start" },
             ease: "none",
           });
         } else {
@@ -206,6 +212,17 @@ export function SectionAgentMotion() {
       else if (running) clearOverlay();
     };
     window.addEventListener(ACTIVE_EVENT, onActivePanel);
+
+    // Respaldo para el panel inicial: evita perder el primer evento si GSAP
+    // sincroniza el panel antes de que este listener quede registrado.
+    if (!window.matchMedia("(max-width: 800px)").matches) {
+      requestAnimationFrame(() => {
+        if (!panel.isConnected || completed) return;
+        const rect = panel.getBoundingClientRect();
+        const viewportCenter = window.innerWidth / 2;
+        if (rect.left <= viewportCenter && rect.right >= viewportCenter) play();
+      });
+    }
 
     // Mobile usa scroll vertical nativo, donde IntersectionObserver sí representa visibilidad real.
     const mobile = window.matchMedia("(max-width: 800px)").matches;
