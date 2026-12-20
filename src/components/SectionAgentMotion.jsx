@@ -136,7 +136,7 @@ export function SectionAgentMotion() {
     };
 
     const play = () => {
-      if (!document.documentElement.classList.contains("app-ready")) return;
+      if (!document.documentElement.classList.contains("app-ready") || reducedMotion.matches) return;
       if (completed || running || !panel.isConnected) return;
 
       const targets = getTargets(panel, definitions);
@@ -317,10 +317,12 @@ export function SectionAgentMotion() {
       observePanel();
       updateVisibility();
     };
-    isMobile.addEventListener?.("change", onViewportChange);
-    reducedMotion.addEventListener?.("change", () => {
+    const onReducedMotionChange = () => {
       if (reducedMotion.matches) clearOverlay({ reset: true });
-    });
+      else updateVisibility();
+    };
+    isMobile.addEventListener?.("change", onViewportChange);
+    reducedMotion.addEventListener?.("change", onReducedMotionChange);
 
     // Recupera el panel inicial y evita depender de que un evento se haya emitido antes del montaje.
     raf = requestAnimationFrame(() => {
@@ -334,6 +336,7 @@ export function SectionAgentMotion() {
       readyObserver.disconnect();
       observer?.disconnect();
       isMobile.removeEventListener?.("change", onViewportChange);
+      reducedMotion.removeEventListener?.("change", onReducedMotionChange);
       clearOverlay({ reset: true });
     };
   }, []);
