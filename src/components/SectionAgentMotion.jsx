@@ -1,0 +1,151 @@
+import { useEffect, useRef } from "react";
+import { gsap } from "gsap";
+
+const TARGETS = {
+  "hero-panel": [".hero-content", ".hero-index", ".hero-hud"],
+  "systems-transition": [".systems-transition-copy", ".systems-architecture", ".systems-transition-index"],
+  "intro-band": [".intro-meta", ".intro-layout h2", ".intro-aside", ".about-visual"],
+  "work-section": [".section-heading", ".project-filters", ".works-wheel", ".work-footnote"],
+  "capabilities-section": [".capabilities-heading", ".capability-row", ".skills-overview", ".learning-notes"],
+  "contact-section": [".contact-top", ".contact-section h2", ".contact-lead", ".github-showcase", ".contact-bottom"],
+};
+
+const AGENT_NAMES = ["LAYOUT", "CONTENT"];
+
+function makeCursor(layer, name) {
+  const cursor = document.createElement("div");
+  cursor.className = "page-agent-cursor";
+  const pointer = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  pointer.setAttribute("viewBox", "0 0 24 30");
+  pointer.setAttribute("aria-hidden", "true");
+  const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  path.setAttribute("d", "M2 1 21 17 12 18 8 28Z");
+  path.setAttribute("fill", "currentColor");
+  path.setAttribute("stroke", "#071018");
+  path.setAttribute("stroke-width", "1.2");
+  pointer.appendChild(path);
+  const tag = document.createElement("span");
+  tag.className = "page-agent-cursor__tag";
+  tag.textContent = name;
+  cursor.append(pointer, tag);
+  layer.appendChild(cursor);
+  gsap.set(cursor, { x: 0, y: 0, autoAlpha: 0 });
+  return cursor;
+}
+
+function measure(target, layer) {
+  const rect = target.getBoundingClientRect();
+  const base = layer.getBoundingClientRect();
+  return {
+    x: rect.left - base.left - 5,
+    y: rect.top - base.top - 5,
+    width: rect.width + 10,
+    height: rect.height + 10,
+  };
+}
+
+export function SectionAgentMotion() {
+  const hostRef = useRef(null);
+
+  useEffect(() => {
+    const host = hostRef.current;
+    const panel = host?.closest(".horizontal-panel");
+    if (!host || !panel) return undefined;
+
+    const panelClass = Object.keys(TARGETS).find((name) => panel.classList.contains(name));
+    const selectors = TARGETS[panelClass] || [];
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduced || !selectors.length) return undefined;
+
+    let timeline;
+    let played = false;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting || played) return;
+      played = true;
+      observer.disconnect();
+
+      const targets = selectors
+        .flatMap((selector) => [...panel.querySelectorAll(selector)])
+        .filter((element) => element !== host && element.getBoundingClientRect().width > 0)
+        .slice(0, 5);
+      if (!targets.length) return;
+
+      const cursors = AGENT_NAMES.map((name) => makeCursor(host, name));
+      const centerX = host.clientWidth / 2;
+      const centerY = host.clientHeight / 2;
+      const orbit = { angle: 0 };
+      timeline = gsap.timeline({
+        onComplete: () => {
+          cursors.forEach((cursor) => cursor.remove());
+          host.querySelectorAll(".page-agent-selection").forEach((selection) => selection.remove());
+        },
+      });
+
+      cursors.forEach((cursor, index) => {
+        gsap.set(cursor, { x: centerX - 2, y: centerY - 1, autoAlpha: 1 });
+      });
+
+      timeline.to(orbit, {
+        angle: Math.PI * 2,
+        duration: 0.55,
+        ease: "none",
+        onUpdate: () => cursors.forEach((cursor, index) => {
+          const angle = orbit.angle + index * Math.PI;
+          gsap.set(cursor, {
+            x: centerX + Math.cos(angle) * 7 - 2,
+            y: centerY + Math.sin(angle) * 7 - 1,
+          });
+        }),
+      });
+
+      targets.forEach((target, index) => {
+        const cursor = cursors[index % cursors.length];
+        const box = measure(target, host);
+        const selection = document.createElement("div");
+        selection.className = "page-agent-selection";
+        host.appendChild(selection);
+        const tag = cursor.querySelector(".page-agent-cursor__tag");
+        const label = target.matches("h1,h2,h3") ? "TYPE" : target.matches("a,button") ? "INTERACTION" : "LAYOUT";
+        const startX = box.x;
+        const startY = box.y;
+        const endX = box.x + box.width;
+        const endY = box.y + box.height;
+        const drag = { progress: 0 };
+
+        timeline.to(cursor, {
+          x: startX - 2,
+          y: startY - 1,
+          duration: 0.3,
+          ease: "power2.inOut",
+        });
+        timeline.add(() => {
+          tag.textContent = AGENT_NAMES[index % AGENT_NAMES.length] + " · " + label;
+          gsap.set(selection, { x: startX, y: startY, width: 0, height: 0, autoAlpha: 1 });
+        });
+        timeline.to(drag, {
+          progress: 1,
+          duration: 0.34,
+          ease: "none",
+          onUpdate: () => {
+            const x = gsap.utils.interpolate(startX, endX, drag.progress);
+            const y = gsap.utils.interpolate(startY, endY, drag.progress);
+            gsap.set(selection, { width: Math.max(1, x - startX), height: Math.max(1, y - startY) });
+            gsap.set(cursor, { x: x - 2, y: y - 1 });
+          },
+        });
+        timeline.to(selection, { autoAlpha: 0, duration: 0.16 });
+      });
+
+      timeline.to(cursors, { autoAlpha: 0, duration: 0.18 }, "-=0.08");
+    }, { threshold: 0.16 });
+
+    observer.observe(panel);
+    return () => {
+      observer.disconnect();
+      timeline?.kill();
+      gsap.killTweensOf(host.querySelectorAll("*"));
+    };
+  }, []);
+
+  return <div className="page-agent-layer" ref={hostRef} aria-hidden="true" />;
+}
