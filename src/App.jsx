@@ -3,6 +3,7 @@ import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
 import { HeroScene } from "./scenes/HeroScene.jsx";
+import { AgentBuildIntro } from "./components/AgentBuildIntro.jsx";
 import { Navigation } from "./components/Navigation.jsx";
 import { ScrollProgress } from "./components/ScrollProgress.jsx";
 import { VisualPanel, ProjectVisual } from "./components/VisualSystems.jsx";
@@ -167,7 +168,7 @@ function ProjectModal({ project, onClose }) {
 
 export default function App() {
 
-  const [loadingDone] = useState(true);
+  const [loadingDone, setLoadingDone] = useState(false);
   const [activeProject, setActiveProject] = useState(null);
   const [language, setLanguage] = useState("es");
   const [projectFilter, setProjectFilter] = useState("ALL");
@@ -502,6 +503,7 @@ export default function App() {
   }, [loadingDone]);
 
   return <>
+    {!loadingDone && <AgentBuildIntro onComplete={() => setLoadingDone(true)} />}
     <a className="skip-link" href="#about">Saltar al contenido</a>
     <main className="site-shell" id="top">
     <ScrollProgress/>
