@@ -50,3 +50,19 @@
 }
 
 /* Agent motion visibility patch: 2026-12-20 */
+
+
+/* Particle assembly for visual elements revealed by the section agents. */
+.page-agent-particle{
+  position:absolute;
+  left:0;
+  top:0;
+  z-index:4;
+  width:var(--particle-size,3px);
+  height:var(--particle-size,3px);
+  border-radius:50%;
+  pointer-events:none;
+  background:rgba(143,226,255,.98);
+  box-shadow:0 0 7px rgba(73,190,255,.9),0 0 16px rgba(73,190,255,.48);
+  will-change:transform,opacity;
+}
