@@ -288,6 +288,7 @@ export default function App() {
     const track = document.querySelector(".horizontal-track");
     let context;
     let stopSmooth, stopLusion;
+    const appSplits = [];
 
     if (!reduce && desktop && viewport && track) {
       // Scroll nativo: evita que Lenis compita con ScrollTrigger al invertir la rueda.
@@ -340,12 +341,14 @@ export default function App() {
         // Contact: el titular también entra palabra por palabra.
         try {
           const cs = new SplitText(".contact-section h2", { type: "words", wordsClass: "ct-word" });
+          appSplits.push(cs);
           if (cs.words.length) gsap.from(cs.words, { y: 70, opacity: 0, rotation: 4, duration: 1, ease: "power4.out", stagger: .09, scrollTrigger: { trigger: ".contact-section h2", containerAnimation: horizontalTween, start: "left 85%", toggleActions: "play none none reverse" } });
         } catch { /* sin SplitText el titular se revela completo */ }
 
         // About: el titular entra palabra por palabra y "lenguaje" se subraya al terminar.
         try {
           const split = new SplitText(".intro-layout h2", { type: "words", wordsClass: "ab-word" });
+          appSplits.push(split);
           if (split.words.length) {
             const enter = { trigger: ".intro-layout h2", containerAnimation: horizontalTween, start: "left 80%", toggleActions: "play none none reverse" };
             gsap.from(split.words, { y: 46, opacity: 0, rotation: 3, duration: .9, ease: "power4.out", stagger: .045, scrollTrigger: enter });
@@ -452,8 +455,11 @@ export default function App() {
         window.removeEventListener("load", refresh);
         window.clearTimeout(timer);
         stopLusion?.();
+        appSplits.forEach((split) => split.revert());
+        appSplits.length = 0;
         context?.revert();
         stopSmooth?.();
+        document.querySelectorAll(".horizontal-panel.is-agent-active").forEach((panel) => panel.classList.remove("is-agent-active"));
         document.querySelector(".navigation")?.classList.remove("on-light");
         document.documentElement.classList.remove("app-ready");
       };
