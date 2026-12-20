@@ -218,6 +218,13 @@ function buildModuleSequence(root, master, agent, target, startAt, duration, mob
     duration: duration * 0.12, ease: "elastic.out(1, 0.7)",
     onUpdate: () => updateCursor(end.x + end.width - 4, end.y + end.height - 4, "alineando…"),
   });
+  // Error humano deliberado: Layout deja la navegación 3 px baja, lo detecta y la corrige.
+  if (target.id === "nav" && !mobile) {
+    phase("misalignment");
+    tl.add(() => { label.textContent = "ajuste fino…"; });
+    tl.to(ghost, { y: end.y + 3, duration: 0.12, ease: "power2.out" })
+      .to(ghost, { y: end.y, duration: 0.2, ease: "elastic.out(1, 0.7)" });
+  }
   phase("release");
   tl.add(() => {
     ghost.classList.remove("is-grabbed");
@@ -258,15 +265,6 @@ function buildAgentTimeline(root, progressRef) {
     buildModuleSequence(root, master, agent, target, offsets[index], durations[index], mobile);
   });
 
-  // El agente Layout detecta que la navegación quedó 3 px baja y la corrige.
-  if (!mobile && agents[0] && targets.nav) {
-    const nav = targets.nav;
-    const correction = gsap.timeline();
-    correction.addLabel("fine-adjust");
-    correction.to(nav.ghost, { y: nav.y - 3, duration: 0.16, ease: "power2.out" })
-      .to(nav.ghost, { y: nav.y, duration: 0.2, ease: "elastic.out(1, 0.7)" });
-    master.add(correction, 4.35);
-  }
   master.addLabel("agents-finished", DURACION_TOTAL - 0.2);
   master.to(root, {
     autoAlpha: 0, duration: 0.2, ease: "power1.out",
