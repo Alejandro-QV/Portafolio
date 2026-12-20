@@ -28,7 +28,7 @@ const MODULES = [
   { id: "chart", label: "Chart", className: "agent-module--chart" },
 ];
 
-function createWireframe(root) {
+function createWireframe(root, timeline) {
   const modules = [...root.querySelectorAll(".agent-module")];
   gsap.set(modules, { autoAlpha: 1 });
   modules.forEach((module, index) => {
@@ -36,20 +36,19 @@ function createWireframe(root) {
     const length = path?.getTotalLength?.() || 900;
     if (path) {
       gsap.set(path, { strokeDasharray: length, strokeDashoffset: length });
-      gsap.to(path, {
+      timeline.to(path, {
         strokeDashoffset: 0,
         duration: 0.82 + index * 0.08,
-        delay: index * 0.12,
         ease: "power2.inOut",
-      });
+      }, index * 0.12);
     }
-    gsap.fromTo(module, { scale: 0.985, opacity: 0 }, {
-      scale: 1, opacity: 1, duration: 0.55, delay: index * 0.1, ease: "power3.out",
-    });
+    timeline.fromTo(module, { scale: 0.985, opacity: 0 }, {
+      scale: 1, opacity: 1, duration: 0.55, ease: "power3.out",
+    }, index * 0.1);
   });
-  gsap.to(root.querySelectorAll(".agent-module__fill"), {
-    opacity: 1, duration: 0.45, stagger: 0.09, delay: 0.65,
-  });
+  timeline.to(root.querySelectorAll(".agent-module__fill"), {
+    opacity: 1, duration: 0.45, stagger: 0.09,
+  }, 0.65);
 }
 
 function createAgents(root, timeline) {
@@ -130,7 +129,7 @@ function runTimeline(root, progressRef) {
       }
     },
   });
-  createWireframe(root);
+  createWireframe(root, timeline);
   createAgents(root, timeline);
   revealFinalDesign(root, timeline);
   return timeline;
