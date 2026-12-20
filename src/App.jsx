@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
-import { HeroScene } from "./scenes/HeroScene.jsx";
 import { AgentBuildIntro } from "./components/AgentBuildIntro.jsx";
 import { Navigation } from "./components/Navigation.jsx";
 import { ScrollProgress } from "./components/ScrollProgress.jsx";
@@ -510,11 +509,6 @@ export default function App() {
     <Navigation language={language} labels={labels} onLanguageChange={() => setLanguage((v) => v === "es" ? "en" : "es")}/>
     <div className="horizontal-viewport">
       <div className="horizontal-track">
-        <section className="horizontal-panel hero-panel" aria-label="Inicio">
-          <SectionAgentMotion/>
-          <HeroScene/>
-        </section>
-
         <section className="horizontal-panel systems-transition" aria-label="Ingeniería, sistemas y automatización">
           <SectionAgentMotion/>
           <div className="systems-reveal" aria-hidden="true"><span className="systems-reveal-half systems-reveal-half--left"></span><span className="systems-reveal-half systems-reveal-half--right"></span><span className="systems-reveal-seam"></span></div>
