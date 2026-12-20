@@ -374,3 +374,30 @@
   .agent-copy-about { right: 6vw; left: auto; width: 34vw; }
   .agent-copy-skills { right: 6vw; left: auto; width: 34vw; }
 }
+
+
+/* PORTFOLIO COVER IS A REAL SCROLL SECTION, NOT A DISMISSIBLE OVERLAY. */
+.agent-intro-panel{
+  position:relative!important;
+  display:block!important;
+  width:100%!important;
+  min-height:100svh!important;
+  height:100svh!important;
+  overflow:hidden!important;
+  padding:0!important;
+}
+.agent-intro{
+  position:relative!important;
+  inset:auto!important;
+  z-index:2!important;
+  width:100%!important;
+  height:100%!important;
+  min-height:100svh!important;
+  overflow:hidden!important;
+}
+.agent-intro__canvas{
+  width:100%!important;
+  height:100%!important;
+  min-height:100svh!important;
+}
+.agent-replay-persistent{display:none!important}
