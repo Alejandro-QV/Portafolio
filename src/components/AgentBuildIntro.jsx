@@ -299,6 +299,7 @@ export function AgentBuildIntro({ onComplete }) {
       <div className="agent-intro__ambient" />
       <div className="agent-intro__canvas">
         <div className="agent-intro__eyebrow">GAQV / LIVE LAYOUT SESSION <span>CONTENT ARRANGEMENT</span></div>
+        <div className="agent-back-title" aria-hidden="true">GABRIEL ALEJANDRO<br/><span>QUISPE VASQUEZ</span></div>
 
         <div className="agent-layout">
           <div className="agent-copy-nav" data-text="nav">
