@@ -2212,3 +2212,66 @@ html, body, #root, .site-shell,
     min-height: 360px;
   }
 }
+
+/* ONE-SCREEN RHYTHM: every top-level section occupies exactly one viewport. */
+@media (min-width: 0px) {
+  .horizontal-track {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 0 !important;
+  }
+
+  .horizontal-track > .horizontal-panel,
+  .horizontal-panel,
+  .agent-intro-panel {
+    box-sizing: border-box !important;
+    flex: 0 0 100svh !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    height: 100svh !important;
+    min-height: 100svh !important;
+    max-height: 100svh !important;
+    overflow: hidden !important;
+  }
+
+  .horizontal-panel > * {
+    min-height: 0;
+    max-height: 100%;
+  }
+
+  .systems-transition,
+  .intro-band,
+  .work-section,
+  .capabilities-section,
+  .contact-section {
+    height: 100svh !important;
+    min-height: 100svh !important;
+    max-height: 100svh !important;
+    overflow: hidden !important;
+  }
+
+  .agent-intro,
+  .agent-intro__canvas {
+    height: 100% !important;
+    min-height: 100% !important;
+    max-height: 100% !important;
+  }
+}
+
+/* Keep the same one-screen section length on phones; only tighten inner spacing. */
+@media (max-width: 800px) {
+  .horizontal-track > .horizontal-panel,
+  .horizontal-panel,
+  .agent-intro-panel,
+  .systems-transition,
+  .intro-band,
+  .work-section,
+  .capabilities-section,
+  .contact-section {
+    height: 100svh !important;
+    min-height: 100svh !important;
+    max-height: 100svh !important;
+  }
+}
