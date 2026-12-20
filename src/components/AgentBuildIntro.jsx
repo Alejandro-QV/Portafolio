@@ -265,6 +265,8 @@ export function AgentBuildIntro({ onComplete }) {
   useEffect(() => {
     const root = rootRef.current;
     if (!root) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reducedMotion) {
       revealContent(root);
@@ -293,6 +295,7 @@ export function AgentBuildIntro({ onComplete }) {
     return () => {
       timelineRef.current?.kill();
       gsap.killTweensOf(root.querySelectorAll("*"));
+      document.body.style.overflow = previousOverflow;
     };
   }, [finish]);
 
