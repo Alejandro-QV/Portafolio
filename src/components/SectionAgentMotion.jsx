@@ -182,6 +182,24 @@ export function SectionAgentMotion() {
         },
       });
 
+      // Recupera la órbita inicial: todos los grupos nacen juntos y giran alrededor del mismo centro.
+      const orbit = { angle: 0 };
+      timeline.to(orbit, {
+        angle: Math.PI * 2,
+        duration: 1.15,
+        ease: "none",
+        onUpdate: () => jobs.forEach(({ agents }, jobIndex) => {
+          agents.forEach((cursor, agentIndex) => {
+            const angle = orbit.angle + (Math.PI * 2 * agentIndex) / agents.length;
+            const radius = 10 + jobIndex * 2;
+            gsap.set(cursor, {
+              x: centerX + Math.cos(angle) * radius - 2,
+              y: centerY + Math.sin(angle) * radius - 1,
+            });
+          });
+        }),
+      });
+
       // Cada objetivo tiene cuatro cursores. Todos los rectángulos se construyen en paralelo.
       jobs.forEach(({ box, selection, agents }) => {
         const points = [
@@ -197,18 +215,18 @@ export function SectionAgentMotion() {
             y: points[index].y - 1,
             duration: 1.05,
             ease: "power2.inOut",
-          }, 0);
+          }, 1.15);
         });
 
         timeline.fromTo(selection,
           { x: box.x, y: box.y, width: 0, height: 0, autoAlpha: 1 },
           { width: box.width, height: box.height, duration: 1.05, ease: "power2.inOut" },
-          0
+          1.15
         );
       });
 
       // La carga visual y la escritura empiezan juntas en todos los objetivos.
-      timeline.add(() => selections.forEach((selection) => selection.classList.add("is-loading")), 1.05);
+      timeline.add(() => selections.forEach((selection) => selection.classList.add("is-loading")), 2.2);
       const textJobs = jobs.filter(({ split }) => split?.chars?.length);
       if (textJobs.length) {
         textJobs.forEach(({ split }) => {
@@ -217,10 +235,10 @@ export function SectionAgentMotion() {
             duration: 0.025,
             stagger: { each: 0.025, from: "start" },
             ease: "none",
-          }, 1.05);
+          }, 2.2);
         });
       } else {
-        timeline.to({}, { duration: 0.42 }, 1.05);
+        timeline.to({}, { duration: 0.42 }, 2.2);
       }
       timeline.add(() => selections.forEach((selection) => selection.classList.remove("is-loading")));
       timeline.to([...selections, ...cursors], { autoAlpha: 0, duration: 0.28 });
