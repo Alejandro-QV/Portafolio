@@ -1,19 +1,18 @@
 import { useEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { AgentBuildIntro } from "./components/AgentBuildIntro.jsx";
 import { Navigation } from "./components/Navigation.jsx";
 import { ScrollProgress } from "./components/ScrollProgress.jsx";
+import { SectionDots } from "./components/SectionDots.jsx";
 import { VisualPanel, ProjectVisual } from "./components/VisualSystems.jsx";
 import { CapabilityGraphic } from "./components/CapabilityGraphics.jsx";
 import { WorksWheel } from "./components/WorksWheel.jsx";
 import { SectionAgentMotion } from "./components/SectionAgentMotion.jsx";
 
-gsap.registerPlugin(ScrollTrigger);
-
-// Modo "pila": cada sección ocupa una pantalla y se parte en dos para revelar la siguiente.
-// Se activa solo en pantallas amplias y sin "reducir movimiento"; si no, flujo vertical normal.
-const STACK_QUERY = "(min-width: 1000px) and (min-height: 680px) and (prefers-reduced-motion: no-preference)";
+// Modo "pila": cada sección ocupa una pantalla y un gesto de scroll lleva a la siguiente con transición 3D.
+// Se activa en pantallas medianas/grandes (con "reducir movimiento" la transición es un simple fundido);
+// en pantallas pequeñas hay flujo vertical normal.
+const STACK_QUERY = "(min-width: 900px) and (min-height: 560px)";
 const LIGHT_PANELS = ".intro-band,.capabilities-section,.toolkit-section,.contact-section";
 
 const projects = [
@@ -34,48 +33,6 @@ const capabilities = [
   { id:"03", title:"DATA SYSTEMS", headline:"Encontrar señales dentro del ruido.", copy:"Modelo, organizo y visualizo datos para convertir información dispersa en conocimiento que ayude a decidir.", stack:"SQL / POWER BI / ANALYTICS" }
 ];
 
-function ProjectArtwork({ project, onOpen }) {
-  const frame = useRef(0);
-  // Inclinación 3D + destello que sigue al cursor. Solo escribe variables CSS (sin re-render de React).
-  const move = (event) => {
-    if (event.pointerType === "touch") return;
-    const el = event.currentTarget, { clientX, clientY } = event;
-    cancelAnimationFrame(frame.current);
-    frame.current = requestAnimationFrame(() => {
-      const r = el.getBoundingClientRect();
-      const x = (clientX - r.left) / r.width, y = (clientY - r.top) / r.height;
-      el.style.setProperty("--ry", `${((x - .5) * 9).toFixed(2)}deg`);
-      el.style.setProperty("--rx", `${((.5 - y) * 7).toFixed(2)}deg`);
-      el.style.setProperty("--mx", `${(x * 100).toFixed(1)}%`);
-      el.style.setProperty("--my", `${(y * 100).toFixed(1)}%`);
-    });
-  };
-  const leave = (event) => {
-    cancelAnimationFrame(frame.current);
-    const el = event.currentTarget;
-    el.style.setProperty("--ry", "0deg"); el.style.setProperty("--rx", "0deg");
-  };
-  return <button className={`project-art project-art--${project.visual} project-art-trigger`} type="button" onClick={() => onOpen(project)} onPointerMove={move} onPointerLeave={leave} aria-label={`Ver detalles de ${project.title}`}>
-    <span className="art-grid" /><span className="art-glare" /><ProjectVisual type={project.visual}/>
-    <span className="art-index">FIELD STUDY / {project.visual.toUpperCase()}</span>
-    <span className="art-open-hint">EXPLORE PROJECT <b>↗</b></span>
-  </button>;
-}
-
-function ProjectCard({ project, onOpen }) {
-  return <article className="project-card reveal">
-    <div className="project-card-top"><span>{project.number} / SELECTED WORK</span><span>{project.year}</span></div>
-    <ProjectArtwork project={project} onOpen={onOpen}/>
-    <div className="project-card-copy">
-      <span className="project-category">{project.category}</span>
-      <h3>{project.title}</h3>
-      <h4>{project.summary}</h4>
-      <p>{project.description}</p>
-      <div className="project-tags">{project.tags.map(tag=><span key={tag}>{tag}</span>)}</div>
-    </div>
-  </article>;
-}
-
 function ProjectModal({ project, onClose }) {
   useEffect(() => {
     if (!project) return;
@@ -87,7 +44,6 @@ function ProjectModal({ project, onClose }) {
         .fromTo(modal.querySelectorAll(".project-modal-kicker,.project-category,#project-modal-title,.project-modal-content h3,.project-modal-description,.project-modal-focus,.project-modal-components,.project-modal-content .project-tags"), { y: 18, opacity: 0 }, { y: 0, opacity: 1, duration: .48, stagger: .045, ease: "power3.out" }, .16);
     }
     document.body.style.overflow = "hidden";
-    window.__lenis?.stop();
     const previousFocus = document.activeElement;
     document.querySelector(".project-modal-close")?.focus();
     const keepFocusInside = (event) => {
@@ -104,7 +60,6 @@ function ProjectModal({ project, onClose }) {
     return () => {
       modalMotion.kill();
       document.body.style.overflow = previousOverflow;
-      window.__lenis?.start();
       window.removeEventListener("keydown", keepFocusInside);
       previousFocus?.focus?.();
     };
@@ -204,90 +159,48 @@ export default function App() {
     return () => controller.abort();
   }, []);
 
+  // Si la portada fallara (WebGL, fuentes, etc.) el sitio nunca queda bloqueado.
   useEffect(() => {
-    if (!loadingDone) return;
+    const timer = window.setTimeout(() => setLoadingDone(true), 15000);
+    return () => window.clearTimeout(timer);
+  }, []);
 
-    document.body.style.overflow = "";
-    window.__lenis?.start();
-
-    const contentItems = gsap.utils.toArray(".hero-content > *");
-    const hudItems = gsap.utils.toArray(".hero-index, .hero-hud");
-    const heroItems = [...contentItems, ...hudItems];
-    const showHero = () => {
-      heroItems.forEach((element) => {
-        gsap.killTweensOf(element);
-        element.style.opacity = "1";
-        element.style.visibility = "visible";
-        element.style.filter = "none";
-        element.style.transform = "none";
-      });
-    };
-
-    // La visibilidad del sitio no depende de GSAP, SplitText ni del WebGL.
-    showHero();
-
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      return () => showHero();
-    }
-
-    let timeline;
-    try {
-      timeline = gsap.timeline({
-        defaults: { ease: "power3.out" },
-        onComplete: showHero,
-        onInterrupt: showHero
-      });
-
-      contentItems.forEach((element, index) => {
-        timeline.fromTo(element,
-          { y: index % 2 === 0 ? -42 : 42, opacity: 0, filter: "blur(7px)" },
-          { y: 0, opacity: 1, filter: "blur(0px)", duration: .58, immediateRender: false },
-          index === 0 ? 0 : "-=.3"
-        );
-      });
-
-      hudItems.forEach((element, index) => {
-        timeline.fromTo(element,
-          { y: index % 2 === 0 ? 22 : -22, opacity: 0 },
-          { y: 0, opacity: 1, duration: .42, immediateRender: false },
-          "-=.24"
-        );
-      });
-    } catch {
-      showHero();
-    }
-
-    return () => {
-      timeline?.kill();
-      showHero();
-    };
-  }, [loadingDone]);
-
+  // ---------------------------------------------------------------------------
+  // Controlador de secciones (modo pila).
+  // Un gesto (rueda, trackpad, deslizar, teclado, menú o puntos) = una sección completa,
+  // con su transición 3D. El scroll nativo del documento queda desactivado en este modo,
+  // así que nada puede "atascarse": todo pasa por goTo().
+  // ---------------------------------------------------------------------------
   useEffect(() => {
     if (!loadingDone) return;
     if ("scrollRestoration" in window.history) window.history.scrollRestoration = "manual";
     window.scrollTo(0, 0);
-    ScrollTrigger.clearScrollMemory("manual");
+    document.body.style.overflow = "";
 
     const root = document.documentElement;
-    const scroller = document.querySelector(".stack-scroller");
     const track = document.querySelector(".horizontal-track");
-    const seam = document.querySelector(".stack-seam");
-    if (!scroller || !track) return;
+    if (!track) return;
     const panels = [...track.children].filter((el) => el.matches(".horizontal-panel"));
     const last = panels.length - 1;
     const nav = () => document.querySelector(".navigation");
+    const emit = (name, detail) => window.dispatchEvent(new CustomEvent(name, { detail }));
+    const modalOpen = () => !!document.querySelector(".project-modal-backdrop");
     root.classList.add("app-ready");
 
-    // Marca el panel activo (agentes, color del menú) y avisa a SectionAgentMotion.
+    let index = 0;          // sección actual (persiste si cambia el tamaño de la ventana)
+    let animating = false;
+    let tl = null;
+
+    // Marca el panel activo (agentes con cursores, color del menú).
     let active = null;
+    const setTone = (panel) => nav()?.classList.toggle("on-light", !!panel?.matches(LIGHT_PANELS));
     const activate = (panel) => {
       if (panel === active) return;
       active?.classList.remove("is-agent-active");
       active = panel;
       active?.classList.add("is-agent-active");
-      nav()?.classList.toggle("on-light", !!panel?.matches(LIGHT_PANELS));
-      window.dispatchEvent(new CustomEvent("portfolio:active-panel", { detail: { panel } }));
+      setTone(panel);
+      emit("portfolio:active-panel", { panel });
     };
 
     // Garantía anti-cortes: si el contenido de una pantalla excede su alto, se reduce solo lo necesario.
@@ -297,83 +210,208 @@ export default function App() {
         if (!inner) return;
         inner.style.zoom = "";
         if (!root.classList.contains("stack-mode")) return;
-        // Con el contenido centrado, el desborde superior no cuenta en scrollHeight: se mide alineado arriba.
         inner.style.justifyContent = "flex-start";
         const needed = inner.scrollHeight, available = inner.clientHeight;
         inner.style.justifyContent = "";
-        if (needed > available + 1) inner.style.zoom = Math.max(.5, (available / needed) * .97).toFixed(3);
+        if (needed > available + 1) inner.style.zoom = Math.max(.45, (available / needed) * .97).toFixed(3);
       });
     };
 
     const mm = gsap.matchMedia();
 
     mm.add(STACK_QUERY, () => {
+      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       root.classList.add("stack-mode");
-      root.style.setProperty("--stack-len", String(panels.length));
-      panels.forEach((panel, i) => { panel.style.zIndex = String(panels.length - i); });
-      gsap.set(panels, { "--g": "0%" });
+      root.classList.toggle("stack-reduced", reduced);
+      const fitOf = (panel) => panel.querySelector(":scope > .panel-fit");
+      const kidsOf = (panel) => [...(fitOf(panel)?.children || [])];
 
-      const sync = (progress) => {
-        const pos = progress * last;
-        const lo = Math.min(last, Math.floor(pos + 1e-4));
-        const current = Math.min(last, Math.round(pos));
-        panels.forEach((panel, i) => {
-          panel.classList.toggle("is-hidden", i < lo || i > lo + 1);
-          panel.classList.toggle("is-current", i === current);
+      // Estado de reposo: solo la sección actual es visible, sin transformaciones residuales.
+      const settle = (i) => {
+        panels.forEach((panel, k) => {
+          panel.classList.remove("is-entering", "is-leaving", "from-bottom", "from-top");
+          panel.classList.toggle("is-hidden", k !== i);
+          panel.classList.toggle("is-current", k === i);
+          gsap.set(panel, { clearProps: "transform,opacity,--dim" });
+          panel.style.zIndex = k === i ? "2" : "0";
+          const inner = fitOf(panel);
+          if (inner) gsap.set(inner, { clearProps: "opacity" });
+          const kids = kidsOf(panel), ghosts = panel.querySelectorAll(":scope > .ghost-word");
+          if (kids.length) gsap.set(kids, { clearProps: "transform" });
+          if (ghosts.length) gsap.set(ghosts, { clearProps: "transform" });
         });
-        activate(panels[current]);
       };
 
-      const tl = gsap.timeline({
-        defaults: { ease: "none" },
-        scrollTrigger: {
-          trigger: scroller, start: "top top", end: "bottom bottom", scrub: .5,
-          invalidateOnRefresh: true,
-          onUpdate: (self) => sync(self.progress),
-          onRefresh: (self) => sync(self.progress)
-        }
-      });
+      const goTo = (target) => {
+        const to = Math.max(0, Math.min(last, target));
+        if (animating || to === index) return false;
+        const from = index, dir = to > from ? 1 : -1;
+        const out = panels[from], inn = panels[to];
+        animating = true;
+        index = to;
 
-      for (let i = 0; i < last; i += 1) {
-        const out = panels[i], next = panels[i + 1];
-        const outFit = out.querySelector(":scope > .panel-fit");
-        const nextFit = next.querySelector(":scope > .panel-fit");
-        // La sección actual se abre desde el centro como dos puertas y deja ver la siguiente.
-        tl.fromTo(out, { "--g": "0%" }, { "--g": "50%", duration: 1, ease: "power2.inOut" }, i);
-        if (outFit) tl.fromTo(outFit, { scale: 1 }, { scale: 1.05, duration: 1, ease: "power1.in" }, i);
-        if (nextFit) tl.fromTo(nextFit, { scale: .95 }, { scale: 1, duration: 1, ease: "power2.out" }, i);
-        if (seam) {
-          tl.fromTo(seam, { scaleY: 0, opacity: 0 }, { scaleY: 1, opacity: 1, duration: .22, ease: "power2.out" }, i)
-            .to(seam, { opacity: 0, duration: .3, ease: "power1.in" }, i + .7);
-        }
-      }
+        // Se detiene la animación de cursores de la sección que se va y se oculta lo de la que llega
+        // (los cursores la construirán al terminar el movimiento, con la geometría ya final).
+        activate(null);
+        emit("portfolio:prepare-panel", { panel: inn });
+        emit("portfolio:section", { index: to, from });
 
-      ScrollTrigger.addEventListener("refreshInit", fit);
+        panels.forEach((p) => { if (p !== out && p !== inn) p.classList.add("is-hidden"); });
+        inn.classList.remove("is-hidden");
+        out.classList.remove("is-current");
+        out.classList.add("is-leaving");
+        inn.classList.add("is-entering", dir > 0 ? "from-bottom" : "from-top");
+        gsap.set(out, { zIndex: 2 });
+        gsap.set(inn, { zIndex: 3 });
+
+        const innFit = fitOf(inn);
+        const kids = kidsOf(inn);
+        const ghosts = inn.querySelectorAll(":scope > .ghost-word");
+        const finish = () => {
+          animating = false;
+          tl = null;
+          settle(to);
+          emit("portfolio:progress", { progress: to / last });
+          activate(inn);
+        };
+
+        if (reduced) {
+          tl = gsap.timeline({ onComplete: finish, defaults: { ease: "power1.out" } });
+          tl.fromTo(inn, { opacity: 0 }, { opacity: 1, duration: .4 }, 0)
+            .add(() => setTone(inn), .2);
+          return true;
+        }
+
+        const D = 1.25;
+        tl = gsap.timeline({
+          defaults: { ease: "power3.inOut" },
+          onComplete: finish,
+          onUpdate: () => emit("portfolio:progress", { progress: (from + (to - from) * tl.progress()) / last })
+        });
+        // Sale: se hunde en profundidad, se inclina y se oscurece.
+        tl.fromTo(out,
+          { yPercent: 0, z: 0, scale: 1, rotateX: 0, "--dim": 0, transformOrigin: "50% 50%" },
+          { yPercent: -dir * 16, z: -320, scale: .9, rotateX: dir * 7, "--dim": .72, duration: D }, 0);
+        // Entra: llega por el borde, inclinada hacia atrás, y se endereza al asentarse.
+        tl.fromTo(inn,
+          { yPercent: dir * 100, z: 0, scale: 1, rotateX: -dir * 14, transformOrigin: dir > 0 ? "50% 0%" : "50% 100%" },
+          { yPercent: 0, rotateX: 0, duration: D, ease: "power4.inOut" }, 0);
+        // Contenido: cada bloque sube con perspectiva propia, escalonado.
+        if (innFit) tl.fromTo(innFit, { opacity: 0 }, { opacity: 1, duration: .55, ease: "power2.out" }, D * .38);
+        if (kids.length) {
+          tl.fromTo(kids,
+            { y: dir * 70, z: -140, rotateX: -dir * 16, transformPerspective: 1100, transformOrigin: "50% 100%" },
+            { y: 0, z: 0, rotateX: 0, duration: .95, stagger: .085, ease: "expo.out" }, D * .34);
+        }
+        if (ghosts.length) tl.fromTo(ghosts, { x: dir * 120 }, { x: 0, duration: D * 1.1, ease: "power3.out" }, 0);
+        tl.add(() => setTone(inn), D * .5);
+        return true;
+      };
+
+      settle(index);
+      activate(panels[index]);
+      emit("portfolio:section", { index, from: index });
+      emit("portfolio:progress", { progress: index / last });
+
+      // ----- Entradas de usuario -----
+      let lastT = 0, lastAbs = 0;
+      const onWheel = (event) => {
+        if (event.ctrlKey || event.defaultPrevented) return;                    // zoom del navegador / gesto ya atendido
+        if (modalOpen() || event.target.closest?.("[data-lenis-prevent]")) return;
+        event.preventDefault();                                                  // el documento nunca se desplaza en este modo
+        const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? window.innerHeight : 1;
+        const dy = (Math.abs(event.deltaY) >= Math.abs(event.deltaX) ? event.deltaY : event.deltaX) * unit;
+        const now = performance.now(), gap = now - lastT, abs = Math.abs(dy);
+        lastT = now;
+        if (animating) { lastAbs = abs; return; }
+        // La inercia del trackpad prolonga la rueda ~1 s: solo cuenta un gesto nuevo
+        // (pausa previa) o una sacudida más fuerte que la cola anterior.
+        const fresh = gap > 110 || abs > lastAbs * 1.35 + 6;
+        lastAbs = abs;
+        if (abs < 4 || !fresh) return;
+        goTo(index + (dy > 0 ? 1 : -1));
+      };
+      let touchY = null, touchX = null;
+      const onTouchStart = (event) => { touchY = event.touches[0].clientY; touchX = event.touches[0].clientX; };
+      const onTouchMove = (event) => { if (!modalOpen() && !event.target.closest?.("[data-lenis-prevent]")) event.preventDefault(); };
+      const onTouchEnd = (event) => {
+        if (touchY === null || modalOpen()) return;
+        const dy = touchY - event.changedTouches[0].clientY, dx = touchX - event.changedTouches[0].clientX;
+        touchY = touchX = null;
+        if (Math.abs(dy) > 48 && Math.abs(dy) > Math.abs(dx)) goTo(index + (dy > 0 ? 1 : -1));
+      };
+      const onKey = (event) => {
+        if (modalOpen() || event.altKey || event.ctrlKey || event.metaKey) return;
+        const el = event.target;
+        if (el.closest?.("input,textarea,select,[contenteditable=true]")) return;
+        const key = event.key;
+        const interactive = !!el.closest?.("button,a[href],[role=region][tabindex]");
+        let to = null;
+        if (key === "ArrowDown" || key === "PageDown" || (key === " " && !event.shiftKey && !interactive)) to = index + 1;
+        else if (key === "ArrowUp" || key === "PageUp" || (key === " " && event.shiftKey && !interactive)) to = index - 1;
+        else if (key === "Home") to = 0;
+        else if (key === "End") to = last;
+        if (to === null) return;
+        event.preventDefault();
+        goTo(to);
+      };
+      window.addEventListener("wheel", onWheel, { passive: false });
+      window.addEventListener("touchstart", onTouchStart, { passive: true });
+      window.addEventListener("touchmove", onTouchMove, { passive: false });
+      window.addEventListener("touchend", onTouchEnd, { passive: true });
+      window.addEventListener("keydown", onKey);
+
+      // Menú y puntos laterales
+      const onGoto = (event) => goTo(event.detail.index);
+      window.addEventListener("portfolio:goto", onGoto);
+      const onAnchor = (event) => {
+        const anchor = event.target.closest?.('a[href^="#"]');
+        if (!anchor) return;
+        const id = anchor.getAttribute("href").slice(1);
+        const panel = id === "top" ? panels[0] : document.getElementById(id)?.closest(".horizontal-panel");
+        if (!panel) return;
+        event.preventDefault();
+        goTo(panels.indexOf(panel));
+      };
+      document.addEventListener("click", onAnchor);
+
+      // Medidas: al cargar fuentes, al cambiar el tamaño y cuando llega contenido nuevo (GitHub, idioma, filtros).
       fit();
-      // Contenido que llega después (repos de GitHub, cambio de idioma, filtros): se vuelve a ajustar.
-      let frame = 0;
-      const mutations = new MutationObserver(() => { cancelAnimationFrame(frame); frame = requestAnimationFrame(fit); });
-      panels.forEach((panel) => { const inner = panel.querySelector(":scope > .panel-fit"); if (inner) mutations.observe(inner, { childList: true, subtree: true, characterData: true }); });
-      document.fonts?.ready.then(() => { fit(); ScrollTrigger.refresh(); });
+      let frame = 0, resizeTimer = 0;
+      const refit = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(fit); };
+      const mutations = new MutationObserver(refit);
+      panels.forEach((panel) => { const inner = fitOf(panel); if (inner) mutations.observe(inner, { childList: true, subtree: true, characterData: true }); });
+      const onResize = () => { window.clearTimeout(resizeTimer); resizeTimer = window.setTimeout(fit, 120); };
+      window.addEventListener("resize", onResize);
+      document.fonts?.ready.then(fit);
+      const lateFit = window.setTimeout(fit, 400);
 
       return () => {
+        window.removeEventListener("wheel", onWheel);
+        window.removeEventListener("touchstart", onTouchStart);
+        window.removeEventListener("touchmove", onTouchMove);
+        window.removeEventListener("touchend", onTouchEnd);
+        window.removeEventListener("keydown", onKey);
+        window.removeEventListener("portfolio:goto", onGoto);
+        document.removeEventListener("click", onAnchor);
+        window.removeEventListener("resize", onResize);
+        window.clearTimeout(resizeTimer); window.clearTimeout(lateFit);
         mutations.disconnect();
         cancelAnimationFrame(frame);
-        ScrollTrigger.removeEventListener("refreshInit", fit);
-        root.classList.remove("stack-mode");
-        root.style.removeProperty("--stack-len");
+        tl?.kill(); tl = null; animating = false;
+        root.classList.remove("stack-mode", "stack-reduced");
         panels.forEach((panel) => {
-          panel.style.zIndex = "";
-          panel.style.removeProperty("--g");
-          panel.classList.remove("is-hidden", "is-current");
-          const inner = panel.querySelector(":scope > .panel-fit");
-          if (inner) { inner.style.zoom = ""; gsap.set(inner, { clearProps: "transform" }); }
+          panel.classList.remove("is-hidden", "is-current", "is-entering", "is-leaving", "from-bottom", "from-top");
+          gsap.set(panel, { clearProps: "all" });
+          const inner = fitOf(panel);
+          if (inner) { inner.style.zoom = ""; gsap.set(inner, { clearProps: "opacity,transform" }); }
+          const kids = kidsOf(panel);
+          if (kids.length) gsap.set(kids, { clearProps: "transform" });
         });
-        gsap.set(seam, { clearProps: "all" });
       };
     });
 
-    // Flujo vertical normal (pantallas pequeñas o "reducir movimiento"): nada se recorta ni se fija.
+    // Flujo vertical normal (pantallas pequeñas): scroll nativo, sin recortes ni fijaciones.
     mm.add(`not all and ${STACK_QUERY}`, () => {
       root.classList.add("flow-mode");
       const onScroll = () => {
@@ -385,31 +423,11 @@ export default function App() {
       return () => { window.removeEventListener("scroll", onScroll); root.classList.remove("flow-mode"); };
     });
 
-    // Los enlaces del menú llevan al tramo exacto de cada sección dentro de la pila.
-    const onAnchor = (event) => {
-      const anchor = event.target.closest('a[href^="#"]');
-      if (!anchor || !root.classList.contains("stack-mode")) return;
-      const target = document.getElementById(anchor.getAttribute("href").slice(1));
-      const panel = target?.closest(".horizontal-panel");
-      if (!panel) return;
-      const trigger = ScrollTrigger.getAll().find((item) => item.trigger === scroller);
-      if (!trigger) return;
-      event.preventDefault();
-      window.scrollTo({ top: trigger.start + (panels.indexOf(panel) / last) * (trigger.end - trigger.start), behavior: "smooth" });
-    };
-    document.addEventListener("click", onAnchor);
-    const refresh = () => ScrollTrigger.refresh();
-    window.addEventListener("load", refresh);
-    const timer = window.setTimeout(refresh, 250);
-
     return () => {
-      document.removeEventListener("click", onAnchor);
-      window.removeEventListener("load", refresh);
-      window.clearTimeout(timer);
       mm.revert();
       active?.classList.remove("is-agent-active");
       nav()?.classList.remove("on-light");
-      root.classList.remove("app-ready", "stack-mode", "flow-mode");
+      root.classList.remove("app-ready", "stack-mode", "flow-mode", "stack-reduced");
     };
   }, [loadingDone]);
 
@@ -417,6 +435,7 @@ export default function App() {
     <a className="skip-link" href="#about">Saltar al contenido</a>
     <main className="site-shell" id="top">
     <ScrollProgress/>
+    <SectionDots/>
     <Navigation language={language} labels={labels} onLanguageChange={() => setLanguage((v) => v === "es" ? "en" : "es")}/>
     <div className="stack-scroller">
     <div className="horizontal-viewport">
@@ -595,8 +614,7 @@ export default function App() {
           <span className="panel-index">05 — 05</span>
         </footer>
       </div>
-      <div className="stack-seam" aria-hidden="true"></div>
-    </div>
+          </div>
     </div>
   </main>
     <ProjectModal project={activeProject} onClose={() => setActiveProject(null)}/>

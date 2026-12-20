@@ -30,3 +30,32 @@ Se aplicó rotando el tono de todos los colores fríos de CSS/JSX (cian, verde �
 - `ProjectCard` y `ProjectArtwork` en `App.jsx` siguen sin usarse (inofensivos; pueden borrarse).
 - La API de GitHub se consulta sin token (límite de 60 peticiones/hora por IP); si falla, se muestra el aviso existente.
 - Probado en Chromium 1440×900, 1280×720, 1920×1080 y 390×844. Falta probar Safari y Firefox.
+
+
+---
+# Auditoría 2 · Scroll por secciones y transiciones 3D
+
+## Errores encontrados y corregidos
+| # | Hallazgo | Solución |
+|---|---|---|
+| 1 | **La rueda no dejaba bajar sobre la rueda de proyectos**: `WorksWheel` cancelaba (`preventDefault`) *toda* rueda vertical sobre ella y atrapaba al usuario en la sección. Además React registra `wheel` como pasivo, así que el `preventDefault` ni siquiera funcionaba bien (scroll doble + avisos). | Solo el gesto **horizontal** gira la rueda; la vertical pasa a la página. Listener nativo no pasivo. Flechas ↑/↓ quedan libres para cambiar de sección. |
+| 2 | **Pantallas pequeñas/medianas: la rueda no hacía nada.** La portada era un contenedor de scroll (`overflow:hidden` + `overscroll-behavior:contain`) y se tragaba la rueda. | Secciones en `overflow:clip` y `overscroll-behavior:auto` en modo flujo. |
+| 3 | El scroll "scrub" (scroll continuo atado a la animación) dejaba las secciones a medias y se sentía pegajoso; no había salto completo entre partes. | Nuevo controlador: **un gesto = una sección completa**, con transición temporizada (rueda, trackpad con filtro de inercia, deslizar, ↑↓/PgUp/PgDn/Espacio/Home/End, menú y puntos laterales). |
+| 4 | Reglas heredadas `transform:none !important` sobre `.horizontal-panel` (global.css) anulaban cualquier transformación 3D. | Eliminadas; el modo flujo conserva su propio `transform:none`. |
+| 5 | Modo pila solo desde 1000×680 y sin "reducir movimiento": en laptops (viewport ~1366×650) el sitio caía a flujo normal sin transiciones. | Umbral 900×560. Con "reducir movimiento" se usa un fundido simple (sin 3D). |
+| 6 | La portada bloqueaba el scroll hasta terminar su animación sin forma de saltarla; si fallaba, el sitio quedaba bloqueado. | Cualquier rueda/toque/tecla la acelera ×7; respaldo automático a los 15 s. |
+| 7 | Barra de progreso dependía de `scrollY` (siempre 0 en modo pila). | Se alimenta del controlador. |
+| 8 | Código muerto: efecto del hero (selectores inexistentes), referencias a Lenis, `ScrollTrigger`, `.stack-seam`, `ProjectCard`/`ProjectArtwork`, `Section.jsx`. | Eliminados (el bundle de GSAP baja de 122 kB a 78 kB). |
+| 9 | Advertencias de GSAP por objetivos vacíos; enlace `#top` del logo no llevaba a la portada en modo pila. | Corregido. |
+| 10 | Móvil: el titular de "Sobre mí" quedaba en 0 px de ancho (una letra por línea) por reglas heredadas que lo mandaban a la columna 2. | Reset de columnas ≤899 px. |
+
+## Transición nueva (entrada a cada sección)
+- Perspectiva 1800 px en el viewport. La sección que sale **se hunde** (z −320, escala .9, inclinación 7°) y se oscurece; la que llega **sube por el borde** inclinada hacia atrás y se endereza, con sombra y un filo luminoso en su borde de ataque.
+- El contenido de la sección entrante sube por bloques con perspectiva propia y escalonado (`expo.out`); la palabra gigante de fondo hace parallax.
+- **Se conservan los cursores de agentes** (SectionAgentMotion): durante el movimiento la sección entrante oculta sus bloques y, al asentarse (geometría final), los cursores los construyen como antes.
+- Subir (↑ / rueda arriba) invierte la dirección.
+
+## Pendiente / no tocado
+- Los submódulos de `vendor/` (ecoruta, synergia, boulder, zombie…) no vienen en el zip; se probaron solo la portada y las 7 secciones.
+- `global.css` (3 000+ líneas) acumula reglas heredadas; conviene limpiarlo por bloques.
+- Probado en Chromium (1440×900, 1366×640, 800×900, 390×844 y con "reducir movimiento"). Falta Safari/Firefox.

@@ -285,7 +285,17 @@ export function AgentBuildIntro({ onComplete }) {
     play();
     replayRef.current = play;
 
+    // Quien quiera bajar no espera: cualquier gesto acelera la portada (la transición arranca al terminar).
+    const speedUp = () => timelineRef.current?.timeScale(7);
+    const speedKey = (event) => { if (["ArrowDown", "PageDown", " ", "Enter", "End"].includes(event.key)) speedUp(); };
+    window.addEventListener("wheel", speedUp, { passive: true });
+    window.addEventListener("touchstart", speedUp, { passive: true });
+    window.addEventListener("keydown", speedKey);
+
     return () => {
+      window.removeEventListener("wheel", speedUp);
+      window.removeEventListener("touchstart", speedUp);
+      window.removeEventListener("keydown", speedKey);
       timelineRef.current?.kill();
       gsap.killTweensOf(root.querySelectorAll("*"));
     };

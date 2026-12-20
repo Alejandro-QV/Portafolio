@@ -2040,7 +2040,7 @@ html,body{width:100%;max-width:100%;overflow-x:hidden;overscroll-behavior-x:none
 .horizontal-panel{
   position:relative!important;display:block;flex:0 0 auto!important;
   width:100%!important;max-width:100%!important;height:auto!important;
-  min-height:0!important;overflow:hidden;transform:none!important;
+  min-height:0!important;overflow:hidden;
   backface-visibility:visible!important;will-change:auto!important;
   scroll-margin-top:82px;
 }
@@ -2119,7 +2119,6 @@ html, body, #root, .site-shell,
   max-width: 100% !important;
   height: auto !important;
   max-height: none !important;
-  transform: none !important;
   transform-style: flat !important;
   backface-visibility: visible !important;
 }
@@ -2773,7 +2772,6 @@ html, body, #root, .site-shell, .horizontal-viewport {
   padding:clamp(76px,9vh,104px) clamp(22px,6vw,88px) 34px !important;
   contain:layout paint;
   isolation:isolate;
-  transform:none !important;
 }
 .horizontal-panel:not(.agent-intro-panel) > * {
   box-sizing:border-box;

@@ -108,8 +108,26 @@ export function SectionAgentMotion() {
     let visualTargets = [];
     let raf = 0;
     let observer = null;
+    let prehidden = [];
+
+    const unhide = () => {
+      prehidden.forEach((element) => gsap.set(element, { clearProps: "opacity,visibility" }));
+      prehidden = [];
+    };
+
+    // Durante la transición 3D la sección que llega oculta sus bloques: los cursores los construirán
+    // cuando el movimiento termine (con la geometría ya final).
+    const prehide = () => {
+      if (completed || running) return;
+      unhide();
+      getTargets(panel, definitions).forEach(({ element }) => {
+        gsap.set(element, { autoAlpha: 0 });
+        prehidden.push(element);
+      });
+    };
 
     const clearOverlay = ({ reset = false } = {}) => {
+      unhide();
       timeline?.kill();
       timeline = null;
       splits.forEach((split) => split.revert());
@@ -132,6 +150,7 @@ export function SectionAgentMotion() {
 
     const play = () => {
       if (completed || running || !panel.isConnected) return;
+      unhide();
       const targets = getTargets(panel, definitions);
       if (!targets.length) return;
 
@@ -319,6 +338,9 @@ export function SectionAgentMotion() {
       else clearOverlay({ reset: true });
     };
 
+    const onPrepare = (event) => {
+      if (event.detail?.panel === panel) prehide();
+    };
     const onActivePanel = (event) => {
       if (event.detail?.panel === panel) play();
       else clearOverlay({ reset: true });
@@ -329,6 +351,7 @@ export function SectionAgentMotion() {
     };
 
     window.addEventListener(ACTIVE_EVENT, onActivePanel);
+    window.addEventListener("portfolio:prepare-panel", onPrepare);
     window.addEventListener("scroll", updateVisibility, { passive: true });
     window.addEventListener("resize", onViewportChange, { passive: true });
 
@@ -343,6 +366,7 @@ export function SectionAgentMotion() {
     return () => {
       cancelAnimationFrame(raf);
       window.removeEventListener(ACTIVE_EVENT, onActivePanel);
+      window.removeEventListener("portfolio:prepare-panel", onPrepare);
       window.removeEventListener("scroll", updateVisibility);
       window.removeEventListener("resize", onViewportChange);
       observer?.disconnect();

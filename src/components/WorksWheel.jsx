@@ -257,14 +257,13 @@ export function WorksWheel({ items, onSelect, label = "Selected projects" }) {
     } else requestDraw();
   }, [count, drawFrame, requestDraw]);
 
+  // Solo el gesto HORIZONTAL gira la rueda. La rueda vertical pasa libre a la página
+  // (antes se cancelaba aquí y el usuario quedaba atrapado en esta sección).
   const onWheel = (event) => {
-    const element = stageRef.current;
-    if (!element) return;
-    const rawX = event.deltaX;
-    const rawY = event.deltaY;
-    const delta = Math.abs(rawX) > Math.abs(rawY) ? rawX : rawY;
-    const multiplier = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? element.clientHeight : 1;
-    const pixels = delta * multiplier;
+    if (!stageRef.current) return;
+    if (Math.abs(event.deltaX) <= Math.abs(event.deltaY) * 1.2) return;
+    const multiplier = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? stageRef.current.clientWidth : 1;
+    const pixels = event.deltaX * multiplier;
     if (!pixels) return;
     event.preventDefault();
     targetRef.current += pixels / Math.max(280, 0.48 * size.width);
@@ -272,6 +271,16 @@ export function WorksWheel({ items, onSelect, label = "Selected projects" }) {
     window.clearTimeout(snapTimerRef.current);
     snapTimerRef.current = window.setTimeout(snap, 180);
   };
+  // React registra "wheel" como pasivo: preventDefault() no funcionaba. Se usa un listener nativo no pasivo.
+  const wheelRef = useRef(onWheel);
+  wheelRef.current = onWheel;
+  useEffect(() => {
+    const element = stageRef.current;
+    if (!element) return undefined;
+    const handler = (event) => wheelRef.current(event);
+    element.addEventListener("wheel", handler, { passive: false });
+    return () => element.removeEventListener("wheel", handler);
+  }, []);
 
   const onPointerDown = (event) => {
     if (event.button !== 0 && event.pointerType === "mouse") return;
@@ -327,15 +336,15 @@ export function WorksWheel({ items, onSelect, label = "Selected projects" }) {
         role="region"
         aria-label={label}
         tabIndex={0}
-        onWheel={onWheel}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
         onPointerCancel={onPointerUp}
         onLostPointerCapture={onPointerUp}
         onKeyDown={(event) => {
-          if (event.key === "ArrowRight" || event.key === "ArrowDown") { event.preventDefault(); moveBy(1); }
-          else if (event.key === "ArrowLeft" || event.key === "ArrowUp") { event.preventDefault(); moveBy(-1); }
+          // Arriba/abajo quedan libres para cambiar de sección.
+          if (event.key === "ArrowRight") { event.preventDefault(); moveBy(1); }
+          else if (event.key === "ArrowLeft") { event.preventDefault(); moveBy(-1); }
           else if (event.key === "Enter" || event.key === " ") { event.preventDefault(); onSelect?.(items[positiveModulo(Math.round(positionRef.current), count)]); }
         }}
       >

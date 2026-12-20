@@ -74,10 +74,10 @@ html .site-shell .horizontal-track > .horizontal-panel {
   overflow-y: visible !important;
   contain: none !important;
   isolation: isolate;
-  transform: none !important;
   gap: 0 !important;
   clip-path: none;
 }
+html.flow-mode .site-shell .horizontal-track > .horizontal-panel { transform: none !important; }
 html .site-shell .horizontal-track > .agent-intro-panel {
   padding: 0 !important;
   overflow: hidden !important;
@@ -103,23 +103,24 @@ html .site-shell .horizontal-track > .horizontal-panel > * { max-height: none; }
 .panel-fit a, .panel-fit span, .panel-fit small, .panel-fit strong { overflow-wrap: break-word; }
 .panel-fit .reveal { opacity: 1; transform: none; }
 
-/* Modo pila: pantallas ≥1000x680 con movimiento permitido */
-/* position:sticky exige que ningún ancestro sea contenedor de scroll: body tenía overflow-x:hidden
-   (lo que lo vuelve overflow-y:auto). Sin !important para que el bloqueo del modal (inline) siga mandando. */
-html.stack-mode body { overflow-x: visible; overflow-y: visible; }
-html.stack-mode .stack-scroller { height: calc(100svh * var(--stack-len, 7)); overflow-x: clip; }
+/* Modo pila: el documento no se desplaza; un gesto = una sección (ver controlador en App.jsx).
+   Las secciones se apilan y la entrante llega con una transición 3D (perspectiva en el viewport). */
+html.stack-mode, html.stack-mode body { overflow: hidden; height: 100%; overscroll-behavior: none; }
+html.stack-mode .stack-scroller { height: 100svh; overflow: hidden; }
 html.stack-mode .site-shell .horizontal-viewport {
-  position: sticky !important;
-  top: 0;
+  position: relative !important;
   height: 100svh !important;
   overflow: hidden !important;
+  perspective: 1800px;
+  perspective-origin: 50% 50%;
+  background: var(--espresso);
 }
 html.stack-mode .site-shell .horizontal-track {
   display: block !important;
   position: relative !important;
   height: 100svh !important;
   width: 100% !important;
-  transform: none !important;
+  transform-style: preserve-3d;
 }
 html.stack-mode .site-shell .horizontal-track > .horizontal-panel {
   position: absolute !important;
@@ -128,24 +129,59 @@ html.stack-mode .site-shell .horizontal-track > .horizontal-panel {
   min-height: 100svh !important;
   max-height: 100svh !important;
   overflow: hidden !important;
-  --g: 0%;
-  /* Dos "puertas": el centro se abre a medida que avanza --g (0% a 50%) */
-  clip-path: polygon(0 0, calc(50% - var(--g)) 0, calc(50% - var(--g)) 100%, calc(50% + var(--g)) 100%, calc(50% + var(--g)) 0, 100% 0, 100% 100%, 0 100%);
+  backface-visibility: hidden;
+  will-change: transform, opacity;
 }
 html.stack-mode .site-shell .horizontal-track > .horizontal-panel:not(.is-current) { pointer-events: none; }
 html.stack-mode .site-shell .horizontal-track > .horizontal-panel.is-hidden { visibility: hidden; }
 html.stack-mode .panel-fit { height: 100%; min-height: 0; }
 html.stack-mode .navigation { position: fixed; }
 
-/* Costura luminosa central de la transición */
-.stack-seam { display: none; }
-html.stack-mode .stack-seam {
-  display: block;
-  position: absolute; z-index: 300; left: 50%; top: 0;
-  width: 2px; height: 100%; margin-left: -1px;
-  transform-origin: 50% 50%; opacity: 0; pointer-events: none;
-  background: linear-gradient(180deg, transparent, var(--amber) 18%, var(--ember) 50%, var(--amber) 82%, transparent);
-  box-shadow: 0 0 22px 3px rgba(242, 120, 75, .55);
+/* Sección que se va: se oscurece al hundirse. Sección que llega: sombra y filo luminoso en su borde de ataque. */
+html.stack-mode .horizontal-panel.is-leaving::before {
+  content: ""; position: absolute; inset: 0; z-index: 400; pointer-events: none;
+  background: #0E0907; opacity: var(--dim, 0);
+}
+html.stack-mode .horizontal-panel.is-entering { box-shadow: 0 -50px 90px rgba(14, 9, 7, .45); }
+html.stack-mode .horizontal-panel.is-entering.from-top { box-shadow: 0 50px 90px rgba(14, 9, 7, .45); }
+html.stack-mode .horizontal-panel.is-entering::after {
+  content: ""; position: absolute; left: 0; right: 0; z-index: 401; height: 2px; pointer-events: none;
+  background: linear-gradient(90deg, transparent, var(--amber) 20%, var(--ember) 50%, var(--amber) 80%, transparent);
+  box-shadow: 0 0 26px 4px rgba(242, 120, 75, .55);
+}
+html.stack-mode .horizontal-panel.is-entering.from-bottom::after { top: 0; }
+html.stack-mode .horizontal-panel.is-entering.from-top::after { bottom: 0; }
+html.stack-mode.stack-reduced .horizontal-panel.is-entering::after,
+html.stack-mode.stack-reduced .horizontal-panel.is-leaving::before { display: none; }
+
+/* Puntos laterales de navegación */
+.section-dots { display: none; }
+html.stack-mode .section-dots {
+  display: flex; flex-direction: column; gap: 4px;
+  position: fixed; z-index: 120; right: clamp(10px, 1.6vw, 26px); top: 50%; transform: translateY(-50%);
+}
+.section-dots button {
+  display: flex; align-items: center; justify-content: flex-end; gap: 10px;
+  padding: 6px 4px; border: 0; background: none; cursor: pointer; color: #FAF4ED;
+  font: 500 9px/1 "DM Mono", monospace; letter-spacing: .14em;
+}
+.section-dots button span { opacity: 0; transform: translateX(6px); transition: opacity .25s, transform .25s; pointer-events: none; }
+.section-dots button:hover span, .section-dots button:focus-visible span { opacity: .9; transform: none; }
+.section-dots button i {
+  display: block; width: 7px; height: 7px; border-radius: 50%; background: currentColor; opacity: .38;
+  transition: transform .35s cubic-bezier(.2,.8,.2,1), opacity .3s, background .3s;
+}
+.section-dots button.is-active i { opacity: 1; transform: scale(1.6); background: var(--ember); }
+.section-dots button:focus-visible { outline: 2px solid var(--ember); outline-offset: 2px; border-radius: 4px; }
+.site-shell:has(.navigation.on-light) .section-dots button { color: #1B100C; }
+
+/* Flujo normal: ninguna sección es contenedor de scroll. Antes la portada (overflow:hidden +
+   overscroll-behavior:contain) se tragaba la rueda y el usuario no podía bajar. */
+html.flow-mode .site-shell .horizontal-track > .horizontal-panel,
+html.flow-mode .site-shell .agent-intro,
+html.flow-mode .site-shell .agent-intro__canvas {
+  overflow: clip !important;
+  overscroll-behavior: auto !important;
 }
 
 /* ---------- Fondos: nunca sobre el contenido -------------------------- */
@@ -258,7 +294,7 @@ html .site-shell .panel-fit .section-visual { z-index: -1 !important; }
 .contact-fit .contact-bottom { margin: 0; }
 
 /* ---------- Adaptación a pantallas pequeñas (flujo vertical) ---------- */
-@media (max-width: 999px) {
+@media (max-width: 899px) {
   .systems-fit, .about-fit .intro-layout, .about-fit .intro-foot, .toolkit-fit .skills-overview,
   .toolkit-fit .learning-notes { grid-template-columns: minmax(0, 1fr); }
   .capability-grid, .toolkit-fit .skills-groups, .toolkit-fit .learning-note-grid,
@@ -266,7 +302,9 @@ html .site-shell .panel-fit .section-visual { z-index: -1 !important; }
   .work-fit .section-heading, .capabilities-fit .capabilities-heading { flex-direction: column; align-items: flex-start; }
   .work-fit .works-wheel { min-height: 420px; }
   .panel-fit { gap: 22px; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .stack-seam { display: none !important; }
+  /* Reglas heredadas colocaban hijos en la columna 2 y dejaban el titular en 0 px de ancho. */
+  .panel-fit .intro-layout, .panel-fit .intro-foot, .panel-fit .skills-overview, .panel-fit .learning-notes { display: grid !important; grid-template-columns: minmax(0, 1fr) !important; width: 100% !important; max-width: none !important; }
+  .panel-fit .intro-layout > *, .panel-fit .intro-foot > *, .panel-fit .skills-overview > *, .panel-fit .learning-notes > *,
+  .panel-fit .capabilities-heading > * { grid-column: auto !important; grid-row: auto !important; min-width: 0; max-width: 100%; }
+  .panel-fit .intro-aside { margin-left: 0; max-width: none; }
 }
