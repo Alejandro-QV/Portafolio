@@ -90,7 +90,8 @@ export function SectionAgentMotion() {
         );
       // Evita dividir simultáneamente un contenedor y sus propios descendientes.
       const targets = candidates
-        .filter((element) => !candidates.some((other) => other !== element && element.contains(other)))
+        // Conserva el contenedor de contenido y descarta candidatos internos duplicados.
+        .filter((element) => !candidates.some((other) => other !== element && other.contains(element)))
         .slice(0, 5);
       if (!targets.length) return;
 
