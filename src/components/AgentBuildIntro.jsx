@@ -59,16 +59,19 @@ function createAgents(root, timeline) {
 
   activeAgents.forEach((cursor, index) => {
     const target = targets[CONFIG.agents[index].target];
-    const positions = [
-      { x: "13vw", y: "22vh" },
-      { x: "-7vw", y: "30vh" },
-      { x: "18vw", y: "-8vh" },
-      { x: "-16vw", y: "-12vh" },
-      { x: "2vw", y: "9vh" },
+    const mobileTargets = [
+      [-window.innerWidth * 0.02, -window.innerHeight * 0.34],
+      [-window.innerWidth * 0.22, -window.innerHeight * 0.10],
+      [window.innerWidth * 0.24, -window.innerHeight * 0.06],
     ];
-    const destination = positions[index];
-    const endX = window.innerWidth * (index % 2 ? -0.07 : 0.13) + (index - 2) * 12;
-    const endY = window.innerHeight * (index % 2 ? 0.30 : -0.08) + (index % 3) * 14;
+    const desktopTargets = [
+      [0, -window.innerHeight * 0.34],
+      [-window.innerWidth * 0.22, -window.innerHeight * 0.10],
+      [window.innerWidth * 0.24, -window.innerHeight * 0.08],
+      [-window.innerWidth * 0.20, window.innerHeight * 0.22],
+      [window.innerWidth * 0.24, window.innerHeight * 0.20],
+    ];
+    const [endX, endY] = (mobile ? mobileTargets : desktopTargets)[index];
     const curve = {
       p0: { x: 0, y: 0 },
       p1: { x: endX * 0.22 + (index - 2) * 34, y: endY * 0.08 - 46 },
