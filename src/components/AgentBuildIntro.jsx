@@ -219,7 +219,7 @@ export function AgentBuildIntro({ onComplete }) {
             </section>
           ))}
         </div>
-        {CONFIG.agents.map((agent, index) => <div className="agent-cursor" key={agent.name} style={{"--agent-color":agent.color}}><svg viewBox="0 0 24 30" aria-hidden="true"><path d="M2 1 21 17 12 18 8 28Z" fill="currentColor" stroke="#071018" strokeWidth="1.2"/></svg><span>{agent.name}</span></div>)}
+        {CONFIG.agents.map((agent, index) => <div className={`agent-cursor agent-cursor--${index + 1}`} key={agent.name} style={{"--agent-color":agent.color}}><svg viewBox="0 0 24 30" aria-hidden="true"><path d="M2 1 21 17 12 18 8 28Z" fill="currentColor" stroke="#071018" strokeWidth="1.2"/></svg><span>{agent.name}</span></div>)}
         <div className="agent-intro__status"><span className="agent-live-dot"/> AGENTS: <b>{window.matchMedia("(max-width: 700px)").matches ? 3 : 5} ACTIVE</b><span className="agent-status-track"><i/></span><strong ref={progressRef}>00%</strong></div>
         <button className="agent-replay" type="button" onClick={() => replayRef.current?.()}>↻ REPLAY</button>
         <button className="agent-skip" type="button" onClick={onComplete}>SKIP INTRO ↗</button>
