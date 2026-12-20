@@ -9,7 +9,6 @@ import { VisualPanel, ProjectVisual } from "./components/VisualSystems.jsx";
 import { CapabilityGraphic } from "./components/CapabilityGraphics.jsx";
 import { WorksWheel } from "./components/WorksWheel.jsx";
 import { initLusion } from "./animations/lusion.js";
-import { AgentBuildIntro } from "./components/AgentBuildIntro.jsx";
 import { SectionAgentMotion } from "./components/SectionAgentMotion.jsx";
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
@@ -168,7 +167,7 @@ function ProjectModal({ project, onClose }) {
 
 export default function App() {
 
-  const [loadingDone, setLoadingDone] = useState(false);
+  const [loadingDone] = useState(true);
   const [activeProject, setActiveProject] = useState(null);
   const [language, setLanguage] = useState("es");
   const [projectFilter, setProjectFilter] = useState("ALL");
@@ -504,8 +503,6 @@ export default function App() {
 
   return <>
     <a className="skip-link" href="#about">Saltar al contenido</a>
-    {!loadingDone && <AgentBuildIntro onComplete={setLoadingDone} />}
-    {loadingDone && <button className="agent-replay-persistent" type="button" onClick={() => setLoadingDone(false)}>↻ REPLAY INTRO</button>}
     <main className="site-shell" id="top">
     <ScrollProgress/>
     <Navigation language={language} labels={labels} onLanguageChange={() => setLanguage((v) => v === "es" ? "en" : "es")}/>
